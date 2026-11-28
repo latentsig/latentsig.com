@@ -1,0 +1,1045 @@
+---
+interface GpuProfile {
+  id: string;
+  name: string;
+  shortName: string;
+  arch: string;
+  year: string;
+  topology: 'dual-die-blackwell' | 'monolithic-hopper' | 'blackwell-gddr7' | 'ada-pcie' | 'ampere-mig';
+  vram: string;
+  vramPct: number;
+  bandwidth: string;
+  bandwidthPct: number;
+  interconnect: string;
+  interconnectPct: number;
+  compute: string;
+  computePct: number;
+  tdp: string;
+  cooling: string;
+  formFactor: string;
+  unique: string;
+  tagline: string;
+  pros: string[];
+  cons: string[];
+  privateAiFit: string;
+  dieLabel: string;
+  memLabel: string;
+  fabricLabel: string;
+  specialEngine: string;
+}
+
+const gpus: GpuProfile[] = [
+  {
+    id: 'b300',
+    name: 'NVIDIA B300',
+    shortName: 'B300 Ultra',
+    arch: 'Blackwell Ultra',
+    year: '2025–2026',
+    topology: 'dual-die-blackwell',
+    vram: '288 GB HBM3e',
+    vramPct: 100,
+    bandwidth: '8.0 TB/s',
+    bandwidthPct: 100,
+    interconnect: '1.8 TB/s NVLink 5',
+    interconnectPct: 100,
+    compute: '15 PFLOPS FP4 (Dense)',
+    computePct: 100,
+    tdp: '~1,100 W',
+    cooling: 'Direct-to-Chip Liquid',
+    formFactor: 'HGX / GB300 NVL72',
+    tagline: 'Reasoning-era flagship with 288 GB HBM3e and 1.5× B200 dense FP4 throughput.',
+    unique: 'Pushes Blackwell to 12-Hi HBM3e stacks (288 GB per GPU) and boosted attention/FP4 throughput specifically tuned for long-chain test-time reasoning models (o-series / R1-class) and trillion-parameter MoE training.',
+    pros: [
+      '288 GB HBM3e lets a single GPU hold massive KV-caches or 405B FP4 weights with headroom',
+      '15 PFLOPS dense FP4 unlocks highest tokens/sec per rack watt for reasoning models',
+      '1.8 TB/s NVLink 5 scales cleanly across 72-GPU coherent NVLink Switch domains',
+      'Dedicated RAS engine enables predictive fault isolation on multi-week training runs',
+    ],
+    cons: [
+      'Mandatory direct-to-chip liquid cooling and >120 kW rack power densities',
+      'Highest CapEx and longest OEM / sovereign-cloud lead times',
+      'Overkill if your private AI stack runs ≤70B models at moderate concurrency',
+    ],
+    privateAiFit: 'Sovereign AI labs, national cloud operators, and enterprises training frontier MoE models or serving high-concurrency reasoning workloads at massive scale.',
+    dieLabel: 'DUAL-DIE BLACKWELL ULTRA',
+    memLabel: '12-Hi HBM3e · 288 GB',
+    fabricLabel: 'NVLINK 5 · 1.8 TB/s · NVL72',
+    specialEngine: '2ND-GEN TE (NVFP4) · ATTENTION BOOST',
+  },
+  {
+    id: 'b200',
+    name: 'NVIDIA B200',
+    shortName: 'B200',
+    arch: 'Blackwell',
+    year: '2024–2025',
+    topology: 'dual-die-blackwell',
+    vram: '192 GB HBM3e',
+    vramPct: 67,
+    bandwidth: '8.0 TB/s',
+    bandwidthPct: 100,
+    interconnect: '1.8 TB/s NVLink 5',
+    interconnectPct: 100,
+    compute: '10 PFLOPS FP4 (Dense)',
+    computePct: 68,
+    tdp: '~1,000 W',
+    cooling: 'Liquid (HGX Air Option)',
+    formFactor: 'HGX B200 / GB200 NVL72',
+    tagline: 'Dual-reticle coherent silicon that brings native FP4 and 8 TB/s memory to production.',
+    unique: 'Two reticle-limit dies connected by a 10 TB/s NV-HBI link so CUDA sees one unified GPU with coherent memory. Adds native NVFP4 micro-tensor scaling and an 800 GB/s hardware Decompression Engine.',
+    pros: [
+      '2× the NVLink bandwidth (1.8 TB/s) and ~2.4× the memory bandwidth of H100',
+      'Native NVFP4 cuts weight footprint in half vs. FP8 with minimal accuracy loss',
+      '192 GB HBM3e fits 70B–120B dense models with long context on a single GPU',
+      'Hardware Decompression Engine accelerates data-prep and analytics pipelines',
+    ],
+    cons: [
+      '1,000 W TDP requires upgraded power distribution and usually liquid cooling',
+      'FP4 requires updated TensorRT-LLM / vLLM / Megatron recipes and calibration',
+      'High entry cost for smaller 8-GPU on-prem pods compared to H200',
+    ],
+    privateAiFit: 'AI companies graduating from H100 clusters that want maximum tokens-per-dollar on large-scale RLHF, post-training, and high-throughput private LLM serving.',
+    dieLabel: 'DUAL-DIE BLACKWELL (208B Tx)',
+    memLabel: '8-Hi HBM3e · 192 GB',
+    fabricLabel: 'NVLINK 5 · 1.8 TB/s · 10 TB/s NV-HBI',
+    specialEngine: '2ND-GEN TE (FP4/FP6) · DECOMPRESS',
+  },
+  {
+    id: 'h200',
+    name: 'NVIDIA H200',
+    shortName: 'H200',
+    arch: 'Hopper',
+    year: '2023–2024',
+    topology: 'monolithic-hopper',
+    vram: '141 GB HBM3e',
+    vramPct: 49,
+    bandwidth: '4.8 TB/s',
+    bandwidthPct: 60,
+    interconnect: '900 GB/s NVLink 4',
+    interconnectPct: 50,
+    compute: '3,958 TFLOPS FP8 (Sparse)',
+    computePct: 44,
+    tdp: '700 W (SXM)',
+    cooling: 'Air-Cooled or Liquid',
+    formFactor: 'HGX H200 SXM / NVL PCIe',
+    tagline: 'The memory-bandwidth sweet spot for private 70B–405B LLM inference in air-cooled racks.',
+    unique: 'Uses the same Hopper compute die and 700 W envelope as H100, but swaps HBM3 for 141 GB of HBM3e at 4.8 TB/s (+76% capacity, +43% bandwidth). That drop-in upgrade directly speeds up memory-bound LLM decoding.',
+    pros: [
+      'Serves Llama-3 70B FP16 or 120B FP8 on a single GPU with generous KV-cache headroom',
+      'Drop-in compatible with existing air-cooled HGX H100 chassis and CUDA stacks',
+      'Mature software support across vLLM, SGLang, TensorRT-LLM, and FP8 kernels',
+      'Hardware Confidential Computing (TEE) protects proprietary weights and prompts',
+    ],
+    cons: [
+      'No native FP4 Tensor Core support (must emulate via weight-only dequantization)',
+      'Same raw compute TFLOPS as H100, so compute-bound prefill gains are modest',
+      'Still requires high-density 700 W/GPU server chassis (about 10 kW per 8-GPU node)',
+    ],
+    privateAiFit: 'The practical default today for enterprise private AI clusters running high-concurrency 70B+ RAG, coding assistants, and fine-tuning in air-cooled data centers.',
+    dieLabel: 'HOPPER GH100 MONOLITHIC DIE',
+    memLabel: '6× HBM3e · 141 GB @ 4.8 TB/s',
+    fabricLabel: 'NVLINK 4 · 900 GB/s · CONFIDENTIAL TEE',
+    specialEngine: '1ST-GEN TE (FP8) · TMA · DPX',
+  },
+  {
+    id: 'h100',
+    name: 'NVIDIA H100',
+    shortName: 'H100',
+    arch: 'Hopper',
+    year: '2022–2023',
+    topology: 'monolithic-hopper',
+    vram: '80 GB HBM3',
+    vramPct: 28,
+    bandwidth: '3.35 TB/s',
+    bandwidthPct: 42,
+    interconnect: '900 GB/s NVLink 4',
+    interconnectPct: 50,
+    compute: '1,979 TFLOPS FP8 (Dense* / 3,958 Sparse)',
+    computePct: 44,
+    tdp: '700 W SXM / 350 W PCIe',
+    cooling: 'Air-Cooled',
+    formFactor: 'SXM5 / PCIe Gen5 / NVL',
+    tagline: 'The industry baseline that introduced FP8 Transformer Engine and Confidential AI.',
+    unique: 'Introduced the 1st-Gen Transformer Engine (dynamic FP8/FP16 precision casting), Tensor Memory Accelerator (TMA) for async data movement, Thread Block Clusters, and full-line-rate Confidential Computing.',
+    pros: [
+      'Widely available across on-prem OEMs and sovereign cloud providers at falling prices',
+      'Gold-standard software maturity across PyTorch, Triton, FlashAttention-3, and vLLM',
+      '900 GB/s NVLink 4 in SXM5 makes 8-GPU nodes strong for mid-scale pretraining',
+      'Hardware Confidential Computing secures regulated healthcare/finance workloads',
+    ],
+    cons: [
+      '80 GB VRAM forces 2-way or 4-way tensor parallelism for 70B FP16 models',
+      'PCIe variant is heavily cut down (2 TB/s HBM2e, 350 W, no NVLink mesh)',
+      'Being superseded by H200 for inference economics and B200 for training scale',
+    ],
+    privateAiFit: 'Cost-optimized private training and fine-tuning clusters where H100 SXM5 spot/reserved pricing undercuts H200 and models fit comfortably in 80 GB slices.',
+    dieLabel: 'HOPPER GH100 MONOLITHIC DIE',
+    memLabel: '5× HBM3 · 80 GB @ 3.35 TB/s',
+    fabricLabel: 'NVLINK 4 · 900 GB/s · CONFIDENTIAL TEE',
+    specialEngine: '1ST-GEN TE (FP8) · TMA · FLASHATTN-3',
+  },
+  {
+    id: 'rtx-pro-6000',
+    name: 'NVIDIA RTX PRO 6000 Blackwell',
+    shortName: 'RTX PRO 6000',
+    arch: 'Blackwell (GB202)',
+    year: '2025–2026',
+    topology: 'blackwell-gddr7',
+    vram: '96 GB GDDR7 (ECC)',
+    vramPct: 33,
+    bandwidth: '1.79 TB/s',
+    bandwidthPct: 22,
+    interconnect: 'PCIe Gen5 (128 GB/s)',
+    interconnectPct: 12,
+    compute: 'Native NVFP4 + ~125 TFLOPS FP32',
+    computePct: 36,
+    tdp: '400–600 W',
+    cooling: 'Air-Cooled (Server / Workstation)',
+    formFactor: 'PCIe Gen5 Dual-Slot',
+    tagline: '96 GB ECC GDDR7 + Blackwell FP4 in a standard air-cooled PCIe server slot.',
+    unique: 'Bridges workstation servers and data-center Blackwell by packing 96 GB of ECC GDDR7 (~1.79 TB/s) with native NVFP4 Tensor Cores and MIG support, without HBM supply limits or liquid cooling.',
+    pros: [
+      '96 GB ECC VRAM beats H100 (80 GB) in raw capacity at a lower system cost',
+      'Native Blackwell FP4 runs 70B to 120B quantized models on a single air-cooled card',
+      'Drops into standard 2U/4U enterprise PCIe Gen5 servers and AI workstations',
+      'Combines AI compute with 3D rendering, simulation, and hardware video codecs',
+    ],
+    cons: [
+      'No NVLink, so multi-GPU tensor parallelism is bottlenecked by PCIe Gen5',
+      '1.79 TB/s GDDR7 bandwidth is less than half of H100 SXM (3.35 TB/s)',
+      'Up to 600 W PCIe power draw still needs careful server airflow planning',
+    ],
+    privateAiFit: 'Mid-sized AI companies, on-prem enterprise IT teams, and R&D labs deploying private 70B FP4/FP8 inference, agentic workflows, and multimodal pipelines in standard air-cooled racks.',
+    dieLabel: 'BLACKWELL GB202 ENTERPRISE DIE',
+    memLabel: 'GDDR7 ECC · 96 GB @ 1.79 TB/s',
+    fabricLabel: 'PCIE GEN 5 · 128 GB/s · MIG READY',
+    specialEngine: 'NVFP4 TENSOR · 4TH-GEN RT · MEDIA',
+  },
+  {
+    id: 'l40s',
+    name: 'NVIDIA L40S',
+    shortName: 'L40S',
+    arch: 'Ada Lovelace',
+    year: '2023',
+    topology: 'ada-pcie',
+    vram: '48 GB GDDR6 (ECC)',
+    vramPct: 17,
+    bandwidth: '864 GB/s',
+    bandwidthPct: 11,
+    interconnect: 'PCIe Gen4 (64 GB/s)',
+    interconnectPct: 7,
+    compute: '1,466 TFLOPS FP8 (Sparse)',
+    computePct: 24,
+    tdp: '350 W',
+    cooling: 'Passive Air-Cooled',
+    formFactor: 'PCIe Gen4 Dual-Slot',
+    tagline: 'The universal air-cooled PCIe workhorse for 8B–32B LLMs, LoRA fine-tuning, and multimodal AI.',
+    unique: 'Built on Ada Lovelace AD102 with 4th-Gen Tensor Cores (FP8), 3rd-Gen RT Cores, and triple NVENC/NVDEC engines. Delivers solid FP8 compute and video acceleration in standard air-cooled servers without HBM or NVLink cost.',
+    pros: [
+      'Excellent price-to-performance for 7B–32B LLMs, embeddings, and diffusion models',
+      '350 W passive PCIe form factor fits virtually every existing OEM server rack',
+      'Dual-purpose: handles generative video, 3D rendering, and vision alongside LLMs',
+      'Fast procurement and lower hourly rates on private/sovereign clouds',
+    ],
+    cons: [
+      'No NVLink and no MIG hardware partitioning',
+      '864 GB/s GDDR6 bandwidth caps token generation speed on large dense LLMs',
+      '48 GB VRAM requires sharding over PCIe Gen4 for 70B FP8/FP16 models',
+    ],
+    privateAiFit: 'High-ROI private inference for domain-tuned 8B–32B models, enterprise RAG embedding/reranking pools, document OCR/vision pipelines, and generative media.',
+    dieLabel: 'ADA LOVELACE AD102 DIE',
+    memLabel: 'GDDR6 ECC · 48 GB @ 864 GB/s',
+    fabricLabel: 'PCIE GEN 4 · 64 GB/s · NO NVLINK',
+    specialEngine: '4TH-GEN TENSOR (FP8) · 3RD-GEN RT',
+  },
+  {
+    id: 'l4',
+    name: 'NVIDIA L4',
+    shortName: 'L4',
+    arch: 'Ada Lovelace',
+    year: '2023',
+    topology: 'ada-pcie',
+    vram: '24 GB GDDR6',
+    vramPct: 8,
+    bandwidth: '300 GB/s',
+    bandwidthPct: 4,
+    interconnect: 'PCIe Gen4 (64 GB/s)',
+    interconnectPct: 7,
+    compute: '485 TFLOPS FP8 (Sparse)',
+    computePct: 10,
+    tdp: '72 W',
+    cooling: 'Low-Profile Passive Air',
+    formFactor: 'Half-Height, Half-Length PCIe',
+    tagline: 'Ultra-low-power 72 W slot-powered accelerator for edge AI, video, and small-model serving.',
+    unique: 'Draws just 72 W directly from the PCIe slot (zero auxiliary power cables) in a half-height low-profile card while packing Ada FP8 Tensor Cores and AV1 hardware encode/decode.',
+    pros: [
+      '72 W TDP enables extreme server density and edge/branch-office deployments',
+      'Ideal for Whisper ASR, YOLO/vision analytics, embeddings, and 3B–8B SLMs',
+      'Lowest TCO per stream for real-time video AI and multimodal ingestion',
+      'Replaces aging T4 fleets with ~2–4× higher AI inference throughput',
+    ],
+    cons: [
+      '24 GB VRAM and 300 GB/s bandwidth cannot serve large LLMs competitively',
+      'No NVLink, no MIG, and not designed for multi-GPU training',
+      'Memory-bandwidth limited even on 8B models at high batch sizes',
+    ],
+    privateAiFit: 'Edge/on-site private AI appliances, voice/video pipelines, lightweight guardrails/classifiers, and high-density embedding microservices.',
+    dieLabel: 'ADA LOVELACE AD104 LOW-PROFILE',
+    memLabel: 'GDDR6 · 24 GB @ 300 GB/s',
+    fabricLabel: 'PCIE GEN 4 · 72 W SLOT-POWERED',
+    specialEngine: 'FP8 TENSOR · AV1 VIDEO ENGINES',
+  },
+  {
+    id: 'a100',
+    name: 'NVIDIA A100',
+    shortName: 'A100',
+    arch: 'Ampere',
+    year: '2020',
+    topology: 'ampere-mig',
+    vram: '80 GB HBM2e',
+    vramPct: 28,
+    bandwidth: '2.04 TB/s',
+    bandwidthPct: 26,
+    interconnect: '600 GB/s NVLink 3',
+    interconnectPct: 33,
+    compute: '624 TFLOPS FP16/BF16 (Sparse)',
+    computePct: 14,
+    tdp: '400 W SXM4 / 300 W PCIe',
+    cooling: 'Air-Cooled',
+    formFactor: 'SXM4 / PCIe Gen4',
+    tagline: 'The proven Ampere workhorse with 7× hardware MIG isolation and strong FP64/HPC roots.',
+    unique: 'Introduced 3rd-Gen Tensor Cores with TF32, 2:4 Structured Sparsity, and Multi-Instance GPU (MIG) hardware partitioning, splitting one physical 80 GB GPU into up to 7 isolated tenant instances.',
+    pros: [
+      '80 GB HBM2e at 2.04 TB/s still outperforms GDDR6 PCIe cards on memory-bound decode',
+      'Hardware MIG (up to 7 isolated instances) works well for multi-team internal dev clouds',
+      'Lower 400 W SXM4 power envelope and steep secondary-market or cloud discounts',
+      'Strong FP64 support for mixed AI and scientific HPC workloads',
+    ],
+    cons: [
+      'No native FP8 or FP4 Tensor Cores (no Transformer Engine)',
+      'Roughly 3x to 4x slower than H100/H200 on modern FP8 LLM training and prefill',
+      'Aging platform; avoid for net-new 5-year CapEx purchases unless deeply discounted',
+    ],
+    privateAiFit: 'Budget-conscious private clouds, internal ML developer sandboxes (via 7× MIG), and hybrid HPC + deep learning teams maximizing existing depreciated hardware.',
+    dieLabel: 'AMPERE GA100 MONOLITHIC DIE',
+    memLabel: '5× HBM2e · 80 GB @ 2.04 TB/s',
+    fabricLabel: 'NVLINK 3 · 600 GB/s · 7× HW MIG',
+    specialEngine: '3RD-GEN TENSOR · TF32 · 7× MIG',
+  },
+];
+---
+
+<section class="gpu-explorer" id="interactive-gpu-explorer" aria-label="Interactive NVIDIA GPU Architecture Explorer">
+  <div class="explorer-header">
+    <div>
+      <span class="explorer-eyebrow">INTERACTIVE SILICON EXPLORER</span>
+      <h3>Inspect each GPU architecture, die topology &amp; trade-offs</h3>
+    </div>
+    <span class="explorer-hint">Select a GPU or use Arrow keys</span>
+  </div>
+
+  <!-- Accessible single-row scrollable tablist per modern-web-guidance -->
+  <div class="tablist-shell">
+    <div
+      class="gpu-tablist"
+      role="tablist"
+      focusgroup="tablist nomemory"
+      aria-label="NVIDIA GPU models"
+    >
+      {gpus.map((gpu, idx) => (
+        <button
+          type="button"
+          role="tab"
+          id={`gpu-tab-${gpu.id}`}
+          data-gpu-id={gpu.id}
+          aria-selected={idx === 0 ? 'true' : 'false'}
+          tabindex={idx === 0 ? 0 : -1}
+          {...(idx === 0 ? { focusgroupstart: '' } : {})}
+          class="gpu-tab"
+        >
+          <span class="tab-arch">{gpu.arch.split(' ')[0]}</span>
+          <span class="tab-name">{gpu.shortName}</span>
+        </button>
+      ))}
+    </div>
+  </div>
+
+  <!-- Panels: padding/border on inner wrapper so hidden="until-found" never renders empty strips -->
+  <div class="gpu-panels">
+    {gpus.map((gpu, idx) => (
+      <div
+        role="tabpanel"
+        id={`gpu-panel-${gpu.id}`}
+        aria-labelledby={`gpu-tab-${gpu.id}`}
+        tabindex={idx === 0 ? 0 : undefined}
+        hidden={idx === 0 ? undefined : 'until-found'}
+        class="gpu-panel"
+      >
+        <div class="gpu-panel-inner">
+          <div class="panel-top-grid">
+            <!-- Animated Architecture Diagram tailored to each silicon topology -->
+            <div class="die-stage" data-topology={gpu.topology}>
+              <div class="die-stage-bar">
+                <span>{gpu.arch.toUpperCase()} · {gpu.year}</span>
+                <span>{gpu.tdp} · {gpu.cooling}</span>
+              </div>
+
+              <svg viewBox="0 0 460 250" aria-hidden="true" class="die-svg">
+                <defs>
+                  <pattern id={`grid-${gpu.id}`} width="20" height="20" patternUnits="userSpaceOnUse">
+                    <path d="M 20 0 L 0 0 0 20" fill="none" stroke="#c0c1ff" stroke-opacity="0.06" />
+                  </pattern>
+                </defs>
+                <rect width="460" height="250" fill="#081020" />
+                <rect width="460" height="250" fill={`url(#grid-${gpu.id})`} />
+
+                {gpu.topology === 'dual-die-blackwell' && (
+                  <g>
+                    <!-- 8 HBM3e stacks -->
+                    <rect x="18" y="28" width="46" height="34" rx="4" class="svg-hbm" />
+                    <rect x="18" y="70" width="46" height="34" rx="4" class="svg-hbm" />
+                    <rect x="18" y="112" width="46" height="34" rx="4" class="svg-hbm" />
+                    <rect x="18" y="154" width="46" height="34" rx="4" class="svg-hbm" />
+                    <rect x="396" y="28" width="46" height="34" rx="4" class="svg-hbm" />
+                    <rect x="396" y="70" width="46" height="34" rx="4" class="svg-hbm" />
+                    <rect x="396" y="112" width="46" height="34" rx="4" class="svg-hbm" />
+                    <rect x="396" y="154" width="46" height="34" rx="4" class="svg-hbm" />
+                    <!-- Memory links -->
+                    <line x1="64" y1="45" x2="90" y2="45" class="svg-bus" />
+                    <line x1="64" y1="87" x2="90" y2="87" class="svg-bus d1" />
+                    <line x1="64" y1="129" x2="90" y2="129" class="svg-bus d2" />
+                    <line x1="64" y1="171" x2="90" y2="171" class="svg-bus d3" />
+                    <line x1="370" y1="45" x2="396" y2="45" class="svg-bus rev" />
+                    <line x1="370" y1="87" x2="396" y2="87" class="svg-bus rev d1" />
+                    <line x1="370" y1="129" x2="396" y2="129" class="svg-bus rev d2" />
+                    <line x1="370" y1="171" x2="396" y2="171" class="svg-bus rev d3" />
+                    <!-- Dual dies -->
+                    <rect x="92" y="28" width="124" height="160" rx="7" class="svg-die" />
+                    <rect x="244" y="28" width="124" height="160" rx="7" class="svg-die" />
+                    <rect x="104" y="54" width="44" height="34" rx="4" class="svg-core p1" />
+                    <rect x="158" y="54" width="44" height="34" rx="4" class="svg-core p2" />
+                    <rect x="104" y="96" width="44" height="34" rx="4" class="svg-core p3" />
+                    <rect x="158" y="96" width="44" height="34" rx="4" class="svg-core p1" />
+                    <rect x="256" y="54" width="44" height="34" rx="4" class="svg-core p2" />
+                    <rect x="310" y="54" width="44" height="34" rx="4" class="svg-core p3" />
+                    <rect x="256" y="96" width="44" height="34" rx="4" class="svg-core p1" />
+                    <rect x="310" y="96" width="44" height="34" rx="4" class="svg-core p2" />
+                    <text x="154" y="45" text-anchor="middle" class="svg-tiny">DIE 0 · FP4</text>
+                    <text x="306" y="45" text-anchor="middle" class="svg-tiny">DIE 1 · FP4</text>
+                    <text x="154" y="160" text-anchor="middle" class="svg-tiny-v">TE v2</text>
+                    <text x="306" y="160" text-anchor="middle" class="svg-tiny-v">RAS + DECOMP</text>
+                    <!-- NV-HBI Bridge -->
+                    <rect x="220" y="44" width="20" height="128" rx="4" class="svg-bridge" />
+                    <line x1="230" y1="52" x2="230" y2="164" class="svg-bridge-line" />
+                    <!-- NVLink 5 bottom rail -->
+                    <rect x="52" y="204" width="356" height="24" rx="5" class="svg-rail" />
+                    <text x="230" y="220" text-anchor="middle" class="svg-rail-txt">{gpu.fabricLabel}</text>
+                  </g>
+                )}
+
+                {gpu.topology === 'monolithic-hopper' && (
+                  <g>
+                    <!-- 6 HBM3/HBM3e stacks -->
+                    <rect x="22" y="34" width="54" height="44" rx="4" class="svg-hbm" />
+                    <rect x="22" y="88" width="54" height="44" rx="4" class="svg-hbm" />
+                    <rect x="22" y="142" width="54" height="44" rx="4" class="svg-hbm" />
+                    <rect x="384" y="34" width="54" height="44" rx="4" class="svg-hbm" />
+                    <rect x="384" y="88" width="54" height="44" rx="4" class="svg-hbm" />
+                    <rect x="384" y="142" width="54" height="44" rx="4" class="svg-hbm" />
+                    <line x1="76" y1="56" x2="108" y2="56" class="svg-bus" />
+                    <line x1="76" y1="110" x2="108" y2="110" class="svg-bus d1" />
+                    <line x1="76" y1="164" x2="108" y2="164" class="svg-bus d2" />
+                    <line x1="352" y1="56" x2="384" y2="56" class="svg-bus rev" />
+                    <line x1="352" y1="110" x2="384" y2="110" class="svg-bus rev d1" />
+                    <line x1="352" y1="164" x2="384" y2="164" class="svg-bus rev d2" />
+                    <!-- Monolithic GH100 Die -->
+                    <rect x="110" y="26" width="240" height="164" rx="8" class="svg-die" />
+                    <text x="230" y="45" text-anchor="middle" class="svg-tiny">{gpu.dieLabel}</text>
+                    <!-- Thread Block Clusters -->
+                    <rect x="126" y="56" width="64" height="42" rx="5" class="svg-core p1" />
+                    <rect x="198" y="56" width="64" height="42" rx="5" class="svg-core p2" />
+                    <rect x="270" y="56" width="64" height="42" rx="5" class="svg-core p3" />
+                    <rect x="126" y="106" width="98" height="34" rx="5" class="svg-subblock" />
+                    <rect x="236" y="106" width="98" height="34" rx="5" class="svg-subblock" />
+                    <text x="175" y="127" text-anchor="middle" class="svg-tiny-v">TRANSFORMER ENG</text>
+                    <text x="285" y="127" text-anchor="middle" class="svg-tiny-c">TMA + TEE</text>
+                    <rect x="126" y="148" width="208" height="28" rx="4" class="svg-cache" />
+                    <text x="230" y="166" text-anchor="middle" class="svg-tiny">50 MB L2 CACHE · ASYNC BARRIER</text>
+                    <rect x="52" y="204" width="356" height="24" rx="5" class="svg-rail" />
+                    <text x="230" y="220" text-anchor="middle" class="svg-rail-txt">{gpu.fabricLabel}</text>
+                  </g>
+                )}
+
+                {gpu.topology === 'blackwell-gddr7' && (
+                  <g>
+                    <!-- GDDR7 perimeter ring -->
+                    <rect x="24" y="26" width="412" height="164" rx="10" fill="none" stroke="#89ceff" stroke-opacity="0.45" stroke-dasharray="6 4" />
+                    <text x="230" y="43" text-anchor="middle" class="svg-tiny-c">{gpu.memLabel}</text>
+                    <rect x="74" y="54" width="312" height="122" rx="8" class="svg-die" />
+                    <text x="230" y="73" text-anchor="middle" class="svg-tiny">{gpu.dieLabel}</text>
+                    <rect x="92" y="84" width="84" height="38" rx="4" class="svg-core p1" />
+                    <rect x="188" y="84" width="84" height="38" rx="4" class="svg-core p2" />
+                    <rect x="284" y="84" width="84" height="38" rx="4" class="svg-core p3" />
+                    <text x="134" y="107" text-anchor="middle" class="svg-tiny-v">NVFP4</text>
+                    <text x="230" y="107" text-anchor="middle" class="svg-tiny-v">TENSOR v5</text>
+                    <text x="326" y="107" text-anchor="middle" class="svg-tiny-v">4TH RT</text>
+                    <rect x="92" y="132" width="276" height="30" rx="4" class="svg-cache" />
+                    <text x="230" y="151" text-anchor="middle" class="svg-tiny">AIR-COOLED ECC · WORKSTATION &amp; SERVER</text>
+                    <rect x="62" y="204" width="336" height="24" rx="5" class="svg-rail-pcie" />
+                    <text x="230" y="220" text-anchor="middle" class="svg-rail-txt">{gpu.fabricLabel}</text>
+                  </g>
+                )}
+
+                {gpu.topology === 'ada-pcie' && (
+                  <g>
+                    <!-- GDDR6 memory blocks top/bottom -->
+                    <rect x="44" y="24" width="372" height="24" rx="4" class="svg-hbm" />
+                    <text x="230" y="40" text-anchor="middle" class="svg-tiny-c">{gpu.memLabel}</text>
+                    <line x1="140" y1="48" x2="140" y2="66" class="svg-bus" />
+                    <line x1="230" y1="48" x2="230" y2="66" class="svg-bus d1" />
+                    <line x1="320" y1="48" x2="320" y2="66" class="svg-bus d2" />
+                    <rect x="64" y="66" width="332" height="122" rx="8" class="svg-die" />
+                    <text x="230" y="85" text-anchor="middle" class="svg-tiny">{gpu.dieLabel}</text>
+                    <rect x="82" y="96" width="90" height="36" rx="4" class="svg-core p1" />
+                    <rect x="185" y="96" width="90" height="36" rx="4" class="svg-core p2" />
+                    <rect x="288" y="96" width="90" height="36" rx="4" class="svg-core p3" />
+                    <text x="127" y="118" text-anchor="middle" class="svg-tiny-v">FP8 TENSOR</text>
+                    <text x="230" y="118" text-anchor="middle" class="svg-tiny-v">3RD-GEN RT</text>
+                    <text x="333" y="118" text-anchor="middle" class="svg-tiny-c">NVENC/AV1</text>
+                    <rect x="82" y="142" width="296" height="30" rx="4" class="svg-cache" />
+                    <text x="230" y="161" text-anchor="middle" class="svg-tiny">LARGE L2 CACHE · PASSIVE AIR-COOLED</text>
+                    <rect x="62" y="204" width="336" height="24" rx="5" class="svg-rail-pcie" />
+                    <text x="230" y="220" text-anchor="middle" class="svg-rail-txt">{gpu.fabricLabel}</text>
+                  </g>
+                )}
+
+                {gpu.topology === 'ampere-mig' && (
+                  <g>
+                    <!-- HBM2e sides -->
+                    <rect x="22" y="34" width="52" height="68" rx="4" class="svg-hbm" />
+                    <rect x="22" y="114" width="52" height="68" rx="4" class="svg-hbm" />
+                    <rect x="386" y="34" width="52" height="68" rx="4" class="svg-hbm" />
+                    <rect x="386" y="114" width="52" height="68" rx="4" class="svg-hbm" />
+                    <line x1="74" y1="68" x2="104" y2="68" class="svg-bus" />
+                    <line x1="74" y1="148" x2="104" y2="148" class="svg-bus d1" />
+                    <line x1="356" y1="68" x2="386" y2="68" class="svg-bus rev" />
+                    <line x1="356" y1="148" x2="386" y2="148" class="svg-bus rev d1" />
+                    <!-- 7x MIG Hardware Partitioning Grid -->
+                    <rect x="106" y="26" width="248" height="164" rx="8" class="svg-die" />
+                    <text x="230" y="45" text-anchor="middle" class="svg-tiny">AMPERE GA100 · 7× ISOLATED MIG SLICES</text>
+                    <rect x="120" y="56" width="50" height="44" rx="4" class="svg-mig p1" />
+                    <rect x="176" y="56" width="50" height="44" rx="4" class="svg-mig p2" />
+                    <rect x="232" y="56" width="50" height="44" rx="4" class="svg-mig p3" />
+                    <rect x="288" y="56" width="50" height="44" rx="4" class="svg-mig p1" />
+                    <rect x="120" y="108" width="68" height="42" rx="4" class="svg-mig p2" />
+                    <rect x="196" y="108" width="68" height="42" rx="4" class="svg-mig p3" />
+                    <rect x="272" y="108" width="66" height="42" rx="4" class="svg-mig p1" />
+                    <text x="145" y="82" text-anchor="middle" class="svg-tiny-c">MIG 1</text>
+                    <text x="201" y="82" text-anchor="middle" class="svg-tiny-c">MIG 2</text>
+                    <text x="257" y="82" text-anchor="middle" class="svg-tiny-c">MIG 3</text>
+                    <text x="313" y="82" text-anchor="middle" class="svg-tiny-c">MIG 4</text>
+                    <text x="154" y="133" text-anchor="middle" class="svg-tiny-c">MIG 5</text>
+                    <text x="230" y="133" text-anchor="middle" class="svg-tiny-c">MIG 6</text>
+                    <text x="305" y="133" text-anchor="middle" class="svg-tiny-c">MIG 7</text>
+                    <text x="230" y="175" text-anchor="middle" class="svg-tiny">TF32 · FP64 · 2:4 STRUCTURAL SPARSITY</text>
+                    <rect x="52" y="204" width="356" height="24" rx="5" class="svg-rail" />
+                    <text x="230" y="220" text-anchor="middle" class="svg-rail-txt">{gpu.fabricLabel}</text>
+                  </g>
+                )}
+              </svg>
+
+              <div class="die-stage-foot">
+                <span>{gpu.specialEngine}</span>
+                <span>{gpu.formFactor}</span>
+              </div>
+            </div>
+
+            <!-- Live Spec Telemetry Bars -->
+            <div class="spec-telemetry">
+              <div class="spec-title-row">
+                <h4>{gpu.name}</h4>
+                <span class="arch-pill">{gpu.arch}</span>
+              </div>
+              <p class="spec-tagline">{gpu.tagline}</p>
+
+              <div class="meter-stack">
+                <div class="meter">
+                  <div class="meter-head"><span>VRAM Capacity</span><strong>{gpu.vram}</strong></div>
+                  <div class="meter-track"><span class="meter-fill cyan" style={`--w:${gpu.vramPct}%`}></span></div>
+                </div>
+                <div class="meter">
+                  <div class="meter-head"><span>Memory Bandwidth</span><strong>{gpu.bandwidth}</strong></div>
+                  <div class="meter-track"><span class="meter-fill violet" style={`--w:${gpu.bandwidthPct}%`}></span></div>
+                </div>
+                <div class="meter">
+                  <div class="meter-head"><span>GPU-to-GPU Fabric</span><strong>{gpu.interconnect}</strong></div>
+                  <div class="meter-track"><span class="meter-fill amber" style={`--w:${gpu.interconnectPct}%`}></span></div>
+                </div>
+                <div class="meter">
+                  <div class="meter-head"><span>Peak AI Compute</span><strong>{gpu.compute}</strong></div>
+                  <div class="meter-track"><span class="meter-fill primary" style={`--w:${gpu.computePct}%`}></span></div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Architectural Uniqueness -->
+          <div class="unique-callout">
+            <span class="callout-label">WHAT MAKES {gpu.shortName.toUpperCase()} ARCHITECTURALLY UNIQUE</span>
+            <p>{gpu.unique}</p>
+          </div>
+
+          <!-- Pros / Cons Grid -->
+          <div class="pros-cons-grid">
+            <div class="pc-card pros">
+              <span class="pc-head">STRENGTHS FOR PRIVATE AI</span>
+              <ul>
+                {gpu.pros.map((item) => <li>{item}</li>)}
+              </ul>
+            </div>
+            <div class="pc-card cons">
+              <span class="pc-head">TRADE-OFFS &amp; CONSTRAINTS</span>
+              <ul>
+                {gpu.cons.map((item) => <li>{item}</li>)}
+              </ul>
+            </div>
+          </div>
+
+          <!-- Private AI Infrastructure Verdict -->
+          <div class="fit-strip">
+            <span class="fit-label">BEST PRIVATE AI FIT</span>
+            <p>{gpu.privateAiFit}</p>
+          </div>
+        </div>
+      </div>
+    ))}
+  </div>
+</section>
+
+<script>
+  const explorer = document.querySelector('#interactive-gpu-explorer');
+  if (explorer) {
+    const tablist = explorer.querySelector<HTMLElement>('[role="tablist"]');
+    const tabs = Array.from(explorer.querySelectorAll<HTMLButtonElement>('[role="tab"]'));
+    const panels = Array.from(explorer.querySelectorAll<HTMLElement>('[role="tabpanel"]'));
+
+    const selectTab = (targetTab: HTMLButtonElement, moveFocus = false) => {
+      const targetId = targetTab.dataset.gpuId;
+      tabs.forEach((tab) => {
+        const isSelected = tab === targetTab;
+        tab.setAttribute('aria-selected', String(isSelected));
+        tab.tabIndex = isSelected ? 0 : -1;
+        tab.toggleAttribute('focusgroupstart', isSelected);
+      });
+
+      panels.forEach((panel) => {
+        const isMatch = panel.id === `gpu-panel-${targetId}`;
+        if (isMatch) {
+          panel.removeAttribute('hidden');
+          panel.tabIndex = 0;
+        } else {
+          panel.setAttribute('hidden', 'until-found');
+          panel.removeAttribute('tabindex');
+        }
+      });
+
+      targetTab.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+      if (moveFocus) targetTab.focus();
+    };
+
+    tabs.forEach((tab, index) => {
+      tab.addEventListener('click', () => selectTab(tab, false));
+      tab.addEventListener('keydown', (e) => {
+        let nextIndex: number | null = null;
+        if (e.key === 'ArrowRight') nextIndex = (index + 1) % tabs.length;
+        else if (e.key === 'ArrowLeft') nextIndex = (index - 1 + tabs.length) % tabs.length;
+        else if (e.key === 'Home') nextIndex = 0;
+        else if (e.key === 'End') nextIndex = tabs.length - 1;
+
+        if (nextIndex !== null) {
+          e.preventDefault();
+          selectTab(tabs[nextIndex], true);
+        }
+      });
+    });
+
+    // Sync selection if browser Find-in-Page reveals a hidden="until-found" panel
+    panels.forEach((panel) => {
+      panel.addEventListener('beforematch', () => {
+        const gpuId = panel.id.replace('gpu-panel-', '');
+        const matchingTab = tabs.find((t) => t.dataset.gpuId === gpuId);
+        if (matchingTab) selectTab(matchingTab, false);
+      });
+    });
+
+    // Fallback for scroll-driven edge fades when animation-timeline: scroll() is unsupported
+    if (tablist && !CSS.supports('animation-timeline', 'scroll()')) {
+      const first = tabs[0];
+      const last = tabs[tabs.length - 1];
+      if (first && last) {
+        const io = new IntersectionObserver(
+          (entries) => {
+            for (const { target, intersectionRatio } of entries) {
+              tablist.classList.toggle(target === first ? 'more-start' : 'more-end', intersectionRatio < 1);
+            }
+          },
+          { root: tablist, threshold: 1, rootMargin: '1px' }
+        );
+        io.observe(first);
+        io.observe(last);
+      }
+    }
+  }
+</script>
+
+<style>
+  @property --fade-start {
+    syntax: '<length>';
+    inherits: false;
+    initial-value: 0px;
+  }
+  @property --fade-end {
+    syntax: '<length>';
+    inherits: false;
+    initial-value: 0px;
+  }
+
+  .gpu-explorer {
+    margin: 44px 0 54px;
+    border: 1px solid #2a3752;
+    border-radius: 14px;
+    background: #0b1426;
+    overflow: hidden;
+  }
+
+  .explorer-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    gap: 16px;
+    padding: 22px 24px 16px;
+    border-bottom: 1px solid #222e47;
+    flex-wrap: wrap;
+  }
+  .explorer-eyebrow {
+    display: block;
+    font: 500 10px/1 'DM Mono', ui-monospace, monospace;
+    letter-spacing: 0.14em;
+    color: #a9abff;
+    margin-bottom: 8px;
+  }
+  .explorer-header h3 {
+    margin: 0 !important;
+    font: 600 22px/1.2 'Hanken Grotesk', sans-serif !important;
+    color: #edf1ff !important;
+  }
+  .explorer-hint {
+    font: 400 11px/1 'DM Mono', ui-monospace, monospace;
+    color: #8b97b3;
+  }
+
+  .tablist-shell {
+    border-bottom: 1px solid #222e47;
+    background: #091120;
+  }
+  .gpu-tablist {
+    display: flex;
+    overflow-x: auto;
+    scrollbar-width: none;
+    scroll-snap-type: inline proximity;
+    --fade-size: 2.5rem;
+    scroll-padding-inline: var(--fade-size);
+    mask:
+      linear-gradient(black, black) no-clip subtract,
+      linear-gradient(to right, black, transparent) 0 0 / var(--fade-start) 100% no-repeat no-clip,
+      linear-gradient(to right, transparent, black) 100% 0 / var(--fade-end) 100% no-repeat no-clip;
+    animation: gpu-fade-start linear both, gpu-fade-end linear both;
+    animation-timeline: scroll(self inline);
+    animation-range: 0 var(--fade-size), calc(100% - var(--fade-size)) 100%;
+    transition: --fade-start 0.2s, --fade-end 0.2s;
+  }
+  .gpu-tablist::-webkit-scrollbar { display: none; }
+  .gpu-tablist.more-start { --fade-start: var(--fade-size); }
+  .gpu-tablist.more-end { --fade-end: var(--fade-size); }
+
+  @keyframes gpu-fade-start { to { --fade-start: var(--fade-size); } }
+  @keyframes gpu-fade-end { from { --fade-end: var(--fade-size); } }
+
+  .gpu-tab {
+    flex: none;
+    scroll-snap-align: start;
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 3px;
+    padding: 13px 18px 15px;
+    background: transparent;
+    border: 0;
+    color: #8f9bb6;
+    cursor: pointer;
+    text-align: left;
+    transition: color 160ms ease, background 160ms ease;
+  }
+  .gpu-tab:hover { color: #dce3f8; background: rgba(128, 131, 255, 0.06); }
+  .gpu-tab[aria-selected='true'] {
+    color: #ffffff;
+    background: rgba(128, 131, 255, 0.1);
+  }
+  /* Shape indicator via border on pseudo-element (WCAG 1.4.1 & forced-colors safe) */
+  .gpu-tab[aria-selected='true']::after {
+    content: '';
+    position: absolute;
+    inset: auto 0 0 0;
+    border-block-end: 3px solid #8083ff;
+  }
+  .tab-arch {
+    font: 500 9px/1 'DM Mono', ui-monospace, monospace;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: #7c89a6;
+  }
+  .gpu-tab[aria-selected='true'] .tab-arch { color: #89ceff; }
+  .tab-name {
+    font: 600 13.5px/1.2 'Hanken Grotesk', sans-serif;
+    white-space: nowrap;
+  }
+
+  /* Panels container: no gap so hidden="until-found" panels never leave blank strips */
+  .gpu-panels {
+    display: grid;
+  }
+  .gpu-panel {
+    grid-area: 1 / 1;
+  }
+  .gpu-panel-inner {
+    padding: 24px;
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+  }
+
+  .panel-top-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.08fr) minmax(0, 1fr);
+    gap: 22px;
+    align-items: stretch;
+  }
+
+  .die-stage {
+    border: 1px solid #263450;
+    border-radius: 10px;
+    background: #081020;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+  }
+  .die-stage-bar,
+  .die-stage-foot {
+    display: flex;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 9px 13px;
+    font: 500 9.5px/1.2 'DM Mono', ui-monospace, monospace;
+    letter-spacing: 0.08em;
+    color: #93a0bc;
+    background: #0d172b;
+  }
+  .die-stage-bar { border-bottom: 1px solid #1e2a43; }
+  .die-stage-foot { border-top: 1px solid #1e2a43; color: #89ceff; }
+  .die-svg {
+    width: 100%;
+    height: auto;
+    display: block;
+    flex: 1;
+  }
+
+  /* SVG Silicon Styles */
+  .svg-hbm { fill: #122d44; stroke: #89ceff; stroke-opacity: 0.65; stroke-width: 1.2; }
+  .svg-die { fill: #15213e; stroke: #a9abff; stroke-opacity: 0.55; stroke-width: 1.3; }
+  .svg-core { fill: #1f2d56; stroke: #8083ff; stroke-opacity: 0.6; stroke-width: 1; }
+  .svg-mig { fill: #13303d; stroke: #89ceff; stroke-opacity: 0.65; stroke-width: 1; }
+  .svg-subblock { fill: #101b33; stroke: #4b5d8a; stroke-width: 1; }
+  .svg-cache { fill: #0e182c; stroke: #334366; stroke-width: 1; }
+  .svg-bridge { fill: #28233a; stroke: #ffb783; stroke-opacity: 0.75; }
+  .svg-rail { fill: #1a2239; stroke: #ffb783; stroke-opacity: 0.65; }
+  .svg-rail-pcie { fill: #142238; stroke: #89ceff; stroke-opacity: 0.5; }
+  .svg-tiny { font: 600 8.5px/1 'DM Mono', monospace; fill: #d5ddf3; letter-spacing: 0.06em; }
+  .svg-tiny-v { font: 600 8.5px/1 'DM Mono', monospace; fill: #c6c8ff; letter-spacing: 0.05em; }
+  .svg-tiny-c { font: 600 8.5px/1 'DM Mono', monospace; fill: #9ad8ff; letter-spacing: 0.05em; }
+  .svg-rail-txt { font: 600 9px/1 'DM Mono', monospace; fill: #ffe0c7; letter-spacing: 0.08em; }
+
+  .svg-bus {
+    stroke: #89ceff;
+    stroke-width: 2;
+    stroke-dasharray: 5 5;
+    animation: svg-dash 1.2s linear infinite;
+  }
+  .svg-bus.rev { animation-direction: reverse; }
+  .svg-bus.d1 { animation-delay: 0.25s; }
+  .svg-bus.d2 { animation-delay: 0.5s; }
+  .svg-bus.d3 { animation-delay: 0.75s; }
+  .svg-bridge-line {
+    stroke: #ffb783;
+    stroke-width: 2.5;
+    stroke-dasharray: 6 6;
+    animation: svg-dash 1s linear infinite;
+  }
+  .p1 { animation: core-glow 2.6s ease-in-out infinite; }
+  .p2 { animation: core-glow 2.6s ease-in-out 0.8s infinite; }
+  .p3 { animation: core-glow 2.6s ease-in-out 1.6s infinite; }
+
+  @keyframes svg-dash {
+    from { stroke-dashoffset: 20; }
+    to { stroke-dashoffset: 0; }
+  }
+  @keyframes core-glow {
+    0%, 100% { fill-opacity: 0.78; stroke-opacity: 0.45; }
+    50% { fill-opacity: 1; stroke-opacity: 1; }
+  }
+
+  /* Telemetry Panel */
+  .spec-telemetry {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 14px;
+  }
+  .spec-title-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+  .spec-title-row h4 {
+    margin: 0;
+    font: 700 22px/1.15 'Hanken Grotesk', sans-serif;
+    color: #f3f5ff;
+  }
+  .arch-pill {
+    padding: 4px 9px;
+    border-radius: 999px;
+    border: 1px solid rgba(134, 210, 255, 0.35);
+    background: rgba(134, 210, 255, 0.1);
+    color: #89ceff;
+    font: 500 10px/1 'DM Mono', ui-monospace, monospace;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+  .spec-tagline {
+    margin: 0 !important;
+    font-size: 14px !important;
+    line-height: 1.5 !important;
+    color: #b7c0d8 !important;
+  }
+
+  .meter-stack {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .meter-head {
+    display: flex;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 5px;
+    font-size: 12px;
+  }
+  .meter-head span { color: #8c98b4; }
+  .meter-head strong {
+    font: 500 12px/1.2 'DM Mono', ui-monospace, monospace;
+    color: #edf1ff;
+    text-align: right;
+  }
+  .meter-track {
+    height: 7px;
+    border-radius: 999px;
+    background: #141f35;
+    overflow: hidden;
+  }
+  .meter-fill {
+    display: block;
+    height: 100%;
+    width: var(--w);
+    border-radius: 999px;
+    transition: width 450ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .meter-fill.cyan { background: linear-gradient(90deg, #3b9eff, #89ceff); }
+  .meter-fill.violet { background: linear-gradient(90deg, #6b6eff, #c0c1ff); }
+  .meter-fill.amber { background: linear-gradient(90deg, #d97721, #ffb783); }
+  .meter-fill.primary { background: linear-gradient(90deg, #89ceff, #8083ff); }
+
+  /* Callout, Pros/Cons, Fit */
+  .unique-callout {
+    padding: 16px 18px;
+    border-radius: 10px;
+    border: 1px solid rgba(128, 131, 255, 0.32);
+    background: linear-gradient(135deg, rgba(128, 131, 255, 0.1), rgba(14, 24, 44, 0.7));
+  }
+  .callout-label,
+  .fit-label {
+    display: block;
+    font: 600 10px/1 'DM Mono', ui-monospace, monospace;
+    letter-spacing: 0.12em;
+    color: #a9abff;
+    margin-bottom: 8px;
+  }
+  .unique-callout p,
+  .fit-strip p {
+    margin: 0 !important;
+    font-size: 14px !important;
+    line-height: 1.58 !important;
+    color: #cdd5ea !important;
+  }
+
+  .pros-cons-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 14px;
+  }
+  .pc-card {
+    padding: 16px 18px;
+    border-radius: 10px;
+    border: 1px solid #263450;
+    background: #0e182b;
+  }
+  .pc-card.pros { border-color: rgba(134, 210, 255, 0.32); }
+  .pc-card.cons { border-color: rgba(255, 183, 131, 0.32); }
+  .pc-head {
+    display: block;
+    font: 600 10px/1 'DM Mono', ui-monospace, monospace;
+    letter-spacing: 0.12em;
+    margin-bottom: 10px;
+  }
+  .pc-card.pros .pc-head { color: #89ceff; }
+  .pc-card.cons .pc-head { color: #ffb783; }
+  .pc-card ul {
+    margin: 0 !important;
+    padding-left: 18px !important;
+    font-size: 13.5px;
+    line-height: 1.5;
+    color: #bcc5dc !important;
+  }
+  .pc-card li { margin: 6px 0 !important; }
+
+  .fit-strip {
+    padding: 14px 18px;
+    border-radius: 10px;
+    border-left: 3px solid #89ceff;
+    background: #101b30;
+  }
+  .fit-label { color: #89ceff; }
+
+  @media (max-width: 780px) {
+    .panel-top-grid,
+    .pros-cons-grid {
+      grid-template-columns: 1fr;
+    }
+    .gpu-panel-inner { padding: 18px; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .svg-bus, .svg-bridge-line, .p1, .p2, .p3 { animation: none; }
+    .meter-fill { transition: none; }
+  }
+</style>

@@ -1,0 +1,381 @@
+---
+interface Row {
+  id: string;
+  gpu: string;
+  arch: string;
+  vram: string;
+  bw: string;
+  fabric: string;
+  precision: string;
+  tdp: string;
+  workloads: string[];
+}
+
+const rows: Row[] = [
+  {
+    id: 'b300',
+    gpu: 'B300 (Blackwell Ultra)',
+    arch: 'Blackwell Ultra',
+    vram: '288 GB HBM3e',
+    bw: '8.0 TB/s',
+    fabric: 'NVLink 5 (1.8 TB/s)',
+    precision: 'Native FP4, FP8, BF16',
+    tdp: '~1,100 W (Liquid)',
+    workloads: ['frontier', 'inference-70b'],
+  },
+  {
+    id: 'b200',
+    gpu: 'B200 (Blackwell)',
+    arch: 'Blackwell',
+    vram: '192 GB HBM3e',
+    bw: '8.0 TB/s',
+    fabric: 'NVLink 5 (1.8 TB/s)',
+    precision: 'Native FP4, FP8, BF16',
+    tdp: '~1,000 W (Liquid/HGX)',
+    workloads: ['frontier', 'inference-70b'],
+  },
+  {
+    id: 'h200',
+    gpu: 'H200 SXM',
+    arch: 'Hopper',
+    vram: '141 GB HBM3e',
+    bw: '4.8 TB/s',
+    fabric: 'NVLink 4 (900 GB/s)',
+    precision: 'FP8 (TE v1), BF16, FP64',
+    tdp: '700 W (Air/Liquid)',
+    workloads: ['inference-70b', 'rag-finetune', 'air-cooled'],
+  },
+  {
+    id: 'h100',
+    gpu: 'H100 SXM5',
+    arch: 'Hopper',
+    vram: '80 GB HBM3',
+    bw: '3.35 TB/s',
+    fabric: 'NVLink 4 (900 GB/s)',
+    precision: 'FP8 (TE v1), BF16, FP64',
+    tdp: '700 W (Air)',
+    workloads: ['frontier', 'rag-finetune', 'air-cooled'],
+  },
+  {
+    id: 'rtx-pro-6000',
+    gpu: 'RTX PRO 6000 Blackwell',
+    arch: 'Blackwell (GB202)',
+    vram: '96 GB GDDR7 ECC',
+    bw: '1.79 TB/s',
+    fabric: 'PCIe Gen5 (No NVLink)',
+    precision: 'Native FP4, FP8, BF16',
+    tdp: '400–600 W (Air)',
+    workloads: ['inference-70b', 'rag-finetune', 'air-cooled', 'multimodal'],
+  },
+  {
+    id: 'l40s',
+    gpu: 'L40S',
+    arch: 'Ada Lovelace',
+    vram: '48 GB GDDR6 ECC',
+    bw: '864 GB/s',
+    fabric: 'PCIe Gen4 (No NVLink)',
+    precision: 'FP8, BF16, INT8 + RT',
+    tdp: '350 W (Air)',
+    workloads: ['rag-finetune', 'air-cooled', 'multimodal'],
+  },
+  {
+    id: 'l4',
+    gpu: 'L4',
+    arch: 'Ada Lovelace',
+    vram: '24 GB GDDR6',
+    bw: '300 GB/s',
+    fabric: 'PCIe Gen4 (No NVLink)',
+    precision: 'FP8, BF16, INT8 + AV1',
+    tdp: '72 W (Low-Profile)',
+    workloads: ['air-cooled', 'multimodal'],
+  },
+  {
+    id: 'a100',
+    gpu: 'A100 80GB SXM4',
+    arch: 'Ampere',
+    vram: '80 GB HBM2e',
+    bw: '2.04 TB/s',
+    fabric: 'NVLink 3 (600 GB/s)',
+    precision: 'BF16, TF32, FP64 (No FP8)',
+    tdp: '400 W (Air)',
+    workloads: ['rag-finetune', 'air-cooled', 'mig'],
+  },
+];
+
+const filters = [
+  { id: 'all', label: 'All GPUs', note: 'Complete enterprise NVIDIA lineup from Ampere to Blackwell Ultra.' },
+  { id: 'frontier', label: 'Frontier Training', note: 'Requires NVLink 4/5 mesh + HBM3/HBM3e for multi-node AllReduce scaling: B300, B200, H100.' },
+  { id: 'inference-70b', label: '70B–405B Private Inference', note: 'Prioritizes VRAM capacity + memory bandwidth to avoid PCIe sharding: B300, B200, H200, RTX PRO 6000.' },
+  { id: 'rag-finetune', label: 'Enterprise RAG & LoRA', note: 'Balanced cost-per-token for 8B–70B fine-tuning and retrieval pipelines: H200, H100, RTX PRO 6000, L40S, A100.' },
+  { id: 'air-cooled', label: 'Air-Cooled On-Prem Rack', note: 'Deploys into standard enterprise racks without liquid-cooling retrofits: H200, H100, RTX PRO 6000, L40S, L4, A100.' },
+  { id: 'multimodal', label: 'Multimodal & Video AI', note: 'Pairs Tensor compute with RT Cores and hardware NVENC/NVDEC/AV1 codecs: RTX PRO 6000, L40S, L4.' },
+];
+---
+
+<div class="matrix-module" id="gpu-comparison-matrix">
+  <div class="matrix-controls">
+    <div class="filter-label">FILTER BY PRIVATE AI WORKLOAD</div>
+    <div class="filter-pills" role="group" aria-label="Filter GPUs by private AI workload">
+      {filters.map((f, i) => (
+        <button
+          type="button"
+          class="filter-pill"
+          data-filter={f.id}
+          data-note={f.note}
+          aria-pressed={i === 0 ? 'true' : 'false'}
+        >
+          {f.label}
+        </button>
+      ))}
+    </div>
+    <p class="filter-note" id="matrix-filter-note" aria-live="polite">{filters[0].note}</p>
+  </div>
+
+  <!-- Accessible responsive table per modern-web-guidance: tabindex=0, role=region, sticky headers, @container stacked mobile cards -->
+  <div tabindex="0" role="region" aria-labelledby="gpu-matrix-caption" class="table-wrapper">
+    <table class="gpu-table">
+      <caption id="gpu-matrix-caption">
+        Enterprise NVIDIA GPU Architectural &amp; Infrastructure Comparison (Ampere through Blackwell Ultra)
+      </caption>
+      <thead>
+        <tr>
+          <th scope="col">GPU Model</th>
+          <th scope="col">Architecture</th>
+          <th scope="col">VRAM &amp; Type</th>
+          <th scope="col">Mem Bandwidth</th>
+          <th scope="col">Interconnect</th>
+          <th scope="col">Key Precisions</th>
+          <th scope="col">TDP &amp; Cooling</th>
+        </tr>
+      </thead>
+      <tbody>
+        {rows.map((r) => (
+          <tr data-workloads={r.workloads.join(' ')}>
+            <th scope="row">{r.gpu}</th>
+            <td>{r.arch}</td>
+            <td>{r.vram}</td>
+            <td>{r.bw}</td>
+            <td>{r.fabric}</td>
+            <td>{r.precision}</td>
+            <td>{r.tdp}</td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<script>
+  const mod = document.querySelector('#gpu-comparison-matrix');
+  if (mod) {
+    const buttons = Array.from(mod.querySelectorAll<HTMLButtonElement>('.filter-pill'));
+    const rows = Array.from(mod.querySelectorAll<HTMLTableRowElement>('tbody tr'));
+    const noteEl = mod.querySelector<HTMLElement>('#matrix-filter-note');
+
+    buttons.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const filter = btn.dataset.filter ?? 'all';
+        buttons.forEach((b) => b.setAttribute('aria-pressed', String(b === btn)));
+        if (noteEl && btn.dataset.note) noteEl.textContent = btn.dataset.note;
+
+        rows.forEach((row) => {
+          const tags = (row.dataset.workloads ?? '').split(' ');
+          const match = filter === 'all' || tags.includes(filter);
+          row.classList.toggle('is-dimmed', !match);
+          row.classList.toggle('is-highlighted', filter !== 'all' && match);
+        });
+      });
+    });
+  }
+</script>
+
+<style>
+  .matrix-module {
+    margin: 42px 0 52px;
+    border: 1px solid #2a3752;
+    border-radius: 14px;
+    background: #0b1426;
+    overflow: hidden;
+  }
+
+  .matrix-controls {
+    padding: 20px 22px 16px;
+    border-bottom: 1px solid #222e47;
+    background: #091120;
+  }
+  .filter-label {
+    font: 600 10px/1 'DM Mono', ui-monospace, monospace;
+    letter-spacing: 0.14em;
+    color: #a9abff;
+    margin-bottom: 12px;
+  }
+  .filter-pills {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .filter-pill {
+    padding: 7px 12px;
+    border-radius: 8px;
+    border: 1px solid #2c3a56;
+    background: #101b30;
+    color: #b4bfd8;
+    font: 500 12px/1.2 'Geist', sans-serif;
+    cursor: pointer;
+    transition: border-color 150ms ease, background 150ms ease, color 150ms ease;
+  }
+  .filter-pill:hover {
+    border-color: #8083ff;
+    color: #ffffff;
+  }
+  .filter-pill[aria-pressed='true'] {
+    border-color: #8083ff;
+    background: rgba(128, 131, 255, 0.2);
+    color: #ffffff;
+  }
+  .filter-note {
+    margin: 12px 0 0 !important;
+    font-size: 13px !important;
+    line-height: 1.45 !important;
+    color: #89ceff !important;
+  }
+
+  .table-wrapper {
+    overflow: auto;
+    max-inline-size: 100%;
+    max-block-size: min(560px, 80vh);
+    container-type: inline-size;
+  }
+
+  .gpu-table {
+    width: 100%;
+    border-collapse: separate;
+    border-spacing: 0;
+    font-size: 13px;
+    line-height: 1.45;
+    --label-1: 'GPU Model';
+    --label-2: 'Architecture';
+    --label-3: 'VRAM & Type';
+    --label-4: 'Mem Bandwidth';
+    --label-5: 'Interconnect';
+    --label-6: 'Key Precisions';
+    --label-7: 'TDP & Cooling';
+  }
+  .gpu-table caption {
+    text-align: left;
+    padding: 12px 18px;
+    font: 500 11px/1.4 'DM Mono', ui-monospace, monospace;
+    color: #8592ae;
+    background: #0b1426;
+    border-bottom: 1px solid #1e2a43;
+  }
+
+  .gpu-table thead {
+    position: sticky;
+    inset-block-start: 0;
+    z-index: 2;
+  }
+  .gpu-table thead th {
+    background: #101b31;
+    color: #a9abff;
+    font: 600 10.5px/1.2 'DM Mono', ui-monospace, monospace;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    text-align: left;
+    padding: 12px 14px;
+    border-bottom: 1px solid #2b3854;
+    white-space: nowrap;
+  }
+
+  .gpu-table tbody th,
+  .gpu-table tbody td {
+    padding: 12px 14px;
+    border-bottom: 1px solid #1d2840;
+    vertical-align: middle;
+    white-space: nowrap;
+  }
+  .gpu-table tbody th {
+    position: sticky;
+    inset-inline-start: 0;
+    z-index: 1;
+    background: #0d1629;
+    color: #eef2ff;
+    font: 600 13px/1.3 'Hanken Grotesk', sans-serif;
+    text-align: left;
+    border-right: 1px solid #1e2a43;
+  }
+  .gpu-table tbody td {
+    color: #bcc5dc;
+    font-family: 'DM Mono', ui-monospace, monospace;
+    font-size: 12px;
+  }
+
+  .gpu-table tbody tr {
+    transition: opacity 180ms ease, background 180ms ease;
+  }
+  .gpu-table tbody tr.is-dimmed {
+    opacity: 0.28;
+  }
+  .gpu-table tbody tr.is-highlighted td,
+  .gpu-table tbody tr.is-highlighted th {
+    background: #142240;
+  }
+  .gpu-table tbody tr.is-highlighted th {
+    color: #89ceff;
+  }
+
+  @container (width < 640px) {
+    .table-wrapper {
+      max-block-size: none;
+    }
+    .gpu-table,
+    .gpu-table thead,
+    .gpu-table tbody,
+    .gpu-table tr,
+    .gpu-table th,
+    .gpu-table td {
+      display: block;
+    }
+    .gpu-table thead {
+      display: none;
+    }
+    .gpu-table tbody {
+      padding: 12px;
+    }
+    .gpu-table tbody tr {
+      margin-block-end: 14px;
+      border: 1px solid #263450;
+      border-radius: 10px;
+      overflow: hidden;
+      background: #0e182b;
+    }
+    .gpu-table tbody th {
+      position: sticky;
+      inset-block-start: 0;
+      z-index: 2;
+      background: #15213d;
+      border-right: 0;
+      border-bottom: 1px solid #263450;
+      white-space: normal;
+    }
+    .gpu-table tbody td {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      white-space: normal;
+      text-align: right;
+      padding: 9px 14px;
+    }
+    .gpu-table tbody td::before {
+      font-weight: 600;
+      color: #8e9ab5;
+      text-align: left;
+    }
+    .gpu-table tbody td:nth-child(2)::before { content: var(--label-2) ': '; }
+    .gpu-table tbody td:nth-child(3)::before { content: var(--label-3) ': '; }
+    .gpu-table tbody td:nth-child(4)::before { content: var(--label-4) ': '; }
+    .gpu-table tbody td:nth-child(5)::before { content: var(--label-5) ': '; }
+    .gpu-table tbody td:nth-child(6)::before { content: var(--label-6) ': '; }
+    .gpu-table tbody td:nth-child(7)::before { content: var(--label-7) ': '; }
+  }
+</style>

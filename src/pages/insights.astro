@@ -1,8 +1,20 @@
 ---
 import Layout from '../layouts/Layout.astro';
 import QuantizationBanner from '../components/QuantizationBanner.astro';
+import GpuHeroAnimation from '../components/gpu/GpuHeroAnimation.astro';
 
 const posts = [
+  {
+    tag: 'Infrastructure',
+    tagColor: 'secondary',
+    readTime: '18 min',
+    title: 'NVIDIA GPUs for Private AI Infrastructure: architecture, trade-offs & sizing',
+    excerpt: 'An engineering breakdown of A100, L4, L40S, RTX PRO 6000 Blackwell, H100, H200, B200, and B300. Die layouts, real bottlenecks, pros and cons, and practical cluster sizing.',
+    author: 'Latentsig AI Systems',
+    href: '/insights/nvidia-gpu-architecture-private-ai/',
+    image: undefined,
+    visual: 'nvidia-gpu',
+  },
   {
     tag: 'Research',
     tagColor: 'primary',
@@ -128,6 +140,8 @@ const posts = [
               <div class={`h-48 relative overflow-hidden bg-gradient-to-br ${p.tagColor === 'primary' ? 'from-primary/20 to-surface-container' : p.tagColor === 'secondary' ? 'from-secondary/20 to-surface-container' : 'from-tertiary/20 to-surface-container'}`}>
                 {p.visual === 'quantization' ? (
                   <QuantizationBanner compact />
+                ) : p.visual === 'nvidia-gpu' ? (
+                  <GpuHeroAnimation compact />
                 ) : p.image ? (
                   <>
                     <img src={p.image} alt={p.imageAlt} class="absolute inset-0 w-full h-full object-cover" loading="lazy" />

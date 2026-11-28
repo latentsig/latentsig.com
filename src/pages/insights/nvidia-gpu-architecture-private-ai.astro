@@ -1,0 +1,585 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import GpuHeroAnimation from '../../components/gpu/GpuHeroAnimation.astro';
+import GpuArchitectureExplorer from '../../components/gpu/GpuArchitectureExplorer.astro';
+import GpuComparisonMatrix from '../../components/gpu/GpuComparisonMatrix.astro';
+
+const pageTitle = 'NVIDIA GPUs for Private AI Infrastructure: Architecture, Trade-offs, and Cluster Sizing';
+const description = 'An engineering comparison of NVIDIA A100, L4, L40S, RTX PRO 6000 Blackwell, H100, H200, B200, and B300. What actually differs in silicon, where each card wins or stalls, and how to size a private AI cluster.';
+---
+
+<Layout title={`${pageTitle} · Latentsig AI`} description={description} article>
+  <div class="reading-progress" aria-hidden="true"><span id="progress-bar"></span></div>
+
+  <div class="research-page">
+    <header class="hero">
+      <div class="hero-grid"></div>
+      <div class="hero-inner">
+        <a href="/insights/" class="back-link"><span aria-hidden="true">←</span> Insights</a>
+        <div class="eyebrow-row">
+          <span class="eyebrow">Private AI Infrastructure</span>
+          <span>18 min read</span>
+          <span>Hardware Architecture</span>
+        </div>
+        <h1>NVIDIA GPUs for Private AI: <em>architecture, trade-offs &amp; sizing</em></h1>
+        <p>{description}</p>
+        <div class="author-row">
+          <span class="author-mark">λ</span>
+          <span>
+            <strong>Latentsig AI Systems</strong>
+            <small>November 2026 · Infrastructure Field Notes</small>
+          </span>
+        </div>
+        <div class="hero-visual">
+          <GpuHeroAnimation />
+        </div>
+      </div>
+    </header>
+
+    <section class="signal-strip" aria-label="Article key takeaways">
+      <div>
+        <span>01</span>
+        <strong>Memory bandwidth sets decode speed.</strong>
+        <small>High TFLOPS sit idle during autoregressive token generation if HBM bandwidth cannot feed the Tensor Cores fast enough.</small>
+      </div>
+      <div>
+        <span>02</span>
+        <strong>NVLink decides multi-GPU scaling.</strong>
+        <small>PCIe Gen4 and Gen5 cards work well per card, but tensor parallelism across cards stalls quickly without NVLink.</small>
+      </div>
+      <div>
+        <span>03</span>
+        <strong>Power and cooling limit what you can rack.</strong>
+        <small>Moving from 350 W air-cooled PCIe cards to 1,000 W+ liquid-cooled Blackwell nodes requires facility work, not just a bigger server budget.</small>
+      </div>
+    </section>
+
+    <div class="page-grid">
+      <aside class="toc" aria-label="On this page">
+        <span>On this page</span>
+        <a href="#why-gpu-architecture-matters">Where workloads stall</a>
+        <a href="#interactive-gpu-explorer">Interactive GPU explorer</a>
+        <a href="#generational-architectures">Ampere to Blackwell</a>
+        <a href="#spec-matrix">Spec matrix &amp; filter</a>
+        <a href="#pros-cons-traps">Common procurement mistakes</a>
+        <a href="#private-ai-blueprints">Cluster sizing examples</a>
+        <a href="#sources">References &amp; datasheets</a>
+      </aside>
+
+      <article class="article-body">
+        <p>
+          When an AI company moves off public model APIs onto <strong>private AI infrastructure</strong> (whether in an on-prem data center, a colocation cage, or a sovereign GPU cloud), the most common early mistake is shopping by headline TFLOPS.
+        </p>
+
+        <p>
+          An 8-GPU <strong>NVIDIA B200</strong> node and an 8-GPU <strong>NVIDIA L40S</strong> node are built for completely different jobs. They differ in memory (HBM3e vs. GDDR6), interconnect (1.8 TB/s NVLink 5 vs. PCIe Gen4), native numeric formats (FP4 vs. FP8), and thermals (1,000 W liquid-cooled vs. 350 W passive air). Buy the wrong card for your traffic pattern and you either pay for compute you never saturate, or watch 70B models crawl behind PCIe all-reduce waits.
+        </p>
+
+        <h2 id="why-gpu-architecture-matters">1. The Three Bottlenecks That Actually Matter</h2>
+
+        <p>
+          Before comparing spec sheets, figure out which hardware limit your workload hits first. Nearly every private AI deployment is constrained by one of three things: <strong>memory bandwidth</strong>, <strong>Tensor Core throughput</strong>, or <strong>inter-GPU fabric</strong>.
+        </p>
+
+        <div class="wall-grid">
+          <div>
+            <small>LIMIT 01 · MEMORY BANDWIDTH</small>
+            <strong>LLM Token Generation (Decode)</strong>
+            <p>At low to medium batch sizes, generating each token requires reading all model weights from VRAM. A 70B FP8 model (~70 GB) on an H200 (4.8 TB/s) has roughly 5.5x the memory-bandwidth ceiling of an L40S (864 GB/s).</p>
+          </div>
+          <div>
+            <small>LIMIT 02 · TENSOR FLOPS</small>
+            <strong>Prefill, Embeddings &amp; Training</strong>
+            <p>Long prompt ingestion, dense embedding batches, and training backward passes are math-heavy. Hopper's FP8 Transformer Engine and Blackwell's native FP4 directly increase throughput per watt here.</p>
+          </div>
+          <div>
+            <small>LIMIT 03 · INTERCONNECT</small>
+            <strong>Sharded Models &amp; Multi-Node Jobs</strong>
+            <p>Once a model or training run spans multiple GPUs, Tensor Parallelism runs all-reduce syncs on every layer. PCIe Gen4 (64 GB/s) bottlenecks fast; NVLink 4 (900 GB/s) and NVLink 5 (1.8 TB/s) keep GPUs busy.</p>
+          </div>
+        </div>
+
+        <div class="truth-note">
+          <strong>Size VRAM for KV-Cache, Not Just Model Weights</strong>
+          <p>
+            A 70B model in FP8 uses about 70 GB for weights alone. On an 80 GB H100, that leaves roughly 10 GB for activations and concurrent users' KV-caches, which runs out fast at 32k to 128k context lengths. That is why a 141 GB H200 or 96 GB RTX PRO 6000 Blackwell often lowers cost per concurrent user even when the single-card price is higher.
+          </p>
+        </div>
+
+        <h2 id="interactive-gpu-explorer-section">2. Interactive GPU Architecture &amp; Silicon Explorer</h2>
+
+        <p>
+          Pick any GPU below to inspect its die and memory layout, relative bandwidth and compute bars, what is distinct about its hardware, and its practical pros and cons for private AI setups.
+        </p>
+
+        <GpuArchitectureExplorer />
+
+        <h2 id="generational-architectures">3. Generational Breakdown: What Changed in Silicon</h2>
+
+        <p>
+          NVIDIA's current enterprise lineup spans four architectures: <strong>Ampere</strong>, <strong>Ada Lovelace</strong>, <strong>Hopper</strong>, and <strong>Blackwell / Blackwell Ultra</strong>. Knowing what each generation added helps you avoid paying for features your stack cannot use, or skipping hardware support that would cut serving costs.
+        </p>
+
+        <h3>Ampere (A100): HBM2e and 7x Hardware MIG</h3>
+        <p>
+          Released in 2020, the <strong>A100</strong> introduced <strong>3rd-Gen Tensor Cores</strong> with TF32, <strong>2:4 Structured Sparsity</strong>, and <strong>Multi-Instance GPU (MIG)</strong>. MIG lets you split one physical 80 GB A100 into up to seven hardware-isolated instances, each with its own compute slices, L2 cache, and memory controllers.
+        </p>
+        <ul>
+          <li><strong>Where it still makes sense:</strong> 80 GB of HBM2e at 2.04 TB/s still beats GDDR6 PCIe cards on memory-bound decode. Discounted cloud or depreciated on-prem A100s work well for internal dev sandboxes (using MIG) and mixed HPC/FP64 jobs.</li>
+          <li><strong>Where it falls short:</strong> No native FP8 or FP4 Tensor Cores. Running FP8 checkpoints on A100 forces software dequantization to FP16, so you miss Hopper's 2x to 4x speedup.</li>
+        </ul>
+
+        <h3>Ada Lovelace (L40S &amp; L4): Air-Cooled PCIe and Media Engines</h3>
+        <p>
+          <strong>Ada Lovelace</strong> skips CoWoS HBM packaging and SXM baseboards. Instead, it pairs <strong>4th-Gen Tensor Cores (with FP8)</strong>, <strong>3rd-Gen RT Cores</strong>, and hardware <strong>NVENC/NVDEC/AV1 codecs</strong> with standard <strong>GDDR6 memory</strong> on PCIe Gen4 cards.
+        </p>
+        <ul>
+          <li><strong>NVIDIA L40S (48 GB GDDR6 ECC, 350 W):</strong> A strong value if your models stay inside 48 GB (such as 8B to 32B LLMs in FP8/INT4, Whisper, Flux/SDXL, embeddings, or document OCR). It fits standard 2U and 4U air-cooled servers with no facility changes.</li>
+          <li><strong>NVIDIA L4 (24 GB GDDR6, 72 W):</strong> Half-height PCIe card powered directly off the slot with no auxiliary power cables. Built for dense edge servers, video streams, speech-to-text, and small classifier or routing models.</li>
+          <li><strong>The catch:</strong> Neither L40S nor L4 has NVLink or MIG. Splitting a 70B FP16 model across two L40S cards over PCIe Gen4 adds heavy sync latency on every token.</li>
+        </ul>
+
+        <h3>Hopper (H100 &amp; H200): Transformer Engine, TMA, and Confidential Computing</h3>
+        <p>
+          <strong>Hopper (GH100)</strong> added three features that directly target enterprise LLM workloads:
+        </p>
+        <ol>
+          <li><strong>1st-Gen Transformer Engine:</strong> Tracks tensor ranges per layer and switches between FP8 and FP16 dynamically, cutting activation memory and lifting training and prefill throughput.</li>
+          <li><strong>Tensor Memory Accelerator (TMA) &amp; Thread Block Clusters:</strong> Moves multidimensional tensor copies off CUDA cores so kernels like FlashAttention-3 stay fed.</li>
+          <li><strong>Hardware Confidential Computing (TEE):</strong> Encrypts weights, prompts, and PCIe/NVLink traffic inside a hardware Trusted Execution Environment. For banking, healthcare, or defense teams with strict isolation audits, this often settles the vendor review.</li>
+        </ol>
+        <p>
+          The <strong>H200</strong> keeps the exact same GH100 compute die and 700 W SXM envelope as the H100, but upgrades memory to <strong>141 GB of HBM3e at 4.8 TB/s</strong>. Because LLM decoding is memory-bandwidth bound, an H200 typically delivers <strong>1.4x to 1.9x higher decode throughput</strong> than an H100 on 70B+ models, while letting a single card serve models that previously needed two H100s.
+        </p>
+
+        <h3>Blackwell &amp; Blackwell Ultra (B200, B300, RTX PRO 6000 Blackwell): Dual-Die and Native FP4</h3>
+        <p>
+          Hopper reached the physical lithography reticle limit (~858 mm²). <strong>Blackwell</strong> gets past that ceiling by connecting <strong>two full reticle-size dies</strong> over a <strong>10 TB/s NV-HBI</strong> bridge. Software still sees a single unified GPU with coherent memory across all 208 billion transistors.
+        </p>
+        <ul>
+          <li><strong>2nd-Gen Transformer Engine (Native NVFP4):</strong> Adds hardware micro-tensor scaling for 4-bit floating point (FP4), doubling compute density and halving weight footprint versus FP8. That matters most for reasoning models generating long chains of tokens per request.</li>
+          <li><strong>NVLink 5 (1.8 TB/s per GPU):</strong> Doubles per-GPU fabric bandwidth over Hopper and supports rack-scale <strong>GB200 / GB300 NVL72</strong> domains linking 72 GPUs into one coherent NVLink Switch fabric.</li>
+          <li><strong>Dedicated RAS &amp; Decompression Engines:</strong> On-chip RAS telemetry helps detect and isolate failing GPUs before they crash multi-week training runs, and an 800 GB/s hardware Decompression Engine speeds up columnar data loading.</li>
+          <li><strong>B300 (Blackwell Ultra):</strong> Moves to 12-Hi HBM3e stacks for <strong>288 GB VRAM per GPU</strong> and lifts dense FP4 compute to <strong>15 PFLOPS</strong> with faster attention execution for long-context reasoning and large MoE models.</li>
+          <li><strong>RTX PRO 6000 Blackwell (96 GB GDDR7 ECC):</strong> Brings Blackwell's native NVFP4 Tensor Cores and <strong>96 GB of ECC GDDR7 (~1.79 TB/s)</strong> into a standard air-cooled PCIe Gen5 card (400 to 600 W). For teams that do not have liquid-cooled 120 kW racks, it sits cleanly between L40S and H200.</li>
+        </ul>
+
+        <h2 id="spec-matrix">4. Head-to-Head Spec Matrix &amp; Workload Filter</h2>
+
+        <p>
+          Filter by workload below to see which GPUs fit your private AI bottleneck. On small screens, the table stacks into individual GPU cards automatically.
+        </p>
+
+        <GpuComparisonMatrix />
+
+        <h2 id="pros-cons-traps">5. Five Procurement Mistakes We Keep Seeing</h2>
+
+        <p>
+          Spec sheets rarely mention the operational details that blow up private AI budgets. Check these five points before signing an OEM quote or a multi-year cloud reservation:
+        </p>
+
+        <div class="trap-list">
+          <div class="trap-item">
+            <span>CHECK 01</span>
+            <div>
+              <strong>Confusing H100 PCIe with H100 SXM5</strong>
+              <p>Same name, very different card. H100 PCIe drops TDP from 700 W to 350 W, cuts memory bandwidth from 3.35 TB/s (HBM3) to ~2.0 TB/s (HBM2e), and removes the 900 GB/s NVLink mesh. Always confirm SXM vs. PCIe on vendor BOMs.</p>
+            </div>
+          </div>
+          <div class="trap-item">
+            <span>CHECK 02</span>
+            <div>
+              <strong>Underestimating Liquid Cooling for Blackwell</strong>
+              <p>Standard enterprise data-center racks top out around 15 to 30 kW on air cooling. An 8-GPU HGX B200/B300 chassis pulls 10 to 14 kW on its own, and GB200/GB300 NVL72 racks exceed 120 kW, requiring Direct-to-Chip Coolant Distribution Units (CDUs).</p>
+            </div>
+          </div>
+          <div class="trap-item">
+            <span>CHECK 03</span>
+            <div>
+              <strong>Sharding 70B+ Models Across PCIe Cards</strong>
+              <p>Running TP=2 or TP=4 across L40S or RTX PRO 6000 cards over PCIe pays synchronization overhead on every transformer layer. Use PCIe cards for single-GPU replicas (data parallelism) or pipeline parallelism; keep NVLink (H100/H200/B200) for low-latency tensor parallelism.</p>
+            </div>
+          </div>
+          <div class="trap-item">
+            <span>CHECK 04</span>
+            <div>
+              <strong>Skimping on East-West Networking</strong>
+              <p>Multi-node training or disaggregated prefill/decode serving needs 400 Gb/s (NDR) or 800 Gb/s (XDR) InfiniBand or RoCEv2 RDMA per GPU. Wiring 8x H200 servers through standard 25 GbE switches turns a multi-node cluster into isolated boxes.</p>
+            </div>
+          </div>
+          <div class="trap-item">
+            <span>CHECK 05</span>
+            <div>
+              <strong>Buying One Flagship SKU for Everything</strong>
+              <p>If most of your traffic is RAG, extraction, and coding assistants across 8B to 70B models, pairing <strong>H200</strong> (for 70B+ high-concurrency serving) with <strong>L40S or RTX PRO 6000</strong> (for embeddings, rerankers, vision, and 8B to 32B agents) routinely saves 35% to 50% over an all-flagship cluster.</p>
+            </div>
+          </div>
+        </div>
+
+        <h2 id="private-ai-blueprints">6. Three Practical Cluster Sizing Examples</h2>
+
+        <p>
+          Most private AI teams get better unit economics by matching GPU tiers to model size and latency targets rather than standardizing on a single card:
+        </p>
+
+        <div class="blueprint-grid">
+          <div class="bp-card">
+            <small>SETUP A · AIR-COOLED ON-PREM</small>
+            <h4>Mid-Market Private AI Pod</h4>
+            <div class="bp-stack">4x RTX PRO 6000 Blackwell + 4x L40S</div>
+            <p>Fits standard 4U air-cooled racks (&lt;12 kW/rack). Run 70B FP4/FP8 coding and reasoning models on the 96 GB RTX PRO 6000 cards; put embeddings, rerankers, OCR, and 8B to 32B agents on L40S.</p>
+            <b>No liquid cooling · Low CapEx entry</b>
+          </div>
+
+          <div class="bp-card bp-featured">
+            <small>SETUP B · ENTERPRISE PRODUCTION</small>
+            <h4>Private LLM Serving &amp; Fine-Tuning</h4>
+            <div class="bp-stack">1 to 4x HGX H200 (8-GPU SXM) + L4 Pool</div>
+            <p>Strong default for AI-native SaaS and regulated enterprises. 141 GB HBM3e per GPU serves 70B to 405B models with large KV-caches and Confidential Computing TEE, while L4 cards handle audio, video, and guardrails.</p>
+            <b>Air-cooled friendly · Strong tokens/$ today</b>
+          </div>
+
+          <div class="bp-card">
+            <small>SETUP C · FRONTIER &amp; REASONING</small>
+            <h4>Pretraining &amp; Large MoE Cluster</h4>
+            <div class="bp-stack">HGX B200 / B300 or GB300 NVL72</div>
+            <p>For teams training custom foundation models, running heavy RL post-training loops, or serving trillion-parameter MoE reasoning models. Plan for DLC liquid cooling and 400G/800G InfiniBand or Spectrum-X.</p>
+            <b>Native NVFP4 · 1.8 TB/s NVLink 5</b>
+          </div>
+        </div>
+
+        <hr />
+
+        <h2 id="sources">References &amp; Hardware Datasheets</h2>
+        <ul class="sources-list">
+          <li><strong>NVIDIA Blackwell Architecture Technical Brief:</strong> Dual-die 10 TB/s NV-HBI, 2nd-Gen Transformer Engine (NVFP4), NVLink 5 (1.8 TB/s), RAS and Decompression Engines.</li>
+          <li><strong>NVIDIA H200 &amp; H100 Tensor Core Datasheets:</strong> GH100 Hopper SM, TMA, 1st-Gen Transformer Engine (FP8), HBM3 (3.35 TB/s) vs. HBM3e (4.8 TB/s), Confidential Computing TEE.</li>
+          <li><strong>NVIDIA L40S &amp; L4 Enterprise Specifications:</strong> Ada Lovelace AD102/AD104, 48 GB / 24 GB GDDR6, 350 W / 72 W PCIe thermal envelopes, 3rd-Gen RT and NVENC/AV1 engines.</li>
+          <li><strong>NVIDIA RTX PRO 6000 Blackwell Server Edition:</strong> GB202 enterprise PCIe Gen5, 96 GB ECC GDDR7 (~1.79 TB/s), native NVFP4 support.</li>
+          <li><strong>NVIDIA A100 Tensor Core Architecture Whitepaper:</strong> GA100 Ampere, 80 GB HBM2e (2.04 TB/s), NVLink 3 (600 GB/s), 7x hardware Multi-Instance GPU (MIG).</li>
+        </ul>
+      </article>
+    </div>
+
+    <section class="closing">
+      <span>Latentsig AI Infrastructure</span>
+      <h2>Benchmark your models before you commit to hardware.</h2>
+      <p>
+        We test your actual checkpoints, context lengths, and concurrency targets across Hopper, Ada, and Blackwell so your hardware budget goes to throughput instead of idle silicon.
+      </p>
+      <a href="/contact/">Talk to our systems team <span>↗</span></a>
+    </section>
+  </div>
+
+  <script>
+    const updateProgress = () => {
+      const article = document.querySelector('.article-body');
+      const bar = document.querySelector<HTMLElement>('#progress-bar');
+      if (!article || !bar) return;
+      const rect = article.getBoundingClientRect();
+      const total = article.scrollHeight - window.innerHeight;
+      const read = Math.min(Math.max(-rect.top, 0), total);
+      bar.style.width = `${total > 0 ? (read / total) * 100 : 0}%`;
+    };
+    updateProgress();
+    addEventListener('scroll', updateProgress, { passive: true });
+  </script>
+</Layout>
+
+<style is:global>
+  :root {
+    --bg: #08101f;
+    --surface: #0d1729;
+    --surface-2: #121d32;
+    --line: #273149;
+    --ink: #e8edff;
+    --muted: #a6aec5;
+    --violet: #a9abff;
+    --violet-2: #7c80ff;
+    --cyan: #86d2ff;
+    --amber: #ffb783;
+    --serif: 'Hanken Grotesk', sans-serif;
+    --body: 'Geist', sans-serif;
+    --mono: 'DM Mono', ui-monospace, monospace;
+  }
+  .research-page { background: var(--bg); color: var(--ink); font: 17px/1.72 var(--body); }
+  .reading-progress { position: fixed; top: 0; left: 0; width: 100%; height: 2px; z-index: 1000; }
+  .reading-progress span { display: block; height: 100%; width: 0; background: linear-gradient(90deg, var(--cyan), var(--violet-2), var(--amber)); }
+
+  .hero {
+    position: relative;
+    overflow: hidden;
+    border-bottom: 1px solid var(--line);
+    background: radial-gradient(ellipse at 20% 0%, rgba(128, 131, 255, 0.16), transparent 55%), #08101f;
+  }
+  .hero-grid {
+    position: absolute;
+    inset: 0;
+    background-image: linear-gradient(rgba(160, 170, 200, 0.04) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(160, 170, 200, 0.04) 1px, transparent 1px);
+    background-size: 40px 40px;
+    mask-image: linear-gradient(180deg, #000, transparent 85%);
+  }
+  .hero-inner {
+    width: min(1280px, 100%);
+    margin: auto;
+    padding: 58px clamp(22px, 5vw, 72px) 72px;
+    position: relative;
+  }
+  .back-link {
+    display: inline-flex;
+    gap: 8px;
+    margin-bottom: 24px;
+    color: #bac3d8;
+    text-decoration: none;
+    font: 500 13px/1 var(--body);
+  }
+  .back-link:hover { color: var(--violet); }
+  .eyebrow-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 18px;
+    margin-bottom: 20px;
+    font: 500 10px/1 var(--mono);
+    text-transform: uppercase;
+    letter-spacing: 0.15em;
+    color: var(--muted);
+  }
+  .eyebrow { color: var(--violet); border-left: 2px solid var(--violet-2); padding-left: 10px; }
+  .hero h1 {
+    font: 600 clamp(40px, 5.5vw, 72px)/1.04 var(--serif);
+    letter-spacing: -0.04em;
+    margin: 0;
+    max-width: 980px;
+    text-wrap: balance;
+  }
+  .hero h1 em { font-style: normal; color: var(--violet); }
+  .hero-inner > p {
+    max-width: 780px;
+    margin: 22px 0 28px;
+    color: #c6cde0;
+    font-size: clamp(17px, 1.9vw, 20px);
+    line-height: 1.55;
+  }
+  .author-row { display: flex; gap: 13px; align-items: center; margin-bottom: 36px; }
+  .author-mark {
+    width: 40px;
+    height: 40px;
+    display: grid;
+    place-items: center;
+    border-radius: 50%;
+    background: rgba(128, 131, 255, 0.16);
+    border: 1px solid rgba(128, 131, 255, 0.38);
+    font: 500 22px/1 var(--serif);
+    color: var(--violet);
+  }
+  .author-row > span:last-child { display: flex; flex-direction: column; }
+  .author-row strong { font-size: 14px; }
+  .author-row small { font: 400 11px/1.5 var(--mono); color: var(--muted); margin-top: 2px; }
+  .hero-visual { max-width: 1040px; }
+
+  .signal-strip {
+    width: min(1280px, 100%);
+    margin: auto;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    padding: 0 clamp(22px, 5vw, 72px);
+    border-bottom: 1px solid var(--line);
+  }
+  .signal-strip > div {
+    padding: 32px 28px 34px 0;
+    display: grid;
+    grid-template-columns: 34px 1fr;
+    grid-template-rows: auto auto;
+    column-gap: 10px;
+  }
+  .signal-strip > div + div { border-left: 1px solid var(--line); padding-left: 28px; }
+  .signal-strip span { grid-row: 1 / 3; font: 500 10px/1.3 var(--mono); color: var(--violet); }
+  .signal-strip strong { font: 600 15px/1.35 var(--serif); }
+  .signal-strip small { font-size: 12.5px; line-height: 1.5; color: var(--muted); margin-top: 5px; }
+
+  .page-grid {
+    width: min(1280px, 100%);
+    margin: auto;
+    display: grid;
+    grid-template-columns: 220px minmax(0, 860px) 1fr;
+    gap: 56px;
+    padding: 78px clamp(22px, 5vw, 72px) 110px;
+  }
+  .toc {
+    grid-column: 1;
+    align-self: start;
+    position: sticky;
+    top: 96px;
+    display: flex;
+    flex-direction: column;
+  }
+  .toc > span {
+    font: 500 10px/1 var(--mono);
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--violet);
+    margin-bottom: 14px;
+  }
+  .toc > a {
+    font-size: 12.5px;
+    line-height: 1.4;
+    color: #919bb5;
+    text-decoration: none;
+    padding: 8px 0;
+    border-bottom: 1px solid rgba(39, 49, 73, 0.55);
+  }
+  .toc > a:hover { color: var(--ink); }
+
+  .article-body { grid-column: 2; min-width: 0; }
+  .article-body > p:first-of-type { font-size: 21px; line-height: 1.58; color: #d5dbef; margin: 0 0 28px; }
+  .article-body h2 {
+    font: 600 34px/1.15 var(--serif);
+    letter-spacing: -0.025em;
+    margin: 76px 0 22px;
+    scroll-margin-top: 96px;
+  }
+  .article-body h3 {
+    font: 600 23px/1.25 var(--serif);
+    margin: 44px 0 14px;
+    color: #f0f2ff;
+  }
+  .article-body p { color: #b9c1d5; margin: 0 0 22px; }
+  .article-body strong { color: #f1f3ff; font-weight: 600; }
+  .article-body ul,
+  .article-body ol { padding-left: 24px; margin: 0 0 26px; color: #b9c1d5; }
+  .article-body li { padding-left: 6px; margin: 8px 0; }
+  .article-body li::marker { color: var(--violet); }
+  .article-body hr { border: 0; border-top: 1px solid var(--line); margin: 72px 0 0; }
+
+  .wall-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 12px;
+    margin: 34px 0 38px;
+  }
+  .wall-grid > div {
+    padding: 20px 18px;
+    border: 1px solid #2c3953;
+    border-radius: 10px;
+    background: #0f1a2d;
+  }
+  .wall-grid small {
+    display: block;
+    font: 500 9px/1 var(--mono);
+    letter-spacing: 0.11em;
+    color: var(--cyan);
+    margin-bottom: 10px;
+  }
+  .wall-grid strong { display: block; font: 600 16px/1.25 var(--serif); margin-bottom: 8px; }
+  .wall-grid p { margin: 0 !important; font-size: 13px !important; line-height: 1.55 !important; color: #9aa6c0 !important; }
+
+  .truth-note {
+    display: block;
+    margin: 34px 0;
+    padding: 22px 24px;
+    border: 1px solid rgba(128, 131, 255, 0.35);
+    border-radius: 10px;
+    background: linear-gradient(135deg, rgba(128, 131, 255, 0.11), rgba(18, 29, 50, 0.55));
+  }
+  .truth-note strong { display: block; font: 600 15px/1.3 var(--serif); color: var(--violet); }
+  .truth-note p { margin: 8px 0 0 !important; font-size: 14px !important; line-height: 1.58 !important; color: #c0cae0 !important; }
+
+  .trap-list {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    margin: 32px 0 40px;
+  }
+  .trap-item {
+    display: grid;
+    grid-template-columns: 78px 1fr;
+    gap: 16px;
+    padding: 18px 20px;
+    border: 1px solid #2a3752;
+    border-radius: 10px;
+    background: #0e182b;
+  }
+  .trap-item > span {
+    font: 600 10px/1.4 var(--mono);
+    letter-spacing: 0.12em;
+    color: var(--amber);
+    padding-top: 3px;
+  }
+  .trap-item strong { display: block; font: 600 16px/1.3 var(--serif); margin-bottom: 6px; }
+  .trap-item p { margin: 0 !important; font-size: 13.5px !important; line-height: 1.55 !important; color: #aab5cf !important; }
+
+  .blueprint-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 14px;
+    margin: 34px 0 42px;
+  }
+  .bp-card {
+    padding: 22px 19px;
+    border: 1px solid #2c3953;
+    border-radius: 11px;
+    background: #0f1a2d;
+    display: flex;
+    flex-direction: column;
+  }
+  .bp-featured {
+    border-color: rgba(128, 131, 255, 0.65);
+    background: linear-gradient(155deg, rgba(128, 131, 255, 0.14), #0f1a2d);
+  }
+  .bp-card small {
+    font: 500 9px/1 var(--mono);
+    letter-spacing: 0.11em;
+    color: var(--cyan);
+    margin-bottom: 10px;
+  }
+  .bp-card h4 { margin: 0 0 10px; font: 600 18px/1.25 var(--serif); color: #f3f5ff; }
+  .bp-stack {
+    font: 500 11.5px/1.4 var(--mono);
+    color: var(--violet);
+    padding: 8px 10px;
+    border-radius: 6px;
+    background: rgba(128, 131, 255, 0.1);
+    border: 1px solid rgba(128, 131, 255, 0.25);
+    margin-bottom: 12px;
+  }
+  .bp-card p { font-size: 13px !important; line-height: 1.55 !important; color: #a7b3cc !important; margin: 0 0 16px !important; flex: 1; }
+  .bp-card b { font: 500 10px/1.3 var(--mono); letter-spacing: 0.06em; color: var(--amber); }
+
+  .sources-list li { font-size: 14px; line-height: 1.6; }
+
+  .closing {
+    border-top: 1px solid var(--line);
+    padding: 90px clamp(22px, 5vw, 72px);
+    text-align: center;
+    background: radial-gradient(circle at 50% 0, rgba(128, 131, 255, 0.12), transparent 52%);
+  }
+  .closing > span { font: 500 10px/1 var(--mono); letter-spacing: 0.16em; text-transform: uppercase; color: var(--violet); }
+  .closing h2 { font: 600 clamp(32px, 4.8vw, 54px)/1.1 var(--serif); letter-spacing: -0.035em; max-width: 820px; margin: 18px auto; }
+  .closing p { max-width: 600px; margin: 0 auto 32px; color: var(--muted); }
+  .closing a {
+    display: inline-block;
+    text-decoration: none;
+    background: var(--violet-2);
+    color: #090f20;
+    font-weight: 600;
+    font-size: 14px;
+    padding: 14px 22px;
+    border-radius: 8px;
+  }
+  .closing a span { margin-left: 8px; }
+
+  @media (max-width: 1020px) {
+    .page-grid { grid-template-columns: 1fr; padding-top: 56px; }
+    .toc { display: none; }
+    .article-body { grid-column: 1; }
+    .signal-strip { grid-template-columns: 1fr; }
+    .signal-strip > div + div { border-left: 0; border-top: 1px solid var(--line); padding-left: 0; }
+  }
+  @media (max-width: 760px) {
+    .wall-grid,
+    .blueprint-grid { grid-template-columns: 1fr; }
+    .trap-item { grid-template-columns: 1fr; gap: 6px; }
+    .article-body h2 { font-size: 28px; margin-top: 56px; }
+  }
+</style>
