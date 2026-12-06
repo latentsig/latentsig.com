@@ -2,8 +2,20 @@
 import Layout from '../layouts/Layout.astro';
 import QuantizationBanner from '../components/QuantizationBanner.astro';
 import GpuHeroAnimation from '../components/gpu/GpuHeroAnimation.astro';
+import WspBanner from '../components/WspBanner.astro';
 
 const posts = [
+  {
+    tag: 'Research',
+    tagColor: 'primary',
+    readTime: '14 min',
+    title: 'Weight-Space Programming: editing model weights without gradient descent',
+    excerpt: 'How frontier models diagnose and patch neural network tensors in place, what OpenMed’s clinical edits change, what a run costs, and whether MedGemma is a good target.',
+    author: 'Latentsig AI Research',
+    href: '/insights/weight-space-programming/',
+    image: undefined,
+    visual: 'wsp',
+  },
   {
     tag: 'Infrastructure',
     tagColor: 'secondary',
@@ -142,6 +154,8 @@ const posts = [
                   <QuantizationBanner compact />
                 ) : p.visual === 'nvidia-gpu' ? (
                   <GpuHeroAnimation compact />
+                ) : p.visual === 'wsp' ? (
+                  <WspBanner compact />
                 ) : p.image ? (
                   <>
                     <img src={p.image} alt={p.imageAlt} class="absolute inset-0 w-full h-full object-cover" loading="lazy" />

@@ -1,0 +1,36 @@
+---
+interface Props {
+  compact?: boolean;
+}
+const { compact = false } = Astro.props;
+---
+
+<div class={`wsp-banner ${compact ? 'is-compact' : ''}`} role="img" aria-label="Rank-one direction removal W' = W - (u u^T) W lifting MedQA-USMLE from 24.4% to 47.1%">
+  <div class="wsp-grid"></div>
+  <div class="wsp-inner">
+    <div class="wsp-head">
+      <span>WEIGHT-SPACE PROGRAMMING</span>
+      <b>0.016% EDITED</b>
+    </div>
+    <div class="wsp-eq">W' = W - (u u<sup>T</sup>) W</div>
+    <div class="wsp-bars">
+      <div><span style="width:24.4%"></span><i>base 24.4%</i></div>
+      <div class="wsp-after"><span style="width:47.1%"></span><i>wsp 47.1%</i></div>
+    </div>
+  </div>
+</div>
+
+<style>
+  .wsp-banner{position:relative;width:100%;height:100%;min-height:192px;display:flex;align-items:center;justify-content:center;overflow:hidden;background:radial-gradient(circle at 25% 20%,rgba(134,210,255,.16),transparent 42%),radial-gradient(circle at 82% 80%,rgba(124,128,255,.18),transparent 45%),linear-gradient(145deg,#0d1729,#08101f);font-family:"DM Mono",monospace}
+  .wsp-grid{position:absolute;inset:0;background-image:linear-gradient(rgba(160,170,200,.06) 1px,transparent 1px),linear-gradient(90deg,rgba(160,170,200,.06) 1px,transparent 1px);background-size:24px 24px}
+  .wsp-inner{position:relative;width:calc(100% - 32px);max-width:340px;padding:14px 16px;border:1px solid rgba(134,210,255,.32);border-radius:10px;background:rgba(11,21,39,.88);box-shadow:0 14px 36px rgba(0,0,0,.35)}
+  .wsp-head{display:flex;justify-content:space-between;align-items:center;font-size:10px;letter-spacing:.08em;color:#86d2ff;margin-bottom:10px}
+  .wsp-head b{font-weight:500;color:#8ddfc7;padding:2px 6px;border-radius:4px;background:rgba(141,223,199,.12);border:1px solid rgba(141,223,199,.3)}
+  .wsp-eq{padding:9px 11px;border-radius:6px;border:1px solid rgba(169,171,255,.42);background:rgba(124,128,255,.12);color:#e8edff;font-size:13px;font-weight:500;text-align:center;margin-bottom:10px}
+  .wsp-bars{display:grid;gap:6px}
+  .wsp-bars>div{position:relative;height:22px;border-radius:5px;border:1px solid #2b3852;background:#0e192d;overflow:hidden;display:flex;align-items:center;justify-content:flex-end;padding:0 8px}
+  .wsp-bars>div span{position:absolute;inset:0 auto 0 0;background:rgba(134,210,255,.16);border-right:1px solid rgba(134,210,255,.45)}
+  .wsp-bars .wsp-after span{background:rgba(141,223,199,.22);border-right:1px solid rgba(141,223,199,.58)}
+  .wsp-bars i{position:relative;font-style:normal;font-size:10px;color:#c7d2e8}
+  .wsp-bars .wsp-after i{color:#8ddfc7}
+</style>
