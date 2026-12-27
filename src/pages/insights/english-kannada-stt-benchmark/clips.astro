@@ -1,0 +1,573 @@
+---
+import Layout from '../../../layouts/Layout.astro';
+import VoiceServicesCta from '../../../components/VoiceServicesCta.astro';
+import clipsData from '../../../data/stt-benchmark-clips-all.json';
+
+const pageTitle = 'All 100 Benchmark Clips · English and Kannada STT';
+const description = 'Explore all 100 English and Kannada benchmark clips across 8 speech-to-text models with word-level diffs, WER, CER, latency, and cost.';
+const serializedData = JSON.stringify(clipsData).replace(/<\//g, '<\\/');
+---
+
+<Layout title={`${pageTitle} · Latentsig AI Engineering`} description={description} article>
+  <div class="clips-page" id="clips-top">
+    <header class="clips-hero">
+      <div class="clips-hero-grid" aria-hidden="true"></div>
+      <div class="clips-hero-inner">
+        <div class="hero-topline">
+          <a href="/insights/english-kannada-stt-benchmark/" class="back-link"><span aria-hidden="true">←</span> Back to 8-model benchmark</a>
+          <a href="/insights/multilingual-voice-agent-evals/" class="back-link">Read the 4-rule eval guide <span aria-hidden="true">→</span></a>
+        </div>
+
+        <p class="eyebrow">Clip-by-Clip Eval Explorer · 100 Clips · 678 Outputs</p>
+        <h1>All 100 benchmark clips: <span>model outputs and diffs</span></h1>
+        <p class="hero-description">Inspect every audited English and Kannada utterance across all eight models on noisy audio and six baseline models on clean audio. Share or jump directly to any clip with a <code>#clean-KN06</code> or <code>#noisy-KN15</code> link.</p>
+
+        <div class="kpi-strip">
+          <div class="kpi-card">
+            <div class="kpi-val">100</div>
+            <div class="kpi-lbl">Clips</div>
+            <div class="kpi-sub">60 clean, 40 pre-noised</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-val">678</div>
+            <div class="kpi-lbl">Recorded outputs</div>
+            <div class="kpi-sub">Out of 680 planned (2 unavailable)</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-val">8 / 6</div>
+            <div class="kpi-lbl">Noisy / clean models</div>
+            <div class="kpi-sub">Includes all 4 Gemini models on noisy</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-val">#ID</div>
+            <div class="kpi-lbl">Direct deep links</div>
+            <div class="kpi-sub">Auto-expands and highlights clip</div>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <div class="clips-shell">
+      <div id="focused-banner" class="focused-banner" hidden>
+        <span id="focused-text"></span>
+        <button type="button" id="clear-focus-btn">Show all / clear highlight</button>
+      </div>
+
+      <section class="filter-bar" aria-label="Filter benchmark clips">
+        <div class="filter-top">
+          <label class="search-wrap" for="clip-search">
+            <span class="seg-lbl">Search</span>
+            <input id="clip-search" type="search" placeholder="Search by clip ID like KN15, EN09, or text..." autocomplete="off" />
+          </label>
+          <div class="bulk-actions">
+            <button type="button" class="action-btn" id="expand-all-btn">Expand visible</button>
+            <button type="button" class="action-btn" id="collapse-all-btn">Collapse all</button>
+          </div>
+        </div>
+
+        <div class="controls">
+          <div class="ctrl-group">
+            <span class="seg-lbl">Condition</span>
+            <div class="seg" id="ctrl-cond">
+              <button type="button" data-val="all" class="active">All (100)</button>
+              <button type="button" data-val="noisy">Noisy (40)</button>
+              <button type="button" data-val="clean">Clean (60)</button>
+            </div>
+          </div>
+          <div class="ctrl-group">
+            <span class="seg-lbl">Lang</span>
+            <div class="seg" id="ctrl-lang">
+              <button type="button" data-val="all" class="active">All</button>
+              <button type="button" data-val="en-IN">English (50)</button>
+              <button type="button" data-val="kn-IN">Kannada (50)</button>
+            </div>
+          </div>
+          <div class="ctrl-group">
+            <span class="seg-lbl">Subset</span>
+            <div class="seg" id="ctrl-sub">
+              <button type="button" data-val="all" class="active">All</button>
+              <button type="button" data-val="featured">Featured (14)</button>
+              <button type="button" data-val="high_err">&gt;25% mean WER</button>
+              <button type="button" data-val="errors">Provider errors</button>
+            </div>
+          </div>
+          <div class="ctrl-group">
+            <span class="seg-lbl">Pass</span>
+            <div class="seg" id="ctrl-pass">
+              <button type="button" data-val="raw" class="active">Strict Raw</button>
+              <button type="button" data-val="itn">ITN</button>
+              <button type="button" data-val="cln">LLM-Assisted Cleanup</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="status-row">
+          <div class="diff-legend">
+            <span><span class="diff-del">expected word</span> missing from output</span>
+            <span><span class="diff-ins">changed word</span> differs from reference</span>
+          </div>
+          <span class="mono-sm" id="clip-count-lbl">Showing 100 of 100 clips</span>
+        </div>
+      </section>
+
+      <section id="clips-list" class="clips-list" aria-live="polite"></section>
+
+      <div class="back-links-footer">
+        <a href="/insights/english-kannada-stt-benchmark/">← Return to the 8-model benchmark report</a>
+        <a href="/insights/multilingual-voice-agent-evals/">Read the 4-rule multilingual eval guide →</a>
+      </div>
+
+      <VoiceServicesCta
+        companionHref="/insights/english-kannada-stt-benchmark/"
+        companionEyebrow="Main benchmark report"
+        companionLabel="Accuracy is not enough: benchmarking 8 STT models for English and Kannada"
+        companionDesc="Compare headline accuracy, Pareto latency trade-offs, native Kannada script integrity, and stacked cleanup cost across the full suite."
+        companionMeta="Open report"
+        heading="Want this clip-level audit run on your own call audio?"
+        subheading="We test speech models on your private recordings, uncover silent formatting and digit failures, and help you pick the right streaming or batch stack."
+      />
+    </div>
+  </div>
+
+  <script id="clips-all-data" type="application/json" set:html={serializedData} />
+</Layout>
+
+<script is:inline>
+(() => {
+  const rawEl = document.getElementById("clips-all-data");
+  if (!rawEl) return;
+  const DATA = JSON.parse(rawEl.textContent || "{}");
+  const CLIPS = DATA.clips || [];
+  const MODELS = DATA.models || [];
+  const CLEAN_SKIP = new Set(["google-gemini-transcribe-1", "openrouter-gemini-3-5-transcribe"]);
+
+  const state = {
+    cond: "all",
+    lang: "all",
+    sub: "all",
+    pass: "raw",
+    q: "",
+    focused: null,
+    openKeys: new Set(),
+  };
+
+  const esc = (s) => String(s == null ? "" : s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  const fmtUSD = (v, d = 5) => (v == null || !isFinite(v) ? "n/a" : "$" + Number(v).toFixed(d));
+
+  function meanWer(c) {
+    const vals = Object.values(c.m || {})
+      .filter((v) => !v.u)
+      .map((v) => (state.pass === "raw" ? v.ws : state.pass === "itn" ? v.wi : (v.wc != null ? v.wc : v.ws)))
+      .filter((v) => v != null);
+    return vals.length ? vals.reduce((a, b) => a + b, 0) / vals.length : 0;
+  }
+
+  function hasError(c) {
+    return Object.values(c.m || {}).some((v) => v.u || !!v.e);
+  }
+
+  function tokens(s) {
+    return String(s || "").normalize("NFC").replace(/[\u200c\u200d\ufeff]/g, "").trim().split(/\s+/).filter(Boolean);
+  }
+
+  function normTok(t) {
+    return t.toLowerCase().replace(/^[^\p{L}\p{N}\u0C80-\u0CFF]+|[^\p{L}\p{N}\u0C80-\u0CFF]+$/gu, "");
+  }
+
+  function wordDiff(ref, hyp) {
+    const a = tokens(ref), b = tokens(hyp);
+    if (!b.length) return '<span class="diff-del">(empty transcript)</span>';
+    const n = a.length, m = b.length;
+    if (n * m > 3600) {
+      return '<span class="diff-ok">' + esc(hyp) + "</span>";
+    }
+    const dp = Array.from({ length: n + 1 }, () => new Uint16Array(m + 1));
+    for (let i = 1; i <= n; i++) {
+      const ai = normTok(a[i - 1]);
+      for (let j = 1; j <= m; j++) {
+        dp[i][j] = ai === normTok(b[j - 1]) ? dp[i - 1][j - 1] + 1 : Math.max(dp[i - 1][j], dp[i][j - 1]);
+      }
+    }
+    const out = [];
+    let i = n, j = m;
+    while (i > 0 || j > 0) {
+      if (i > 0 && j > 0 && normTok(a[i - 1]) === normTok(b[j - 1])) {
+        out.push('<span class="diff-ok">' + esc(b[j - 1]) + "</span>");
+        i--; j--;
+      } else if (j > 0 && (i === 0 || dp[i][j - 1] >= dp[i - 1][j])) {
+        out.push('<span class="diff-ins">' + esc(b[j - 1]) + "</span>");
+        j--;
+      } else {
+        out.push('<span class="diff-del">' + esc(a[i - 1]) + "</span>");
+        i--;
+      }
+    }
+    return out.reverse().join(" ");
+  }
+
+  function filteredClips() {
+    const q = state.q.trim().toLowerCase();
+    return CLIPS.filter((c) => {
+      if (state.cond !== "all" && c.ds !== state.cond) return false;
+      if (state.lang !== "all" && c.loc !== state.lang) return false;
+      if (state.sub === "featured" && !c.featured) return false;
+      if (state.sub === "high_err" && meanWer(c) <= 25) return false;
+      if (state.sub === "errors" && !hasError(c)) return false;
+      if (q) {
+        const hay = [
+          c.key,
+          c.id,
+          c.ds,
+          c.loc,
+          c.noise,
+          c.ref,
+          ...Object.values(c.m || {}).map((v) => v.r || ""),
+        ].join(" ").toLowerCase();
+        if (!hay.includes(q)) return false;
+      }
+      return true;
+    });
+  }
+
+  function modelRowHtml(c, mm) {
+    const d = c.m[mm.id];
+    const isDiag = c.loc === "kn-IN" && mm.id === "openrouter-nemotron-transcribe";
+    if (!d) {
+      if (c.ds === "clean" && CLEAN_SKIP.has(mm.id)) return "";
+      return '<div class="clip-row unavail"><div class="clip-row-top"><strong>' + esc(mm.name) + '</strong><span class="badge b-danger">Unavailable in main run</span></div></div>';
+    }
+    if (d.u) {
+      return '<div class="clip-row unavail"><div class="clip-row-top"><div class="clip-model"><span class="swatch" style="background:' + esc(mm.color) + '"></span><strong>' + esc(mm.name) + '</strong></div><span class="badge b-danger">Unavailable in main run (not backfilled)</span></div></div>';
+    }
+    const isLive = mm.transport === "live_websocket";
+    const noCln = state.pass === "cln" && d.wc == null && isLive;
+    const txt = state.pass === "raw" ? d.r : state.pass === "itn" ? (d.i || d.r) : (d.c || d.r);
+    const wer = state.pass === "raw" ? d.ws : state.pass === "itn" ? d.wi : (noCln ? d.ws : d.wc);
+    const cer = state.pass === "raw" ? d.cs : state.pass === "itn" ? d.ci : (noCln ? d.cs : d.cc);
+    const totCost = (d.su || 0) + (isLive ? 0 : (c.lid_u || 0) / 5) + (d.cu || 0);
+    const badges = [];
+    if (isDiag) badges.push('<span class="badge b-warn">Diagnostic</span>');
+    if (isLive) badges.push('<span class="badge b-en">Streaming</span>');
+    if (noCln) badges.push('<span class="badge b-ink">No cleanup (showing raw)</span>');
+    if (d.e) badges.push('<span class="badge b-danger">' + esc(d.e) + "</span>");
+    if (d.fb) badges.push('<span class="badge b-ink">Rate fallback</span>');
+    const metrics = [];
+    metrics.push('<span class="wer-val ' + (wer === 0 ? "ok" : wer > 25 ? "bad" : "") + '">WER ' + (wer != null ? wer.toFixed(1) + "%" : "n/a") + "</span>");
+    if (cer != null) metrics.push("<span>CER " + cer.toFixed(1) + "%</span>");
+    metrics.push("<span>STT " + (d.ms != null ? d.ms + " ms" : "withheld") + "</span>");
+    if (isLive && d.fi_ms != null) metrics.push("<span>Interim " + d.fi_ms + " ms</span>");
+    if (d.cms != null) metrics.push("<span>Cleanup " + d.cms + " ms</span>");
+    metrics.push("<span>" + fmtUSD(totCost, 5) + "</span>");
+    return (
+      '<div class="clip-row' + (isDiag ? " diag" : "") + '">' +
+      '  <div class="clip-row-top">' +
+      '    <div class="clip-model"><span class="swatch" style="background:' + esc(mm.color) + '"></span><strong>' + esc(mm.name) + "</strong>" + badges.join("") + "</div>" +
+      '    <div class="clip-metrics">' + metrics.join("") + "</div>" +
+      "  </div>" +
+      '  <div class="diff-box"' + (c.loc === "kn-IN" ? ' lang="kn"' : "") + ">" + wordDiff(c.ref, txt) + "</div>" +
+      "</div>"
+    );
+  }
+
+  function render() {
+    const list = document.getElementById("clips-list");
+    const countLbl = document.getElementById("clip-count-lbl");
+    const banner = document.getElementById("focused-banner");
+    const focusedText = document.getElementById("focused-text");
+    if (!list) return;
+
+    const rows = filteredClips();
+    if (countLbl) countLbl.textContent = "Showing " + rows.length + " of " + CLIPS.length + " clips";
+    if (banner && focusedText) {
+      if (state.focused) {
+        banner.hidden = false;
+        focusedText.innerHTML = "Focused clip: <code>" + esc(state.focused) + "</code>";
+      } else {
+        banner.hidden = true;
+      }
+    }
+
+    if (!rows.length) {
+      list.innerHTML = '<div class="clip-empty">No clips match your current filters. Clear search or switch back to <strong>All (100)</strong>.</div>';
+      return;
+    }
+
+    list.innerHTML = rows.map((c) => {
+      const open = state.openKeys.has(c.key);
+      const focused = state.focused === c.key;
+      const mw = meanWer(c);
+      const condLbl = c.ds === "clean" ? "Clean" : "Noisy · " + esc(c.noise) + (c.snr != null ? " " + c.snr + " dB" : "");
+      const bodyHtml = open
+        ? '<div class="clip-body">' +
+          '  <div class="clip-ref">' +
+          '    <div class="clip-ref-top"><strong>Audited reference · ' + condLbl + (c.lid_ms ? " · Shared LID " + c.lid_ms + " ms" : "") + "</strong>" + (c.espeak ? '<span class="badge b-warn">Synthetic eSpeak</span>' : "") + "</div>" +
+          '    <div' + (c.loc === "kn-IN" ? ' lang="kn"' : "") + ">" + esc(c.ref) + "</div>" +
+          "  </div>" +
+          MODELS.map((mm) => modelRowHtml(c, mm)).join("") +
+          "</div>"
+        : "";
+      return (
+        '<article class="clip-card' + (focused ? " is-focused" : "") + '" id="' + esc(c.key) + '">' +
+        '  <div class="clip-head-row">' +
+        '    <button type="button" class="clip-head" data-key="' + esc(c.key) + '" aria-expanded="' + open + '">' +
+        '      <div class="clip-head-left">' +
+        '        <span class="clip-id">' + esc(c.id) + "</span>" +
+        '        <span class="badge ' + (c.loc === "en-IN" ? "b-en" : "b-kn") + '">' + esc(c.loc) + "</span>" +
+        '        <span class="badge ' + (c.ds === "clean" ? "b-clean" : "b-noisy") + '">' + condLbl + "</span>" +
+        (c.featured ? '<span class="badge b-feat">Featured</span>' : "") +
+        (c.espeak ? '<span class="badge b-warn">eSpeak</span>' : "") +
+        (mw > 25 ? '<span class="badge b-danger">Mean WER ' + mw.toFixed(1) + "%</span>" : "") +
+        '        <span class="clip-preview"' + (c.loc === "kn-IN" ? ' lang="kn"' : "") + ">" + esc(c.ref) + "</span>" +
+        "      </div>" +
+        '      <span class="clip-dur">' + c.dur.toFixed(2) + "s " + (open ? "▾" : "▸") + "</span>" +
+        "    </button>" +
+        '    <button type="button" class="copy-link-btn" data-copy="' + esc(c.key) + '" title="Copy direct link to ' + esc(c.key) + '">Copy link</button>' +
+        "  </div>" +
+        bodyHtml +
+        "</article>"
+      );
+    }).join("");
+
+    list.querySelectorAll(".clip-head").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const key = btn.dataset.key;
+        if (state.openKeys.has(key)) state.openKeys.delete(key);
+        else state.openKeys.add(key);
+        render();
+      });
+    });
+
+    list.querySelectorAll(".copy-link-btn").forEach((btn) => {
+      btn.addEventListener("click", async (ev) => {
+        ev.stopPropagation();
+        const key = btn.dataset.copy;
+        const url = location.origin + location.pathname + "#" + key;
+        try {
+          await navigator.clipboard.writeText(url);
+        } catch (_) {
+          const inp = document.createElement("input");
+          inp.value = url;
+          document.body.appendChild(inp);
+          inp.select();
+          document.execCommand("copy");
+          document.body.removeChild(inp);
+        }
+        const prev = btn.textContent;
+        btn.textContent = "Copied";
+        btn.classList.add("copied");
+        setTimeout(() => { btn.textContent = prev; btn.classList.remove("copied"); }, 1500);
+      });
+    });
+  }
+
+  function applyHash(shouldScroll = true) {
+    const rawHash = decodeURIComponent((location.hash || "").replace(/^#/, "")).trim();
+    if (!rawHash) return;
+    const target = CLIPS.find((c) => c.key.toLowerCase() === rawHash.toLowerCase());
+    if (!target) return;
+    const visible = filteredClips().some((c) => c.key === target.key);
+    if (!visible) {
+      state.cond = "all";
+      state.lang = "all";
+      state.sub = "all";
+      state.q = "";
+      const s = document.getElementById("clip-search");
+      if (s) s.value = "";
+      ["ctrl-cond", "ctrl-lang", "ctrl-sub"].forEach((id) => {
+        document.querySelectorAll("#" + id + " button").forEach((b) => b.classList.toggle("active", b.dataset.val === "all"));
+      });
+    }
+    state.focused = target.key;
+    state.openKeys.add(target.key);
+    render();
+    if (shouldScroll) {
+      requestAnimationFrame(() => {
+        const el = document.getElementById(target.key);
+        if (el) el.scrollIntoView({ behavior: "smooth", block: "start" });
+      });
+    }
+  }
+
+  function bindSeg(id, key) {
+    const grp = document.getElementById(id);
+    if (!grp) return;
+    grp.querySelectorAll("button").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        grp.querySelectorAll("button").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        state[key] = btn.dataset.val;
+        render();
+      });
+    });
+  }
+
+  bindSeg("ctrl-cond", "cond");
+  bindSeg("ctrl-lang", "lang");
+  bindSeg("ctrl-sub", "sub");
+  bindSeg("ctrl-pass", "pass");
+
+  const searchEl = document.getElementById("clip-search");
+  if (searchEl) {
+    searchEl.addEventListener("input", () => {
+      state.q = searchEl.value;
+      render();
+    });
+  }
+
+  document.getElementById("expand-all-btn")?.addEventListener("click", () => {
+    filteredClips().forEach((c) => state.openKeys.add(c.key));
+    render();
+  });
+  document.getElementById("collapse-all-btn")?.addEventListener("click", () => {
+    state.openKeys.clear();
+    render();
+  });
+  document.getElementById("clear-focus-btn")?.addEventListener("click", () => {
+    state.focused = null;
+    history.replaceState(null, "", location.pathname + location.search);
+    render();
+  });
+
+  window.addEventListener("hashchange", () => applyHash(true));
+
+  if (location.hash) {
+    applyHash(true);
+  } else {
+    state.openKeys.add("noisy-KN15");
+    render();
+  }
+})();
+</script>
+
+<style is:global>
+  .clips-page {
+    --bg: #08101f;
+    --surface: #0d1729;
+    --surface-2: #121d32;
+    --line: #273149;
+    --ink: #e8edff;
+    --muted: #a6aec5;
+    --violet: #a9abff;
+    --violet-2: #7c80ff;
+    --cyan: #86d2ff;
+    --green: #8ddfc7;
+    --amber: #ffb783;
+    --red: #ff9e9e;
+    --serif: 'Hanken Grotesk', sans-serif;
+    --body: 'Geist', sans-serif;
+    --mono: 'DM Mono', ui-monospace, monospace;
+    background: var(--bg);
+    color: var(--ink);
+    font: 16px/1.6 var(--body);
+    min-height: 100vh;
+  }
+
+  .clips-hero { position: relative; overflow: hidden; border-bottom: 1px solid var(--line); background: radial-gradient(circle at 82% 20%, rgba(124,128,255,.18), transparent 46%), radial-gradient(circle at 15% 85%, rgba(134,210,255,.12), transparent 44%), #08101f; }
+  .clips-hero-grid { position: absolute; inset: 0; background-image: linear-gradient(rgba(160,170,200,.04) 1px, transparent 1px), linear-gradient(90deg, rgba(160,170,200,.04) 1px, transparent 1px); background-size: 40px 40px; mask-image: linear-gradient(180deg, #000, transparent 90%); }
+  .clips-hero-inner { width: min(1240px, 100%); margin: auto; padding: 54px clamp(20px, 5vw, 60px) 48px; position: relative; }
+  .clips-page .hero-topline { display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap; margin-bottom: 24px; }
+  .clips-page .back-link { display: inline-flex; gap: 8px; color: #bac3d8; text-decoration: none; font: 500 13px/1 var(--body); }
+  .clips-page .back-link:hover { color: var(--cyan); }
+  .clips-page .eyebrow { display: table; font: 500 10px/1 var(--mono); text-transform: uppercase; letter-spacing: .15em; color: var(--green); border-left: 2px solid var(--green); padding-left: 10px; margin: 0 0 16px; }
+  .clips-page h1 { font: 600 clamp(32px, 4.4vw, 52px)/1.08 var(--serif); letter-spacing: -.035em; margin: 0; color: #f4f6ff; }
+  .clips-page h1 span { color: var(--violet); }
+  .clips-page .hero-description { max-width: 760px; margin: 16px 0 26px; color: #c6cde0; font-size: 17px; line-height: 1.56; }
+  .clips-page code { font: 400 .86em/1.2 var(--mono); color: #c9e7ff; background: #121d32; border: 1px solid #2a3750; border-radius: 4px; padding: 1px 6px; }
+
+  .clips-page .kpi-strip { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; max-width: 960px; }
+  .clips-page .kpi-card { background: rgba(15,26,45,.86); border: 1px solid #2a3750; border-radius: 10px; padding: 14px 16px; }
+  .clips-page .kpi-val { font: 600 26px/1.1 var(--mono); color: #f4f6ff; letter-spacing: -.02em; }
+  .clips-page .kpi-lbl { font: 600 13px/1.3 var(--serif); color: var(--cyan); margin-top: 5px; }
+  .clips-page .kpi-sub { font-size: 12px; color: var(--muted); margin-top: 2px; }
+
+  .clips-shell { width: min(1240px, 100%); margin: auto; padding: 32px clamp(20px, 5vw, 60px) 84px; }
+
+  .clips-page .focused-banner { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 16px; padding: 12px 16px; border: 1px solid rgba(134,210,255,.5); border-left: 4px solid var(--cyan); border-radius: 10px; background: rgba(134,210,255,.1); color: #e8f4ff; font-size: 14px; }
+  .clips-page .focused-banner[hidden] { display: none; }
+  .clips-page .focused-banner button { border: 1px solid rgba(134,210,255,.45); background: #0f1a2d; color: var(--cyan); border-radius: 7px; padding: 6px 12px; font-size: 12.5px; font-weight: 600; cursor: pointer; }
+  .clips-page .focused-banner button:hover { background: var(--cyan); color: #08101f; }
+
+  .clips-page .filter-bar { position: sticky; top: 72px; z-index: 40; background: rgba(13,23,41,.96); backdrop-filter: blur(8px); border: 1px solid var(--line); border-radius: 12px; padding: 16px 18px; margin-bottom: 20px; box-shadow: 0 12px 30px rgba(0,0,0,.22); }
+  .clips-page .filter-top { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 12px; }
+  .clips-page .search-wrap { display: flex; align-items: center; gap: 10px; flex: 1 1 320px; max-width: 560px; }
+  .clips-page .search-wrap input { flex: 1; min-width: 0; border: 1px solid #304162; background: #091224; color: #f1f5ff; border-radius: 8px; padding: 8px 12px; font: 14px/1.3 var(--body); outline: none; }
+  .clips-page .search-wrap input:focus { border-color: var(--cyan); box-shadow: 0 0 0 2px rgba(134,210,255,.22); }
+  .clips-page .bulk-actions { display: flex; gap: 8px; }
+  .clips-page .action-btn { border: 1px solid #324363; background: #13213a; color: #d5def4; border-radius: 8px; padding: 7px 12px; font-size: 12px; font-weight: 600; cursor: pointer; }
+  .clips-page .action-btn:hover { border-color: var(--cyan); color: #fff; }
+
+  .clips-page .controls { display: flex; flex-wrap: wrap; gap: 10px 16px; align-items: center; margin-bottom: 12px; }
+  .clips-page .ctrl-group { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; }
+  .clips-page .seg-lbl { font: 600 10px/1 var(--mono); text-transform: uppercase; letter-spacing: .09em; color: var(--muted); }
+  .clips-page .seg { display: inline-flex; flex-wrap: wrap; gap: 2px; padding: 3px; background: #091224; border: 1px solid #2b3852; border-radius: 8px; }
+  .clips-page .seg button { border: 0; background: transparent; color: #b5bfd8; padding: 5px 10px; border-radius: 6px; font-size: 12px; font-weight: 600; cursor: pointer; white-space: nowrap; }
+  .clips-page .seg button:hover { color: #fff; }
+  .clips-page .seg button.active { background: #263553; color: #fff; }
+
+  .clips-page .status-row { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; padding-top: 10px; border-top: 1px dashed var(--line); }
+  .clips-page .diff-legend { display: flex; flex-wrap: wrap; gap: 14px; font-size: 12px; color: var(--muted); }
+  .clips-page .mono-sm { font: 500 12px/1 var(--mono); color: #c7d1e9; }
+
+  .clips-page .diff-del { background: rgba(255,130,130,.22); color: #ffb3b3; text-decoration: line-through; padding: 0 3px; border-radius: 3px; }
+  .clips-page .diff-ins { background: rgba(255,183,131,.2); color: #ffd1aa; border-bottom: 2px solid #ffb783; padding: 0 3px; border-radius: 3px; }
+  .clips-page .diff-ok { color: #e6ecfc; }
+
+  .clips-page .clips-list { display: grid; gap: 10px; }
+  .clips-page .clip-card { border: 1px solid #2b3a56; border-radius: 10px; overflow: hidden; background: #0f1a2d; scroll-margin-top: 270px; transition: border-color .18s ease, box-shadow .18s ease; }
+  .clips-page .clip-card.is-focused { border-color: var(--cyan); box-shadow: 0 0 0 2px rgba(134,210,255,.35); }
+  .clips-page .clip-head-row { display: flex; align-items: stretch; background: #111d32; }
+  .clips-page .clip-head { flex: 1; min-width: 0; border: 0; background: transparent; color: #e8edff; padding: 12px 14px; display: flex; justify-content: space-between; align-items: center; gap: 12px; cursor: pointer; text-align: left; }
+  .clips-page .clip-head:hover { background: #172642; }
+  .clips-page .copy-link-btn { flex-shrink: 0; border: 0; border-left: 1px solid #273149; background: transparent; color: #9fb0d3; padding: 0 14px; font: 600 11.5px/1 var(--mono); cursor: pointer; white-space: nowrap; }
+  .clips-page .copy-link-btn:hover { background: #172642; color: var(--cyan); }
+  .clips-page .copy-link-btn.copied { color: var(--green); }
+  .clips-page .clip-head-left { display: flex; flex-wrap: wrap; align-items: center; gap: 7px; min-width: 0; }
+  .clips-page .clip-id { font: 700 13px/1 var(--mono); color: #f4f6ff; }
+  .clips-page .clip-preview { font-size: 13px; color: #b7c2dc; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 480px; }
+  .clips-page .clip-dur { font: 500 12px/1 var(--mono); color: #96a4c5; white-space: nowrap; }
+
+  .clips-page .clip-body { padding: 14px 16px; border-top: 1px solid #273149; background: #0c1526; }
+  .clips-page .clip-ref { background: #14223a; border: 1px solid #2b3b5a; border-radius: 8px; padding: 11px 13px; margin-bottom: 12px; font-size: 14px; color: #f0f4ff; line-height: 1.6; }
+  .clips-page .clip-ref-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 5px; }
+  .clips-page .clip-ref strong { font: 600 10.5px/1.3 var(--mono); text-transform: uppercase; letter-spacing: .08em; color: var(--cyan); }
+  .clips-page .clip-row { background: #111d32; border: 1px solid #273552; border-radius: 8px; padding: 11px 13px; margin-bottom: 8px; }
+  .clips-page .clip-row:last-child { margin-bottom: 0; }
+  .clips-page .clip-row.diag { border-style: dashed; border-color: rgba(169,171,255,.45); }
+  .clips-page .clip-row.unavail { border-style: dashed; opacity: .88; }
+  .clips-page .clip-row-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 6px; font-size: 12.5px; }
+  .clips-page .clip-model { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; }
+  .clips-page .clip-metrics { display: flex; flex-wrap: wrap; gap: 10px; font: 500 11.5px/1.2 var(--mono); color: #aebad6; }
+  .clips-page .wer-val { font-weight: 700; color: #f3f5ff; }
+  .clips-page .wer-val.ok { color: var(--green); }
+  .clips-page .wer-val.bad { color: var(--red); }
+  .clips-page .diff-box { font-size: 13.8px; line-height: 1.65; word-break: break-word; }
+  .clips-page [lang="kn"] { font-family: 'Noto Sans Kannada', 'Kannada Sangam MN', 'Tunga', sans-serif; }
+  .clips-page .swatch { width: 10px; height: 10px; border-radius: 50%; display: inline-block; flex-shrink: 0; border: 1px solid rgba(255,255,255,.5); }
+  .clips-page .clip-empty { padding: 36px 20px; text-align: center; border: 1px dashed var(--line); border-radius: 10px; color: var(--muted); }
+
+  .clips-page .badge { display: inline-flex; align-items: center; padding: 2px 8px; border-radius: 999px; font-size: 11px; font-weight: 600; border: 1px solid transparent; white-space: nowrap; }
+  .clips-page .b-ink { background: #182339; color: #d4ddf4; border-color: #2c3b57; }
+  .clips-page .b-en { background: rgba(134,210,255,.14); color: #86d2ff; border-color: rgba(134,210,255,.35); }
+  .clips-page .b-kn { background: rgba(169,171,255,.14); color: #b9bcff; border-color: rgba(169,171,255,.35); }
+  .clips-page .b-clean { background: rgba(141,223,199,.14); color: #8ddfc7; border-color: rgba(141,223,199,.35); }
+  .clips-page .b-noisy { background: rgba(255,183,131,.14); color: #ffb783; border-color: rgba(255,183,131,.38); }
+  .clips-page .b-feat { background: rgba(124,128,255,.18); color: #cfd1ff; border-color: rgba(124,128,255,.45); }
+  .clips-page .b-warn { background: rgba(255,183,131,.14); color: #ffb783; border-color: rgba(255,183,131,.38); }
+  .clips-page .b-danger { background: rgba(255,158,158,.14); color: #ffabab; border-color: rgba(255,158,158,.38); }
+
+  .clips-page .back-links-footer { display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap; margin: 36px 0 18px; padding-top: 20px; border-top: 1px solid var(--line); }
+  .clips-page .back-links-footer a { color: var(--cyan); font-weight: 600; font-size: 14px; text-decoration: none; }
+  .clips-page .back-links-footer a:hover { text-decoration: underline; }
+
+  @media (max-width: 900px) {
+    .clips-page .kpi-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .clips-page .filter-bar { position: static; }
+    .clips-page .clip-card { scroll-margin-top: 90px; }
+    .clips-page .clip-preview { max-width: 240px; }
+  }
+  @media (max-width: 600px) {
+    .clips-page .kpi-strip { grid-template-columns: 1fr; }
+    .clips-page .clip-head-row { flex-direction: column; }
+    .clips-page .copy-link-btn { border-left: 0; border-top: 1px solid #273149; padding: 9px 14px; text-align: left; }
+  }
+</style>

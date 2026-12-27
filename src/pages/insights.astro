@@ -3,8 +3,33 @@ import Layout from '../layouts/Layout.astro';
 import QuantizationBanner from '../components/QuantizationBanner.astro';
 import GpuHeroAnimation from '../components/gpu/GpuHeroAnimation.astro';
 import WspBanner from '../components/WspBanner.astro';
+import voiceEvalDraft from '../research/multilingual-voice-agent-evals.md?raw';
+
+const voiceEvalReadTime = Math.max(1, Math.ceil(voiceEvalDraft.replace(/<[^>]+>/g, ' ').split(/\s+/u).filter(Boolean).length / 220));
 
 const posts = [
+  {
+    tag: 'Benchmark',
+    tagColor: 'tertiary',
+    readTime: '14 min',
+    title: 'Benchmarking 8 speech-to-text models for English and Kannada voice agents',
+    excerpt: 'Interactive Pareto chart, cost stack, and 100 clip-by-clip diffs across 678 evals, including all 4 Gemini models.',
+    author: 'Latentsig AI Engineering',
+    href: '/insights/english-kannada-stt-benchmark/',
+    image: '/images/research/voice-evals/stt-benchmark-hero.jpg',
+    imageAlt: 'Seven glowing model nodes along an emerald-cyan Pareto frontier curve hovering over acoustic waveforms',
+  },
+  {
+    tag: 'Engineering',
+    tagColor: 'primary',
+    readTime: `${voiceEvalReadTime} min`,
+    title: 'How to evaluate multilingual voice agents',
+    excerpt: 'Word Error Rate is a vanity metric. Four blunt rules for English and Kannada voice evals: critical facts, formatter traps, and real latency.',
+    author: 'Latentsig AI Engineering',
+    href: '/insights/multilingual-voice-agent-evals/',
+    image: '/images/research/voice-evals/voice-agent-evals-hero.jpg',
+    imageAlt: 'Bilingual acoustic waveforms passing through a luminous verification prism into clean signal tracks',
+  },
   {
     tag: 'Research',
     tagColor: 'primary',

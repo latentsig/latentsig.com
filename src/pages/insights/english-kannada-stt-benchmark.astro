@@ -1,0 +1,2551 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import VoiceServicesCta from '../../components/VoiceServicesCta.astro';
+import benchmarkData from '../../data/stt-benchmark-v3.json';
+
+const pageTitle = 'Benchmarking 8 speech-to-text models for English and Kannada voice agents';
+const description = 'An interactive comparison of ElevenLabs Scribe v3, Sarvam Saaras v4, MAI-Transcribe 2.5, Gemini Transcribe 1, Gemini Transcribe Live 1, Gemini 3.5 Transcribe, Gemini 3.8 Flash, and Nemotron 3.5 Transcribe across 678 English and Kannada evaluations.';
+const hero = '/images/research/voice-evals/stt-benchmark-hero.jpg';
+const serializedData = JSON.stringify(benchmarkData).replace(/<\//g, '<\\/');
+---
+
+<Layout title={`${pageTitle} · Latentsig AI Engineering`} description={description} image={hero} article>
+  <div class="bench-article" id="bench-top">
+    <div class="bench-progress" aria-hidden="true"><span id="bench-progress-bar"></span></div>
+
+    <header class="bench-hero">
+      <img
+        src={hero}
+        alt="Seven glowing model nodes along an emerald-cyan Pareto frontier curve hovering over acoustic waveforms"
+        width="1600"
+        height="900"
+        loading="eager"
+      />
+      <div class="bench-hero-wash" aria-hidden="true"></div>
+      <div class="bench-hero-grid" aria-hidden="true"></div>
+      <div class="bench-hero-inner">
+        <div class="hero-topline">
+          <a href="/insights/" class="back-link"><span aria-hidden="true">←</span> All insights</a>
+          <span class="journal-label">Engineering journal <span aria-hidden="true">/</span> Benchmark report</span>
+        </div>
+
+        <p class="eyebrow">Voice AI Benchmark · 8 Models · EN &amp; KN</p>
+        <h1>Accuracy is not enough: benchmarking <span>8 speech-to-text models</span> for English and Kannada</h1>
+        <p class="hero-description">Moving from general Gemini Flash to dedicated Gemini transcription lifts real noisy Kannada by over 26 points and cuts latency 4x. Explore 678 English and Kannada evaluations across accuracy, speed, script integrity, and real pipeline cost.</p>
+
+        <div class="hero-meta">
+          <span class="author-mark" aria-hidden="true">λ</span>
+          <div>
+            <strong>Latentsig AI Engineering</strong>
+            <span>December 2026 · Interactive Benchmark Report</span>
+          </div>
+        </div>
+
+        <div class="kpi-strip" id="kpi-strip">
+          <div class="kpi-card">
+            <div class="kpi-val" data-target="100">100</div>
+            <div class="kpi-lbl">Audio clips</div>
+            <div class="kpi-sub">60 clean, 40 pre-noised (separate sets)</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-val" data-target="678">678</div>
+            <div class="kpi-lbl">Recorded evals</div>
+            <div class="kpi-sub">Out of 680 planned (2 unavailable)</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-val" data-target="8">8</div>
+            <div class="kpi-lbl">STT models</div>
+            <div class="kpi-sub">8 on noisy · 6 on clean (incl. 4 Gemini)</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-val" data-target="90.8">90.8%</div>
+            <div class="kpi-lbl">Gemini Transcribe 1</div>
+            <div class="kpi-sub">Noisy KN ITN in 1.02s p50 (AI Studio)</div>
+          </div>
+        </div>
+
+        <div class="hero-jump">
+          <span>New to voice agent evaluation?</span>
+          <a href="/insights/multilingual-voice-agent-evals/">Start with our 4-rule evaluation guide <span aria-hidden="true">→</span></a>
+        </div>
+      </div>
+    </header>
+
+    <section class="signal-strip" aria-label="Headline benchmark findings">
+      <div>
+        <span>01</span>
+        <strong>Dedicated transcription beats general Flash.</strong>
+        <small>On real noisy Kannada, Gemini Transcribe 1 jumps +26.2 ITN points over Gemini 3.8 Flash (90.8% vs. 64.6%) and finishes 4x faster (1.02s p50).</small>
+      </div>
+      <div>
+        <span>02</span>
+        <strong>Every modern model cleared 20/20 noisy Kannada.</strong>
+        <small>ElevenLabs leads ITN accuracy (94.05%), Sarvam follows (92.61%), MAI-Transcribe 2.5 leads value ($0.10/hr, 92.22%), and Gemini Transcribe 1 leads speed (1.33s p95).</small>
+      </div>
+      <div>
+        <span>03</span>
+        <strong>Wrappers dominate the bill and the clock.</strong>
+        <small>Heavy LLM cleanup drives 50% to 84% of batch cost. Switching cleanup to Flash-Lite drops that share to 11% to 15%.</small>
+      </div>
+    </section>
+
+    <div class="reading-layout">
+      <aside class="toc-sidebar">
+        <nav aria-label="On this page" class="article-toc">
+          <span class="toc-label">On this page</span>
+          <ol>
+            <li><a href="#metrics">Plain-English metric guide</a></li>
+            <li><a href="#bottleneck">1. Where the wait comes from</a></li>
+            <li><a href="#pipeline">2. 3-stage scoring pipeline</a></li>
+            <li><a href="#pareto">3. Interactive Pareto explorer</a></li>
+            <li><a href="#english">4. English and true cost</a></li>
+            <li><a href="#kannada">5. Kannada and script caveats</a></li>
+            <li><a href="#clips">6. Clip-by-clip inspector</a></li>
+            <li><a href="#playbook">7. Model choices and checklist</a></li>
+            <li><a href="#appendix">Appendix: data scope</a></li>
+          </ol>
+          <a class="toc-companion-link" href="/insights/multilingual-voice-agent-evals/">← Read the 4-rule eval guide</a>
+          <a class="toc-companion-link toc-clips-link" href="/insights/english-kannada-stt-benchmark/clips/">All 100 clips explorer →</a>
+          <a class="toc-return" href="#bench-top">Back to top <span aria-hidden="true">↑</span></a>
+        </nav>
+      </aside>
+
+      <div class="bench-main">
+        <details class="mobile-toc">
+          <summary>On this page <span aria-hidden="true">↓</span></summary>
+          <nav aria-label="Article sections">
+            <ol>
+              <li><a href="#metrics">Plain-English metric guide</a></li>
+              <li><a href="#bottleneck">1. Where the wait comes from</a></li>
+              <li><a href="#pipeline">2. 3-stage scoring pipeline</a></li>
+              <li><a href="#pareto">3. Interactive Pareto explorer</a></li>
+              <li><a href="#english">4. English and true cost</a></li>
+              <li><a href="#kannada">5. Kannada and script caveats</a></li>
+              <li><a href="#clips">6. Clip-by-clip inspector</a></li>
+              <li><a href="#playbook">7. Model choices and checklist</a></li>
+              <li><a href="#appendix">Appendix: data scope</a></li>
+            </ol>
+          </nav>
+        </details>
+
+        <blockquote class="central-quote">
+          <span class="cq-eyebrow">The core finding</span>
+          <p>Model choice sets your accuracy floor. Delivery path and cleanup wrappers set your real wait time and your monthly bill.</p>
+          <footer>Direct Gemini Transcribe 1 beat general Gemini 3.8 Flash by 26.2 points on noisy Kannada and ran 4x faster, while synchronous cleanup accounted for up to 84% of batch spend.</footer>
+        </blockquote>
+
+        <div class="split-note">
+          <strong>How to read the two slices:</strong> <strong>Noisy English and Noisy Kannada</strong> include all <strong>8 models</strong> (the 5-model batch run, direct Google AI Studio <code>gemini-transcribe-1</code>, streaming <code>gemini-transcribe-live-1</code>, and the legacy <code>gemini-3.8-flash</code> baseline). <strong>Clean splits</strong> reflect the <strong>6-model baseline</strong> (5 batch models plus streaming Live) until Clean Kannada is refreshed in Phase 2.
+        </div>
+
+        <section id="metrics" class="bench-sec">
+          <h2><span class="sec-num">00</span>Plain-English metric guide</h2>
+          <p>Before diving into the charts, here is what each measurement means in everyday terms. We keep the exact math underneath so engineering teams can reproduce every number.</p>
+          <div class="metric-guide-grid">
+            <div class="mg-card">
+              <span class="mg-tag">Accuracy</span>
+              <h3>Clipped word accuracy</h3>
+              <p>We score each clip as <code>max(0, 1 - WER)</code> and average across clips. If a model invents extra words and scores 130% WER on one noisy clip, that clip counts as 0% instead of dragging the whole average negative.</p>
+              <div class="mg-ex">Example: 2 wrong words in 8 = 75% accuracy.</div>
+            </div>
+            <div class="mg-card">
+              <span class="mg-tag">Letters</span>
+              <h3>CER (Character Error Rate)</h3>
+              <p>Counts letter or symbol edits instead of whole words. We group Kannada vowel signs and conjuncts so one visual letter stays one unit. Very helpful when a tiny suffix typo ruins an otherwise accurate Kannada word.</p>
+              <div class="mg-ex">Lower is better. 0% means character-exact match.</div>
+            </div>
+            <div class="mg-card">
+              <span class="mg-tag">Formatting</span>
+              <h3>ITN (Number Formatting)</h3>
+              <p>Inverse Text Normalization puts spoken words and written digits on the same footing before scoring. It stops models from losing points just for writing <code>9427</code> when the script says "nine four two seven."</p>
+              <div class="mg-ex">EN05 jumps from 33.3% strict to 100% with ITN.</div>
+            </div>
+            <div class="mg-card">
+              <span class="mg-tag">Wait time</span>
+              <h3>Batch latency (p50, mean, p95)</h3>
+              <p><code>p50</code> is the typical wait (half of clips finish faster). <code>mean</code> is the straight average. <code>p95</code> shows the slow tail (worst 1 in 20 clips).</p>
+              <div class="mg-ex">Measured in batch mode, not live microphone streaming.</div>
+            </div>
+            <div class="mg-card">
+              <span class="mg-tag">Speed</span>
+              <h3>RTF and words per second</h3>
+              <p>Real-Time Factor (<code>RTF</code>) is processing time divided by clip length. An RTF of <code>0.15x</code> means a 10-second clip finishes in 1.5 seconds. Lower RTF means faster decoding.</p>
+              <div class="mg-ex">Always measured against original WAV duration.</div>
+            </div>
+            <div class="mg-card">
+              <span class="mg-tag">Economics</span>
+              <h3>Full pipeline cost</h3>
+              <p>We break out <strong>STT</strong> plus <strong>shared Language ID (divided by 5 models)</strong> plus <strong>Gemini cleanup</strong>. You immediately see that LLM post-processing costs far more than the speech recognizer itself.</p>
+              <div class="mg-ex">Cleanup is 57% to 92% of the total bill here.</div>
+            </div>
+          </div>
+        </section>
+
+        <section id="bottleneck" class="bench-sec">
+          <h2><span class="sec-num">01</span>Why speech recognition is only part of the wait</h2>
+          <p>In text chat, a two-second pause feels normal. On a phone call, people trade turns in roughly <strong>200 ms</strong>. Once silence crosses <strong>500 to 1,500 ms</strong>, callers interrupt or ask "hello, are you still there?" Because speech-to-text sits at the front of the loop, every delay or hallucination ripples into the language model and voice output.</p>
+          <p>In production voice agents, the live path streams audio in real time. To compare providers on identical recordings, this benchmark evaluates five providers in batch file-upload mode (shared language detection, STT, and optional Gemini 3.8 Flash cleanup) alongside Gemini Transcribe Live 1 in streaming mode. Looking at all three steps together shows a surprise: extra wrapper steps often dominate both speed and price.</p>
+
+          <div class="callout info">
+            <h4>Scope boundary: batch vs. streaming turnaround</h4>
+            <p>The five baseline providers ran in batch file-upload mode, while Gemini Transcribe Live 1 ran in streaming mode over the same audio clips. Batch latencies measure single-request turnaround rather than live ear-to-ear call delay or barge-in behavior.</p>
+          </div>
+
+          <div class="bench-card">
+            <div class="card-head">
+              <div>
+                <p class="card-title">Figure 1A: Live voice loop vs. measured batch chain</p>
+                <p class="card-sub">Comparing the 500 to 1,500 ms turn target with what synchronous Language ID and LLM cleanup actually add.</p>
+              </div>
+              <span class="badge b-ink">Animated SVG</span>
+            </div>
+            <div class="svg-wrap">
+              <svg viewBox="0 0 820 228" role="img" aria-label="Voice agent pipeline comparing live target budget with measured batch pipeline latency">
+                <text x="16" y="22" font-size="11" font-weight="700" fill="#475569" letter-spacing="0.06em">REAL-TIME VOICE AGENT LOOP (LIVE TARGET: 500 TO 1,500 ms VOICE-TO-VOICE)</text>
+                <line x1="112" y1="68" x2="704" y2="68" stroke="#94a3b8" stroke-width="2" class="anim-dash" />
+                <g transform="translate(16,42)">
+                  <rect width="98" height="52" rx="8" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5" />
+                  <text x="49" y="23" text-anchor="middle" font-size="12" font-weight="700" fill="#0f172a">Mic / Audio</text>
+                  <text x="49" y="40" text-anchor="middle" font-size="10" font-family="ui-monospace,monospace" fill="#64748b">16 kHz PCM</text>
+                </g>
+                <g transform="translate(132,42)">
+                  <rect width="106" height="52" rx="8" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5" />
+                  <text x="53" y="23" text-anchor="middle" font-size="12" font-weight="700" fill="#0f172a">Transport</text>
+                  <text x="53" y="40" text-anchor="middle" font-size="10" font-family="ui-monospace,monospace" fill="#64748b">WebRTC / WS</text>
+                </g>
+                <g transform="translate(256,42)">
+                  <rect width="106" height="52" rx="8" fill="#eff6ff" stroke="#60a5fa" stroke-width="1.5" />
+                  <text x="53" y="23" text-anchor="middle" font-size="12" font-weight="700" fill="#1e40af">VAD / LID</text>
+                  <text x="53" y="40" text-anchor="middle" font-size="10" font-family="ui-monospace,monospace" fill="#2563eb">turn + lang</text>
+                </g>
+                <g transform="translate(380,42)">
+                  <rect width="112" height="52" rx="8" fill="#f5f3ff" stroke="#7c3aed" stroke-width="2" />
+                  <text x="56" y="23" text-anchor="middle" font-size="12" font-weight="700" fill="#5b21b6">STT Engine</text>
+                  <text x="56" y="40" text-anchor="middle" font-size="10" font-family="ui-monospace,monospace" fill="#7c3aed">8 tested</text>
+                </g>
+                <g transform="translate(510,42)">
+                  <rect width="108" height="52" rx="8" fill="#fffbeb" stroke="#f59e0b" stroke-width="1.5" />
+                  <text x="54" y="23" text-anchor="middle" font-size="11" font-weight="700" fill="#92400e">LLM-assisted</text>
+                  <text x="54" y="40" text-anchor="middle" font-size="10" font-family="ui-monospace,monospace" fill="#b45309">cleanup</text>
+                </g>
+                <g transform="translate(636,42)">
+                  <rect width="90" height="52" rx="8" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5" />
+                  <text x="45" y="23" text-anchor="middle" font-size="12" font-weight="700" fill="#0f172a">TTS</text>
+                  <text x="45" y="40" text-anchor="middle" font-size="10" font-family="ui-monospace,monospace" fill="#64748b">stream out</text>
+                </g>
+                <g transform="translate(744,42)">
+                  <rect width="60" height="52" rx="8" fill="#ecfdf5" stroke="#34d399" stroke-width="1.5" />
+                  <text x="30" y="31" text-anchor="middle" font-size="11" font-weight="700" fill="#065f46">Ear</text>
+                </g>
+                <line x1="16" y1="118" x2="804" y2="118" stroke="#e2e8f0" stroke-width="1" />
+                <text x="16" y="140" font-size="11" font-weight="700" fill="#475569" letter-spacing="0.06em">MEASURED BATCH LATENCY VS. 1,500 ms TURN CEILING (MEAN, NOISY EN, SARVAM)</text>
+                <rect x="20" y="154" width="114" height="22" rx="4" fill="#dcfce7" stroke="#059669" stroke-dasharray="3 2" />
+                <text x="77" y="169" text-anchor="middle" font-size="10" font-weight="700" fill="#065f46">1.5 s budget</text>
+                <rect x="20" y="184" width="272" height="26" rx="4" fill="#2563eb" />
+                <text x="156" y="201" text-anchor="middle" font-size="10.5" font-weight="600" fill="#ffffff">Shared LID: 3,587 ms</text>
+                <rect x="294" y="184" width="39" height="26" rx="3" fill="#059669" />
+                <text x="313" y="201" text-anchor="middle" font-size="9" font-weight="700" fill="#ffffff">514</text>
+                <rect x="335" y="184" width="351" height="26" rx="4" fill="#d97706" />
+                <text x="510" y="201" text-anchor="middle" font-size="10.5" font-weight="600" fill="#ffffff">LLM-assisted cleanup: 4,620 ms</text>
+                <text x="694" y="201" font-size="11" font-family="ui-monospace,monospace" font-weight="700" fill="#0f172a">8,720 ms total</text>
+                <text x="780" y="169" text-anchor="end" font-size="10" font-family="ui-monospace,monospace" fill="#64748b">Scale: 0 to 10,000 ms</text>
+              </svg>
+            </div>
+            <p class="fig-cap">On noisy English, Sarvam's STT step finished in <strong>514 ms mean</strong> (<code>0.065x RTF</code>). Waiting for cloud LID (<code>3,587 ms</code>) and Gemini cleanup (<code>4,620 ms</code>) stretched total time to <strong>8.7 seconds</strong>. In production, route language once per call (or locally) and move cleanup off the live speaking turn.</p>
+          </div>
+
+          <div class="bench-card">
+            <div class="card-head">
+              <div>
+                <p class="card-title">Figure 1B: Clean audio vs. pre-noised environments</p>
+                <p class="card-sub">Why quiet demos mislead teams: noise triggers full-sentence hallucinations, while clean clips expose digit formatting traps.</p>
+              </div>
+            </div>
+            <div class="svg-wrap">
+              <svg viewBox="0 0 820 156" role="img" aria-label="Waveform illustration comparing clean studio audio with noisy background audio">
+                <defs>
+                  <clipPath id="clipL"><rect x="16" y="34" width="380" height="88" rx="6" /></clipPath>
+                  <clipPath id="clipR"><rect x="424" y="34" width="380" height="88" rx="6" /></clipPath>
+                </defs>
+                <rect x="16" y="34" width="380" height="88" rx="8" fill="#ecfdf5" stroke="#a7f3d0" />
+                <text x="24" y="22" font-size="11.5" font-weight="700" fill="#047857">DATASET B: WITHOUT-NOISE (CLEAN)</text>
+                <line x1="16" y1="78" x2="396" y2="78" stroke="#a7f3d0" stroke-dasharray="3 3" />
+                <g clip-path="url(#clipL)">
+                  <path class="wave-move" d="M16 78 Q28 78 34 78 Q42 46 50 78 Q58 110 66 78 Q74 58 82 78 Q90 96 98 78 L128 78 Q136 42 144 78 Q152 114 160 78 Q168 50 176 78 Q184 102 192 78 L216 78 Q224 48 232 78 Q240 108 248 78 Q256 62 264 78 Q272 90 280 78 L310 78 Q318 42 326 78 Q334 114 342 78 Q350 56 358 78 Q366 96 374 78 L420 78 Q428 46 436 78 Q444 110 452 78" fill="none" stroke="#059669" stroke-width="2.2" />
+                </g>
+                <text x="26" y="142" font-size="11" fill="#475569">Clear pauses: main issues are <tspan font-weight="700" fill="#0f172a">ITN digits</tspan> and <tspan font-weight="700" fill="#0f172a">synthetic eSpeak</tspan></text>
+                <rect x="424" y="34" width="380" height="88" rx="8" fill="#fffbeb" stroke="#fde68a" />
+                <text x="432" y="22" font-size="11.5" font-weight="700" fill="#b45309">DATASET A: WITH-NOISE (0 TO 15 dB SNR)</text>
+                <line x1="424" y1="78" x2="804" y2="78" stroke="#fde68a" stroke-dasharray="3 3" />
+                <g clip-path="url(#clipR)">
+                  <path class="wave-move-fast" d="M424 78 L432 62 L440 94 L448 52 L456 104 L464 68 L472 88 L480 42 L488 114 L496 60 L504 96 L512 66 L520 90 L528 50 L536 106 L544 70 L552 86 L560 40 L568 116 L576 58 L584 98 L592 64 L600 92 L608 46 L616 110 L624 68 L632 88 L640 54 L648 102 L656 62 L664 94 L672 44 L680 112 L688 66 L696 90 L704 58 L712 98 L720 48 L728 108 L736 62 L744 92 L752 50 L760 106 L768 64 L776 92 L784 42 L792 114 L800 66 L808 90 L816 54 L824 102 L832 60 L840 96 L848 50 L856 108" fill="none" stroke="#d97706" stroke-width="1.9" opacity=".9" />
+                  <path class="wave-move" d="M424 78 Q440 56 456 78 Q472 100 488 78 Q504 50 520 78 Q536 106 552 78 Q568 58 584 78 Q600 96 616 78 Q632 52 648 78 Q664 104 680 78 Q696 56 712 78 Q728 100 744 78 Q760 54 776 78 Q792 102 808 78 Q824 58 840 78" fill="none" stroke="#78350f" stroke-width="1.5" opacity=".65" />
+                </g>
+                <text x="434" y="142" font-size="11" fill="#475569">Fan, rain, wind, 0 dB hiss: main issue is <tspan font-weight="700" fill="#0f172a">hallucinated text</tspan></text>
+              </svg>
+            </div>
+            <p class="fig-cap">Pre-noised clips are fed directly to each provider with zero extra noise added. At <code>0 dB SNR</code> (clip <a class="clip-link" href="/insights/english-kannada-stt-benchmark/clips/#noisy-EN09"><code>EN09</code></a> static hiss), noise equals speech volume, causing three of five models to invent unrelated sentences.</p>
+          </div>
+        </section>
+
+        <section id="pipeline" class="bench-sec">
+          <h2><span class="sec-num">02</span>How we scored every clip: 3-stage pipeline</h2>
+          <p>One WER number mixes together three totally different problems: <strong>formatting style</strong> (<code>9427</code> vs. "nine four two seven"), <strong>script choice</strong> (Latin vs. Kannada letters), and <strong>actual hearing errors</strong>. Click any step below to see how our scoring harness keeps them separate.</p>
+
+          <div class="bench-card">
+            <div class="card-head">
+              <div>
+                <p class="card-title">Figure 2: Interactive 3-stage scoring and safety pipeline</p>
+                <p class="card-sub">Click any box to see what it checks, the exact formula, and a real example from the audit.</p>
+              </div>
+              <span class="badge b-en">Click to inspect</span>
+            </div>
+            <div class="svg-wrap">
+              <svg viewBox="0 0 820 112" role="img" aria-label="Interactive flowchart of the three scoring passes and safety guard">
+                <line x1="176" y1="56" x2="210" y2="56" stroke="#94a3b8" stroke-width="2" />
+                <line x1="390" y1="56" x2="424" y2="56" stroke="#94a3b8" stroke-width="2" />
+                <line x1="604" y1="56" x2="638" y2="56" stroke="#94a3b8" stroke-width="2" />
+                <polygon points="210,56 202,51 202,61" fill="#94a3b8" />
+                <polygon points="424,56 416,51 416,61" fill="#94a3b8" />
+                <polygon points="638,56 630,51 630,61" fill="#94a3b8" />
+                <g class="stage-node selected" data-stage="strict" transform="translate(8,14)" role="button" tabindex="0" aria-label="Pass 1 Strict Verbatim">
+                  <rect class="node-bg" width="168" height="84" rx="10" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5" />
+                  <text x="14" y="24" font-size="10.5" font-weight="700" fill="#64748b" font-family="ui-monospace,monospace">PASS 1: RAW</text>
+                  <text x="14" y="46" font-size="14" font-weight="700" fill="#0f172a">Strict Verbatim</text>
+                  <text x="14" y="66" font-size="11.5" fill="#475569">NFC + lowercase WER</text>
+                </g>
+                <g class="stage-node" data-stage="itn" transform="translate(222,14)" role="button" tabindex="0" aria-label="Pass 2 ITN Normalized">
+                  <rect class="node-bg" width="168" height="84" rx="10" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5" />
+                  <text x="14" y="24" font-size="10.5" font-weight="700" fill="#059669" font-family="ui-monospace,monospace">PASS 2: ITN</text>
+                  <text x="14" y="46" font-size="14" font-weight="700" fill="#0f172a">ITN-Normalized</text>
+                  <text x="14" y="66" font-size="11.5" fill="#475569">81 scores re-audited</text>
+                </g>
+                <g class="stage-node" data-stage="gemini" transform="translate(436,14)" role="button" tabindex="0" aria-label="Pass 3 Gemini Cleaned">
+                  <rect class="node-bg" width="168" height="84" rx="10" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5" />
+                  <text x="14" y="24" font-size="10.5" font-weight="700" fill="#d97706" font-family="ui-monospace,monospace">PASS 3: LLM CLEANUP</text>
+                  <text x="14" y="46" font-size="13.5" font-weight="700" fill="#0f172a">LLM-Assisted Cleanup</text>
+                  <text x="14" y="66" font-size="11.5" fill="#475569">No reference leakage</text>
+                </g>
+                <g class="stage-node" data-stage="guard" transform="translate(650,14)" role="button" tabindex="0" aria-label="Safety and Audit Guard">
+                  <rect class="node-bg" width="162" height="84" rx="10" fill="#fef2f2" stroke="#fca5a5" stroke-width="1.5" />
+                  <text x="14" y="24" font-size="10.5" font-weight="700" fill="#b91c1c" font-family="ui-monospace,monospace">SAFETY &amp; AUDIT</text>
+                  <text x="14" y="46" font-size="14" font-weight="700" fill="#7f1d1d">Fact Guard</text>
+                  <text x="14" y="66" font-size="11.5" fill="#991b1b">Safe cleanup gate</text>
+                </g>
+              </svg>
+            </div>
+            <div class="stage-detail" id="stage-detail"></div>
+          </div>
+
+          <div class="callout warn">
+            <h4>Pricing transparency: duration fallbacks vs. token-priced LLMs</h4>
+            <p>Configured provider rates used in cost charts: <strong>ElevenLabs</strong> <code>$0.22/hr</code>, <strong>Sarvam Saaras v4</strong> <code>₹0.49/min</code> (~<code>$0.316/hr</code> at 1/92.9318 USD/INR), <strong>MAI-Transcribe 2.5</strong> <code>$0.10/hr</code>, <strong>Nemotron 3.5 Transcribe</strong> <code>$0.0612/hr</code> (<code>$0.000017/s</code>), and <strong>Gemini 3.8 Flash</strong> <code>$0.75/1M in, $3.75/1M out</code> tokens.</p>
+            <p>Sarvam's noisy rows omitted provider usage cost, so the audit applied the configured duration-rate fallback (<code>$0.01400</code> on noisy EN, <code>$0.02266</code> on noisy KN). Token-priced Gemini costs are never guessed from audio duration.</p>
+          </div>
+        </section>
+
+        <section id="pareto" class="bench-sec">
+          <h2><span class="sec-num">03</span>Interactive Pareto explorer: click any model to inspect it</h2>
+          <p>The chart below plots <strong>clipped word accuracy</strong> (higher is better) against <strong>batch STT latency</strong> (further left is faster). The green dashed line links only <strong>Pareto-optimal</strong> models, meaning no other eligible model is both faster and more accurate on that slice. <strong>Click any dot on the chart (or any row in the table)</strong> to open an animated plain-English breakdown of that model's exact numbers.</p>
+
+          <div class="bench-card">
+            <div class="preset-row" aria-label="Quick story presets">
+              <span class="seg-lbl">Try a story</span>
+              <button type="button" class="preset-btn active" data-preset="kn-noisy">Real noisy Kannada (8)</button>
+              <button type="button" class="preset-btn" data-preset="en-noisy">Noisy English (8)</button>
+              <button type="button" class="preset-btn" data-preset="en-digits">English digit trap (Clean)</button>
+              <button type="button" class="preset-btn" data-preset="live-vs-batch">Gemini Live vs. batch</button>
+            </div>
+
+            <div class="controls" role="toolbar" aria-label="Pareto frontier controls">
+              <div class="ctrl-group">
+                <span class="seg-lbl">Language</span>
+                <div class="seg" id="ctrl-lang">
+                  <button type="button" data-val="en">English (en-IN)</button>
+                  <button type="button" data-val="kn" class="active">Kannada (kn-IN)</button>
+                </div>
+              </div>
+              <div class="ctrl-group">
+                <span class="seg-lbl">Condition</span>
+                <div class="seg" id="ctrl-cond">
+                  <button type="button" data-val="clean">Clean (6)</button>
+                  <button type="button" data-val="noisy" class="active">Pre-Noised (8)</button>
+                </div>
+              </div>
+              <div class="ctrl-group">
+                <span class="seg-lbl">Pass</span>
+                <div class="seg" id="ctrl-pass">
+                  <button type="button" data-val="strict">Strict Raw</button>
+                  <button type="button" data-val="itn" class="active">ITN</button>
+                  <button type="button" data-val="cln">LLM-Assisted Cleanup</button>
+                </div>
+              </div>
+              <div class="ctrl-group">
+                <span class="seg-lbl">Latency</span>
+                <div class="seg" id="ctrl-lat">
+                  <button type="button" data-val="p50" class="active">p50</button>
+                  <button type="button" data-val="mean">Mean</button>
+                  <button type="button" data-val="p95">p95 tail</button>
+                </div>
+              </div>
+            </div>
+
+            <div id="pareto-note" class="slice-note"></div>
+
+            <div class="svg-wrap" id="pareto-wrap">
+              <svg id="pareto-svg" viewBox="0 0 820 420" role="img" aria-label="Interactive accuracy versus latency Pareto scatter plot. Click any model dot to inspect details."></svg>
+              <div class="chart-tip" id="pareto-tip" role="tooltip"></div>
+            </div>
+            <p class="fig-cap">Click any model dot to update the animated explainer below. Hollow dashed purple diamonds mark <strong>Nemotron 3.5 Transcribe on Kannada</strong> (diagnostic only, excluded from rankings and the Pareto curve).</p>
+
+            <div class="pareto-explainer" id="pareto-explainer" aria-live="polite"></div>
+
+            <div class="table-wrap">
+              <table id="leader-table">
+                <thead>
+                  <tr>
+                    <th>Rank</th>
+                    <th>Model</th>
+                    <th class="r">Accuracy</th>
+                    <th class="r">CER</th>
+                    <th class="r">STT p50 / p95</th>
+                    <th class="r">RTF / WPS</th>
+                    <th class="r">Total cost</th>
+                    <th>Notes</th>
+                  </tr>
+                </thead>
+                <tbody></tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="bench-card aa-compare-card" id="aa-compare">
+            <div class="card-head">
+              <div>
+                <p class="card-title">Figure 3B: How our results compare to the Artificial Analysis STT leaderboard</p>
+                <p class="card-sub">Global English benchmark snapshot (artificialanalysis.ai) vs. our Indian English and Kannada runs.</p>
+              </div>
+              <div class="seg" id="ctrl-aa-mode">
+                <button type="button" data-val="non-streaming" class="active">Non-Streaming (Batch)</button>
+                <button type="button" data-val="streaming">Streaming (Realtime)</button>
+              </div>
+            </div>
+
+            <div class="aa-shot-wrap">
+              <img
+                id="aa-shot-img"
+                src="/images/research/stt-benchmark/aa-stt-non-streaming.png"
+                alt="Artificial Analysis Speech to Text Non-streaming Leaderboard snapshot showing AA-WER Index, Speed Factor, and Price"
+                loading="lazy"
+              />
+            </div>
+            <p class="fig-cap" id="aa-shot-cap">
+              Snapshot of the <a href="https://artificialanalysis.ai/speech-to-text/non-streaming" target="_blank" rel="noopener noreferrer">Artificial Analysis Non-streaming STT leaderboard ↗</a>. Lower AA-WER is better; higher Speed Factor is faster; price is USD per 1,000 audio minutes.
+            </p>
+
+            <div class="table-wrap aa-table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Model</th>
+                    <th>Artificial Analysis (Global EN)</th>
+                    <th class="r">Our Clean EN (ITN)</th>
+                    <th class="r">Our Noisy KN (SLR79)</th>
+                    <th>What the public board misses</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td><strong>ElevenLabs Scribe v3</strong></td>
+                    <td>Non-streaming #3 (<code>1.87% WER</code>, <code>107.5x</code>, <code>$3.33/1k min</code>); Live (<code>2.7% WER</code>, <code>0.08s</code>)</td>
+                    <td class="r num">98.60%<br><span class="model-sub">1.17s p50</span></td>
+                    <td class="r num">94.05%<br><span class="model-sub">20/20 · 4.30s p50</span></td>
+                    <td>Top accuracy on both English and noisy Kannada (<code>2.76%</code> CER) with full 20/20 noisy coverage.</td>
+                  </tr>
+                  <tr>
+                    <td><strong>Microsoft MAI-Transcribe 2.5</strong></td>
+                    <td>Non-streaming #4 (<code>1.88% WER</code>, <code>291.5x</code>, <code>$1.67/1k min</code>)</td>
+                    <td class="r num">99.00%<br><span class="model-sub">2.65s p50</span></td>
+                    <td class="r num">92.22%<br><span class="model-sub">20/20 · 2.80s p50</span></td>
+                    <td>Top English value (<code>$0.10/hr</code>) and 92.22% on noisy Kannada at half ElevenLabs' STT cost.</td>
+                  </tr>
+                  <tr>
+                    <td><strong>Google Gemini Transcribe 1 (Batch)</strong></td>
+                    <td>Dedicated batch STT (<code>$1.25/$7.50</code> per 1M tokens, AI Studio direct)</td>
+                    <td class="r num">Pending<br><span class="model-sub">Noisy EN: 82.37%</span></td>
+                    <td class="r num">90.81%<br><span class="model-sub">20/20 · 1.02s p50</span></td>
+                    <td>Fastest model by far on noisy Kannada (<code>1.33s</code> p95) with #2 lowest CER (<code>3.53%</code>).</td>
+                  </tr>
+                  <tr>
+                    <td><strong>Google Gemini Transcribe Live 1</strong></td>
+                    <td>Streaming #4 (<code>2.4% WER</code>, <code>0.33s</code> final, <code>$6.40/1k min</code>)</td>
+                    <td class="r num">83.80%<br><span class="model-sub">520 ms interim</span></td>
+                    <td class="r num">85.38%<br><span class="model-sub">20/20 · 3.54% CER</span></td>
+                    <td>Real-time streaming partials in <code>941 ms</code> on noisy Kannada and <code>69.86%</code> raw on clean synthetic Kannada.</td>
+                  </tr>
+                  <tr>
+                    <td><strong>NVIDIA Nemotron 3.5 Transcribe</strong></td>
+                    <td>Non-streaming (<code>3.36% WER</code>, <code>118.0x</code>, <code>$2.00/1k min</code>; #1 Diarization)</td>
+                    <td class="r num">98.89%<br><span class="model-sub">2.76s p50</span></td>
+                    <td class="r num">73.30%<br><span class="model-sub">diag. only</span></td>
+                    <td>Strong English and diarization, but Kannada is absent from NVIDIA's model card and emits Latin script on clean KN.</td>
+                  </tr>
+                  <tr>
+                    <td><strong>Sarvam Saaras v4</strong></td>
+                    <td>Not listed on Non-streaming (<code>Saaras v4 Realtime</code>: <code>3.3% WER</code> streaming)</td>
+                    <td class="r num">97.91%<br><span class="model-sub">4.41s p50</span></td>
+                    <td class="r num">92.61%<br><span class="model-sub">20/20 · 4.24s p50</span></td>
+                    <td>Absent from English-only batch boards, yet ranks #2 on real noisy Kannada (92.61% ITN, 100% script).</td>
+                  </tr>
+                  <tr>
+                    <td><strong>Google Gemini 3.8 Flash</strong></td>
+                    <td>Not listed as dedicated STT (<code>Gemini 3 Flash High</code>: <code>2.79% WER</code>)</td>
+                    <td class="r num">92.73%<br><span class="model-sub">4.27s p50</span></td>
+                    <td class="r num">64.64%<br><span class="model-sub">18/20 · 4.02s p50</span></td>
+                    <td>General multimodal LLM trails dedicated Gemini transcription models by 20 to 26 points on noisy Kannada.</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+
+            <div class="aa-takeaways">
+              <h4>Where the two benchmarks agree (and why you still need private evals)</h4>
+              <ul>
+                <li><strong>Global English rankings hold up:</strong> ElevenLabs Scribe v3 and Microsoft MAI-Transcribe 2.5 sit at the top of both Artificial Analysis (1.87% to 1.88% WER) and our clean English ITN run (98.60% to 99.00%).</li>
+                <li><strong>Indic coverage and script routing are blind spots:</strong> Sarvam Saaras v4 is missing from the English-only batch board yet hits 92.61% ITN on real noisy Kannada (100% native script), while Nemotron scores well on English and diarization but emits Latin script on clean Kannada.</li>
+                <li><strong>Long-file speed factor hides short-turn latency:</strong> MAI-Transcribe 2.5 runs 2.7x faster than ElevenLabs on long Artificial Analysis recordings (291.5x vs. 107.5x), yet on short voice-agent turns ElevenLabs answered 2.3x sooner (1.17s vs. 2.65s p50).</li>
+              </ul>
+            </div>
+          </div>
+        </section>
+
+        <section id="english" class="bench-sec">
+          <h2><span class="sec-num">04</span>English deep dive and where your voice AI dollar goes</h2>
+          <p>At first glance, English looks upside down: on <em>noisy</em> English, MAI-Transcribe 2.5 hits <strong>98.77%</strong> strict accuracy and ElevenLabs hits <strong>95.05%</strong>, higher than on <em>clean</em> English (<strong>93.35%</strong> and <strong>92.96%</strong>). The reason jumps out as soon as you look at the sentences.</p>
+          <p>Clean English mixes two very different groups. Clips <code>EN01</code> to <code>EN10</code> pack spoken numbers into support requests ("order number nine four two seven," "double zero one two three four"), so models that write crisp digits like <code>9427</code> get hit hard by strict word error rate. Turning on ITN lifts them straight to <strong>94.9% to 99.2%</strong>. Meanwhile, prose clips <code>EN11</code> to <code>EN30</code> sit near 100% for almost every provider (ElevenLabs <strong>100.0%</strong>, MAI <strong>99.7%</strong>, Sarvam <strong>99.4%</strong>).</p>
+          <p><strong>Why Gemini-Cleaned looks worse on clean English:</strong> on <code>EN01</code> to <code>EN10</code>, Nemotron wrote spoken words literally (<strong>97.35%</strong> strict), then dropped to <strong>85.64%</strong> after Gemini cleanup because Gemini turned those words into digits while the cleanup score compared against the un-normalized spoken-word reference. Always judge cleanup against normalized text.</p>
+
+          <div class="grid-2">
+            <div class="bench-card">
+              <div class="card-head">
+                <div>
+                  <p class="card-title">Figure 4A: English sub-cohort shifts</p>
+                  <p class="card-sub">Strict to ITN to Gemini-Cleaned across each English slice.</p>
+                </div>
+                <div class="seg" id="ctrl-en-sub">
+                  <button type="button" data-val="EN01_10">EN01 to 10 (6)</button>
+                  <button type="button" data-val="EN11_30">EN11 to 30 (6)</button>
+                  <button type="button" data-val="noisy" class="active">Noisy (8)</button>
+                </div>
+              </div>
+              <div class="svg-wrap" id="en-sub-wrap">
+                <svg id="en-sub-svg" viewBox="0 0 420 360" role="img" aria-label="English sub-cohort accuracy across Strict, ITN, and Gemini-Cleaned passes"></svg>
+                <div class="chart-tip" id="en-sub-tip" role="tooltip"></div>
+              </div>
+              <div class="fig-takeaway" id="en-sub-explain" aria-live="polite"></div>
+            </div>
+
+            <div class="bench-card">
+              <div class="card-head">
+                <div>
+                  <p class="card-title">Figure 4B: Decoding speed (RTF and words/sec)</p>
+                  <p class="card-sub">Lower RTF is faster. All 8 models on noisy EN.</p>
+                </div>
+              </div>
+              <div class="svg-wrap" id="en-rtf-wrap">
+                <svg id="en-rtf-svg" viewBox="0 0 420 380" role="img" aria-label="English Real-Time Factor comparison between clean and noisy slices"></svg>
+                <div class="chart-tip" id="en-rtf-tip" role="tooltip"></div>
+              </div>
+              <div class="fig-takeaway">
+                <span class="ft-label">How to read this</span>
+                <p><strong>RTF (Real-Time Factor)</strong> divides processing time by audio length. An RTF of <code>0.11x</code> means a 10-second clip finishes in <strong>1.1 seconds</strong>; anything above <code>1.0x</code> runs slower than real time.</p>
+                <p><strong>Takeaway:</strong> On noisy English, <strong>Gemini Transcribe 1</strong> leads at <code>0.11x</code> (22.1 words/sec), while Sarvam spiked to <code>1.19x</code>. On clean English, ElevenLabs leads at <code>0.15x</code> (12.6 words/sec).</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="bench-card">
+            <div class="card-head">
+              <div>
+                <p class="card-title">Figure 4C: Unit economics (where the bill actually goes)</p>
+                <p class="card-sub">Stacked cost: STT + shared LID (divided by 5) + cleanup LLM. Heavy cleanup takes <strong>50% to 84%</strong> of batch cost; Flash-Lite cleanup takes <strong>11% to 15%</strong>.</p>
+              </div>
+              <div class="controls" style="margin:0">
+                <div class="seg" id="ctrl-cost-slice">
+                  <button type="button" data-val="english_clean">Clean EN (6)</button>
+                  <button type="button" data-val="english_noisy">Noisy EN (8)</button>
+                  <button type="button" data-val="kannada_clean">Clean KN (6)</button>
+                  <button type="button" data-val="kannada_noisy" class="active">Noisy KN (8)</button>
+                </div>
+                <div class="seg" id="ctrl-cost-mode">
+                  <button type="button" data-val="clip" class="active">$/Clip</button>
+                  <button type="button" data-val="suite">Suite $</button>
+                  <button type="button" data-val="acc_sec">$/1k acc. sec</button>
+                </div>
+              </div>
+            </div>
+            <div class="svg-wrap" id="cost-wrap">
+              <svg id="cost-svg" viewBox="0 0 820 294" role="img" aria-label="Stacked cost breakdown chart showing STT, allocated LID, and Gemini cleanup"></svg>
+              <div class="chart-tip" id="cost-tip" role="tooltip"></div>
+            </div>
+            <p class="fig-cap" id="cost-cap"></p>
+          </div>
+
+          <div class="callout danger">
+            <h4>Two real English failures worth reading line by line</h4>
+            <p><strong>0 dB static hiss hallucinations (noisy <a class="clip-link" href="/insights/english-kannada-stt-benchmark/clips/#noisy-EN09"><code>EN09</code></a>):</strong> when background hiss matched speech volume, Sarvam invented <em>"Some things still go wrong sometimes, and it's not always easy to get to the bottom of what's really going on."</em> (0% accuracy), Nemotron invented a sentence about moonlight reflecting (0%), and Gemini returned <em>"something strange"</em> (0%). ElevenLabs and MAI stayed grounded at <strong>75.0%</strong>.</p>
+            <p><strong>Silent empty failure (clean <a class="clip-link" href="/insights/english-kannada-stt-benchmark/clips/#clean-EN30"><code>EN30</code></a>):</strong> <strong>Gemini 3.8 Flash</strong> hit an empty generation failure and returned an empty string. We count that honestly as 100% WER (0% accuracy) instead of hiding it from the average.</p>
+          </div>
+        </section>
+
+        <section id="kannada" class="bench-sec">
+          <h2><span class="sec-num">05</span>Kannada deep dive, native script, and honest caveats</h2>
+          <p>English benchmarks mostly test formatting discipline. Kannada benchmarks test whether your evaluation harness is honest about what each model actually supports. Three guardrails govern every Kannada number here.</p>
+
+          <div class="callout danger">
+            <h4>Guardrail 1: Nemotron 3.5 Transcribe stays outside primary Kannada rankings</h4>
+            <p>NVIDIA's published language table for <strong>Nemotron 3.5 Transcribe</strong> does not list Kannada. Its transcripts stay visible strictly as a <strong>diagnostic</strong> and are excluded from primary Kannada rankings and Pareto curves.</p>
+            <p>Why that rule matters: on <strong>clean Kannada</strong> (<code>KN01</code> to <code>KN30</code>), Nemotron produced <strong>0.0% Kannada script</strong> (mostly Latin guesses like <em>"Namaskar, Nana ordered statues in Anthertila"</em> and even Telugu script on <a class="clip-link" href="/insights/english-kannada-stt-benchmark/clips/#clean-KN02"><code>KN02</code></a>), scoring <strong>1.91% strict</strong>. Yet on <strong>noisy real Kannada</strong> (OpenSLR SLR79), it emitted <strong>95.0% native Kannada script</strong> and hit <strong>68.93% strict</strong> (80.58% after Gemini cleanup). Treat undocumented language behavior as unpredictable, never production-ready.</p>
+          </div>
+
+          <div class="callout warn">
+            <h4>Guardrail 2: Synthetic eSpeak caveat on clean KN11 to KN30</h4>
+            <p>Clips <code>KN11</code> to <code>KN30</code> were generated with synthetic <strong>eSpeak TTS</strong> and have not been reviewed by a native speaker. Their clipped consonant clusters make even ElevenLabs output phonetic approximations. Read <code>KN11</code> to <code>KN30</code> as synthetic stress tests, not real Kannada caller quality.</p>
+          </div>
+
+          <div class="callout kn">
+            <h4>Guardrail 3: Script penalties and Gemini phonetic rescue</h4>
+            <p>Strict WER marks Romanized Kannada as 100% wrong even when the pronunciation is readable. On <a class="clip-link" href="/insights/english-kannada-stt-benchmark/clips/#clean-KN08"><code>KN08</code></a>, Nemotron returned Latin text (0% strict) that Gemini transliterated back to Kannada (60%). Separately, our code discards the reference before calling Gemini, yet on <code>KN11</code> to <code>KN30</code> Gemini lifted <strong>MAI from 19.01% to 80.96%</strong> (even fixing a stray Japanese katakana leak in <a class="clip-link" href="/insights/english-kannada-stt-benchmark/clips/#clean-KN12"><code>KN12</code></a>). Read that as LLM language repair on distorted audio, not raw STT accuracy.</p>
+          </div>
+
+          <div class="grid-2">
+            <div class="bench-card">
+              <div class="card-head">
+                <div>
+                  <p class="card-title">Figure 5A: Kannada cohort comparison</p>
+                  <p class="card-sub">See how synthetic eSpeak pulls clean Kannada down vs. real SLR79 audio.</p>
+                </div>
+                <div class="seg" id="ctrl-kn-pass">
+                  <button type="button" data-val="strict_acc">Strict</button>
+                  <button type="button" data-val="itn_acc" class="active">ITN</button>
+                  <button type="button" data-val="cln_acc">Cleaned</button>
+                </div>
+              </div>
+              <div class="svg-wrap" id="kn-sub-wrap">
+                <svg id="kn-sub-svg" viewBox="0 0 420 410" role="img" aria-label="Kannada accuracy comparing KN01 to KN10, eSpeak KN11 to KN30, and noisy SLR79 across all 8 models"></svg>
+                <div class="chart-tip" id="kn-sub-tip" role="tooltip"></div>
+              </div>
+              <div class="fig-takeaway" id="kn-sub-explain" aria-live="polite"></div>
+            </div>
+
+            <div class="bench-card">
+              <div class="card-head">
+                <div>
+                  <p class="card-title">Figure 5B: Native Kannada script share</p>
+                  <p class="card-sub">Kannada-script words divided by Kannada plus Latin words.</p>
+                </div>
+                <div class="seg" id="ctrl-kn-script">
+                  <button type="button" data-val="kannada_clean">Clean KN (6)</button>
+                  <button type="button" data-val="kannada_noisy" class="active">Noisy KN (8)</button>
+                </div>
+              </div>
+              <div class="svg-wrap" id="kn-script-wrap">
+                <svg id="kn-script-svg" viewBox="0 0 420 370" role="img" aria-label="Kannada native script percentage comparing raw and Gemini-cleaned outputs across 8 models"></svg>
+                <div class="chart-tip" id="kn-script-tip" role="tooltip"></div>
+              </div>
+              <div class="fig-takeaway" id="kn-script-explain" aria-live="polite"></div>
+            </div>
+          </div>
+
+          <p><strong>Reliability note on Kannada:</strong> All seven dedicated STT models cleared <strong>20/20</strong> on noisy Kannada. Only general-purpose <strong>Gemini 3.8 Flash</strong> had gaps (18/20 noisy, 6 incomplete clean clips).</p>
+        </section>
+
+        <section id="clips" class="bench-sec">
+          <h2><span class="sec-num">06</span>Interactive clip-by-clip inspector (14 audited clips)</h2>
+          <p>Averages hide the exact moments a voice agent breaks. Filter these 14 curated clips to inspect spoken-digit ITN traps, 0 dB hiss hallucinations, Telugu and katakana leaks, eSpeak rescue, the <a class="clip-link" href="/insights/english-kannada-stt-benchmark/clips/#noisy-KN15"><code>KN15</code></a> formatter bug, and all 4 Gemini models side by side. <a class="all-clips-link" href="/insights/english-kannada-stt-benchmark/clips/">Open all 100 clips explorer →</a></p>
+
+          <div class="bench-card">
+            <div class="controls">
+              <div class="ctrl-group">
+                <span class="seg-lbl">Filter</span>
+                <div class="seg" id="clip-cat">
+                  <button type="button" data-val="all" class="active">All (14)</button>
+                  <button type="button" data-val="disagree">Disagreements</button>
+                  <button type="button" data-val="high_err">&gt;25% mean WER</button>
+                  <button type="button" data-val="itn_trap">ITN traps</button>
+                  <button type="button" data-val="kn_quirk">Script / eSpeak / noise</button>
+                </div>
+              </div>
+              <div class="ctrl-group">
+                <span class="seg-lbl">Lang</span>
+                <div class="seg" id="clip-lang">
+                  <button type="button" data-val="all" class="active">All</button>
+                  <button type="button" data-val="en-IN">EN</button>
+                  <button type="button" data-val="kn-IN">KN</button>
+                </div>
+              </div>
+              <div class="ctrl-group">
+                <span class="seg-lbl">Cond</span>
+                <div class="seg" id="clip-cond">
+                  <button type="button" data-val="all" class="active">All</button>
+                  <button type="button" data-val="clean">Clean</button>
+                  <button type="button" data-val="noisy">Noisy</button>
+                </div>
+              </div>
+              <div class="ctrl-group">
+                <span class="seg-lbl">Pass</span>
+                <div class="seg" id="clip-pass">
+                  <button type="button" data-val="raw" class="active">Strict Raw</button>
+                  <button type="button" data-val="itn">ITN</button>
+                  <button type="button" data-val="cln">LLM-Assisted Cleanup</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="diff-legend">
+              <span><span class="diff-del">expected word</span> missing from output</span>
+              <span><span class="diff-ins">changed word</span> differs from reference</span>
+              <span class="mono-sm" id="clip-count-lbl">Showing 12 of 12 clips</span>
+            </div>
+            <div id="clips-container"></div>
+          </div>
+        </section>
+
+        <section id="playbook" class="bench-sec">
+          <h2><span class="sec-num">07</span>Practical model choices and 6-point launch checklist</h2>
+          <p>No single provider wins every slice. Pick based on the constraint your callers actually feel, and remember every figure here comes from saved <strong>batch-mode</strong> tests rather than live streaming calls.</p>
+
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Workload profile</th>
+                  <th>Strong observed candidate(s)</th>
+                  <th>Observed evidence</th>
+                  <th>Main trade-off</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><strong>Noisy Kannada: highest accuracy</strong></td>
+                  <td><strong>ElevenLabs Scribe v3</strong><br><span class="model-sub">scribe_v3</span></td>
+                  <td>Noisy KN ITN <strong>94.05%</strong> (<strong>2.76% CER</strong>, 20/20), Clean EN ITN <strong>98.60%</strong></td>
+                  <td>Slowest noisy KN batch median (4,301 ms p50); 2.2x MAI's STT rate.</td>
+                </tr>
+                <tr>
+                  <td><strong>Noisy Kannada &amp; EN: best value</strong></td>
+                  <td><strong>MAI-Transcribe 2.5</strong><br><span class="model-sub">microsoft/mai-transcribe-2.5</span></td>
+                  <td>Noisy EN <strong>98.77%</strong>, Noisy KN ITN <strong>92.22%</strong>, STT <code>$0.10/hr</code></td>
+                  <td>2.80s p50 on noisy KN (2.8x slower than Gemini Transcribe 1).</td>
+                </tr>
+                <tr>
+                  <td><strong>Noisy Kannada: fastest turnaround</strong></td>
+                  <td><strong>Gemini Transcribe 1</strong><br><span class="model-sub">gemini-transcribe-1 (AI Studio)</span></td>
+                  <td>Noisy KN ITN <strong>90.81%</strong> (<strong>3.53% CER</strong>, <strong>1,016 ms p50 / 1,328 ms p95</strong>), 20/20 ok</td>
+                  <td>Noisy EN fell to 82.37% (missed <a class="clip-link" href="/insights/english-kannada-stt-benchmark/clips/#noisy-EN08"><code>EN08</code></a> cafe and <a class="clip-link" href="/insights/english-kannada-stt-benchmark/clips/#noisy-EN09"><code>EN09</code></a> 0 dB hiss).</td>
+                </tr>
+                <tr>
+                  <td><strong>Indic-first batch option</strong></td>
+                  <td><strong>Sarvam Saaras v4</strong><br><span class="model-sub">saaras:v4</span></td>
+                  <td>Noisy KN ITN <strong>92.61%</strong> (20/20, 100% script), Noisy EN <strong>93.09%</strong></td>
+                  <td>Highest p95 tail on noisy audio (12.0s KN, 21.0s EN) and highest configured rate.</td>
+                </tr>
+                <tr>
+                  <td><strong>Streaming real-time STT</strong></td>
+                  <td><strong>Gemini Transcribe Live 1</strong><br><span class="model-sub">gemini-transcribe-live-1 (WebSocket)</span></td>
+                  <td>Noisy KN <strong>85.38%</strong> (<strong>3.54% CER</strong>, <strong>941 ms</strong> interim), Clean KN <strong>69.86%</strong> raw</td>
+                  <td>Higher token price (<code>$2.50/$15 per 1M</code>); 4 clean EN clips cut short.</td>
+                </tr>
+                <tr>
+                  <td><strong>OpenRouter dedicated Gemini</strong></td>
+                  <td><strong>Gemini 3.5 Transcribe</strong><br><span class="model-sub">google/gemini-3.5-transcribe</span></td>
+                  <td>Noisy KN ITN <strong>89.55%</strong> (4.46% CER, 20/20), Noisy EN <strong>84.45%</strong></td>
+                  <td>Trails direct AI Studio <code>gemini-transcribe-1</code> on latency (3.47s vs 1.02s) and cost ($0.024 vs $0.015).</td>
+                </tr>
+                <tr>
+                  <td><strong>Kannada: do not ship blind</strong></td>
+                  <td><strong>Nemotron 3.5 Transcribe</strong><br><span class="model-sub">nvidia/nemotron-3.5-transcribe</span></td>
+                  <td>Clean KN: <strong>0.0% Kannada script</strong> (1.91%). Noisy KN: 73.30% ITN (diagnostic only).</td>
+                  <td>Kannada is absent from NVIDIA's model card; excluded from primary ranking.</td>
+                </tr>
+                <tr>
+                  <td><strong>General multimodal baseline</strong></td>
+                  <td><strong>Gemini 3.8 Flash</strong><br><span class="model-sub">google/gemini-3.8-flash</span></td>
+                  <td>Noisy KN ITN <strong>64.64%</strong> (18/20, 34.94% CER), Noisy EN <strong>81.73%</strong></td>
+                  <td>18.0s p95 tail and 2 missing noisy KN slots; replaced by dedicated transcribe models.</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <h3>6-point pre-launch checklist</h3>
+          <ul class="checklist" id="checklist">
+            <li><input type="checkbox" id="chk1"><label for="chk1"><strong>1. Normalize numbers (ITN) on both sides before comparing releases</strong>Do not let spoken digits ("double zero" vs. <code>00</code>) disguise a real model comparison or penalize cleaned text scored against raw words.</label></li>
+            <li><input type="checkbox" id="chk2"><label for="chk2"><strong>2. Keep synchronous LLM cleanup off the live speaking turn</strong>In our traces, Gemini cleanup added 2.3 to 7.5 seconds and 57% to 92% of total cost. Save it for async post-call summaries guarded by a fact-preservation check.</label></li>
+            <li><input type="checkbox" id="chk3"><label for="chk3"><strong>3. Check official language support tables before routing Indic traffic</strong>Undocumented language support can look great on one corpus and collapse to Latin or Telugu script on another.</label></li>
+            <li><input type="checkbox" id="chk4"><label for="chk4"><strong>4. Count empty failures as 100% WER and guard against 0 dB noise</strong>Never quietly drop failed requests, and require confirmation or fallback when noise swallows the speaker's voice.</label></li>
+            <li><input type="checkbox" id="chk5"><label for="chk5"><strong>5. Use matched, native-verified pairs before claiming better noise handling</strong>Do not compare unrelated clean and noisy clips. Pin file hashes and keep synthetic diagnostics separate from human speech.</label></li>
+            <li><input type="checkbox" id="chk6"><label for="chk6"><strong>6. Run live WebSocket streaming evaluations before locking SLAs</strong>This batch run cannot measure interim text flicker or barge-in timing. Capture real call traces before finalizing production targets.</label></li>
+          </ul>
+          <div class="chk-status" id="chk-status">0 of 6 checks completed</div>
+        </section>
+
+        <VoiceServicesCta
+          companionHref="/insights/multilingual-voice-agent-evals/"
+          companionEyebrow="Companion field guide"
+          companionLabel="How to evaluate multilingual voice agents (4 first-principles rules)"
+          companionDesc="Step back from individual STT models: why Word Error Rate misleads on ticket numbers, how formatters hide bugs, and how to price solved calls on a locked holdout."
+          companionMeta="Read the guide"
+          heading="Want us to benchmark, audit, or build your voice stack?"
+          subheading="We run private evaluations on your own audio, uncover hidden latency and formatting failures, and build multilingual voice agents ready for real callers."
+        />
+
+        <section id="appendix" class="bench-sec">
+          <h2><span class="sec-num">APPX</span>Appendix: data scope and methodology</h2>
+          <div class="callout warn">
+            <h4>8 models on noisy audio, 6 on clean audio</h4>
+            <p><strong>With-Noise set (320 planned slots, 318 recorded, 2 unavailable):</strong> 20 synthetic English clips (Flite SLT plus ambient noise, 0 to 15 dB SNR) and 20 real Kannada clips (OpenSLR SLR79 female speech, 5 to 15 dB SNR). Combines the 5-model batch run (20/20 each, 100% reported usage cost), direct Google AI Studio <code>gemini-transcribe-1</code> (20/20 EN and 20/20 KN, zero retries; cleanup via <code>gemini-3.5-flash-lite</code> at <code>$0.30/$2.50</code> per 1M because <code>gemini-3.8-flash</code> returned 503), streaming <code>gemini-transcribe-live-1</code> (20/20 each), and the legacy <code>gemini-3.8-flash</code> baseline (20/20 EN, 18/20 KN; <a class="clip-link" href="/insights/english-kannada-stt-benchmark/clips/#noisy-KN10"><code>KN10</code></a> and <a class="clip-link" href="/insights/english-kannada-stt-benchmark/clips/#noisy-KN11"><code>KN11</code></a> were not recorded in the designated batch run and were not backfilled). On <a class="clip-link" href="/insights/english-kannada-stt-benchmark/clips/#noisy-KN18"><code>KN18</code></a>, <code>gemini-transcribe-1</code> uses the same non-converted number-word ITN rule as the batch run (<code>14.3%</code> WER, yielding <code>90.81%</code> noisy KN ITN).</p>
+            <p><strong>Without-Noise set (360 planned slots, 360 recorded):</strong> 30 English and 30 Kannada clips across 6 baseline models (5 batch models plus Live WebSocket). Clips <code>KN11</code> to <code>KN30</code> are synthetic <strong>eSpeak</strong> speech awaiting native human review and replacement in Phase 2.</p>
+          </div>
+        </section>
+
+        <footer class="bench-footer">
+          <p><strong>Data &amp; attribution:</strong> Metrics are computed from Latentsig AI Engineering's English and Kannada STT benchmark dataset (678 recorded evaluations across 8 models on SHA-256-verified WAV fixtures). Pre-noised Kannada audio attribution: OpenSLR SLR79 / Google, Inc., 2018 to 2019 (CC BY-SA 4.0).</p>
+          <div class="article-end">
+            <span class="end-mark" aria-hidden="true">λ</span>
+            <p>Latentsig AI Engineering</p>
+            <a href="/insights/">More engineering insights <span aria-hidden="true">↗</span></a>
+          </div>
+        </footer>
+      </div>
+    </div>
+  </div>
+
+  <script type="application/json" id="benchmark-data" is:inline set:html={serializedData}></script>
+</Layout>
+
+<script is:inline>
+(function () {
+  "use strict";
+  const dataEl = document.getElementById("benchmark-data");
+  if (!dataEl) return;
+  const DATA = JSON.parse(dataEl.textContent || "{}");
+  const SVG_NS = "http://www.w3.org/2000/svg";
+
+  const state = {
+    lang: "kn",
+    cond: "noisy",
+    pass: "itn",
+    lat: "p50",
+    selectedModel: "google-gemini-transcribe-1",
+    stage: "strict",
+    enSub: "noisy",
+    costSlice: "kannada_noisy",
+    costMode: "clip",
+    knPass: "itn_acc",
+    knScript: "kannada_noisy",
+    clipCat: "all",
+    clipLang: "all",
+    clipCond: "all",
+    clipPass: "raw",
+  };
+
+  const esc = (s) =>
+    String(s == null ? "" : s).replace(/[&<>"']/g, (c) => ({
+      "&": "&amp;",
+      "<": "&lt;",
+      ">": "&gt;",
+      '"': "&quot;",
+      "'": "&#39;",
+    }[c]));
+  const fmtUSD = (v, d = 4) => (v == null || isNaN(v) ? "n/a" : "$" + Number(v).toFixed(d));
+  const fmtPct = (v, d = 2) => (v == null || isNaN(v) ? "n/a" : Number(v).toFixed(d) + "%");
+  const fmtMs = (v) => (v == null || isNaN(v) ? "n/a" : Math.round(v).toLocaleString() + " ms");
+  const modelMeta = (id) =>
+    (DATA.models || []).find((m) => m.id === id) || {
+      id,
+      name: id,
+      short: id,
+      color: "#475569",
+      model_id: "",
+      pricing: "",
+      kn_rankable: id !== "openrouter-nemotron-transcribe",
+    };
+  const svgEl = (tag, attrs, parent) => {
+    const n = document.createElementNS(SVG_NS, tag);
+    if (attrs) for (const k in attrs) n.setAttribute(k, attrs[k]);
+    if (parent) parent.appendChild(n);
+    return n;
+  };
+
+  /* Progress bar */
+  const pBar = document.getElementById("bench-progress-bar");
+  let ticking = false;
+  window.addEventListener(
+    "scroll",
+    () => {
+      if (ticking || !pBar) return;
+      ticking = true;
+      requestAnimationFrame(() => {
+        const h = document.documentElement;
+        const max = h.scrollHeight - h.clientHeight;
+        pBar.style.width = (max > 0 ? (h.scrollTop / max) * 100 : 0).toFixed(2) + "%";
+        ticking = false;
+      });
+    },
+    { passive: true }
+  );
+
+  /* TOC scroll spy */
+  const secEls = [...document.querySelectorAll(".bench-main section[id]")];
+  const tocLinks = [...document.querySelectorAll(".article-toc a[href^='#']")];
+  if ("IntersectionObserver" in window && secEls.length) {
+    const spy = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((en) => {
+          if (en.isIntersecting) {
+            tocLinks.forEach((l) => l.classList.toggle("active", l.getAttribute("href") === "#" + en.target.id));
+          }
+        });
+      },
+      { rootMargin: "-20% 0px -65% 0px" }
+    );
+    secEls.forEach((s) => spy.observe(s));
+  }
+
+  /* Segmented control binding */
+  function bindSeg(id, cb) {
+    const wrap = document.getElementById(id);
+    if (!wrap) return;
+    wrap.addEventListener("click", (e) => {
+      const b = e.target.closest("button[data-val]");
+      if (!b) return;
+      wrap.querySelectorAll("button").forEach((x) => x.classList.remove("active"));
+      b.classList.add("active");
+      cb(b.dataset.val);
+    });
+  }
+  function setSegActive(id, val) {
+    const wrap = document.getElementById(id);
+    if (!wrap) return;
+    wrap.querySelectorAll("button[data-val]").forEach((b) => b.classList.toggle("active", b.dataset.val === val));
+  }
+
+  /* Viewport-fixed tooltip portal on document.body (outside <main> CSS filter and card overflow) */
+  let portalTip = null;
+  let hideTipTimer = null;
+  function getPortalTip() {
+    if (!portalTip) {
+      portalTip = document.createElement("div");
+      portalTip.className = "bench-portal-tip";
+      portalTip.setAttribute("role", "tooltip");
+      document.body.appendChild(portalTip);
+    }
+    return portalTip;
+  }
+  function hideTipNow() {
+    if (hideTipTimer) {
+      clearTimeout(hideTipTimer);
+      hideTipTimer = null;
+    }
+    if (portalTip) portalTip.classList.remove("show");
+  }
+  function showWrapTip(_tipEl, wrapEl, html, ev) {
+    if (!wrapEl) return;
+    if (hideTipTimer) {
+      clearTimeout(hideTipTimer);
+      hideTipTimer = null;
+    }
+    const tip = getPortalTip();
+    tip.innerHTML = html;
+    tip.classList.add("show");
+    let vx = window.innerWidth / 2;
+    let vy = window.innerHeight / 2;
+    if (ev && typeof ev.clientX === "number" && ev.clientX > 0) {
+      vx = ev.clientX;
+      vy = ev.clientY;
+    } else if (ev) {
+      const anchorEl = (ev.currentTarget && ev.currentTarget.querySelector && ev.currentTarget.querySelector(".pt-hit, .pt-dot")) || ev.target;
+      if (anchorEl && anchorEl.getBoundingClientRect) {
+        const tr = anchorEl.getBoundingClientRect();
+        vx = tr.left + tr.width / 2;
+        vy = tr.top;
+      }
+    }
+    const tipW = tip.offsetWidth || 256;
+    const tipH = tip.offsetHeight || 128;
+    const halfW = tipW / 2;
+    const left = Math.max(halfW + 12, Math.min(window.innerWidth - halfW - 12, vx));
+    const preferTop = vy - tipH - 18 >= 88; // keep clear of fixed top navbar
+    const top = preferTop
+      ? vy - tipH - 14
+      : Math.min(window.innerHeight - tipH - 12, vy + 20);
+    tip.style.left = Math.round(left - halfW) + "px";
+    tip.style.top = Math.round(Math.max(12, top)) + "px";
+  }
+  const hideTip = () => {
+    if (hideTipTimer) clearTimeout(hideTipTimer);
+    hideTipTimer = setTimeout(hideTipNow, 80);
+  };
+  window.addEventListener("scroll", hideTipNow, { passive: true });
+
+  /* Section 2: 3-stage interactive flowchart */
+  const STAGES = {
+    strict: {
+      title: "Pass 1: Strict Verbatim (raw text comparison)",
+      desc: "Compares each model's untouched transcript directly against the audited reference after Unicode NFC normalization and lowercasing. Punctuation separates words. For Kannada, CER groups vowel marks and conjuncts so one visual letter counts as one unit.",
+      formula: "WER = (S + D + I) / N_ref   |   Accuracy = mean(max(0, 1 - WER))",
+      source: "Transcript scorer · NFC + Unicode grapheme clusters",
+      exRef: "My alternate mobile number is nine eight four five double zero one two three four.",
+      exHyp: "My alternate mobile number is 9845001234.",
+      exScore: "Four models dropped to 33.3% accuracy (66.7% WER) purely from writing digits.",
+    },
+    itn: {
+      title: "Pass 2: ITN-Normalized (fair number comparison)",
+      desc: "Runs rule-based Inverse Text Normalization on both the reference and the model output: converts Kannada digits (೦ to ೯) to ASCII, aligns spoken numbers, currencies, times, and compound spacing. Re-auditing offline fixed 81 saved ITN score discrepancies.",
+      formula: "ITN_WER(NormalizeITN(ref, loc), NormalizeITN(hyp, loc))",
+      source: "Number & format normalizer · EN/KN ITN",
+      exRef: "my alternate mobile number is 9845001234.",
+      exHyp: "my alternate mobile number is 9845001234.",
+      exScore: "All 5 models jump to 100.0% accuracy (0.0% WER) on EN05 once formats match.",
+    },
+    gemini: {
+      title: "Pass 3: LLM-Assisted Cleanup (Gemini, no peeking)",
+      desc: "Sends only the raw transcript, locale, and turn context to google/gemini-3.8-flash to fix punctuation, code-mixing, and phonetic slips. The reference answer is discarded before the call so no ground-truth leakage can happen.",
+      formula: "Cleaned = LLM_Cleanup(raw, locale, turns)  [reference discarded]",
+      source: "LLM-assisted cleanup · Reference-blind",
+      exRef: "(KN12) ಪ್ರಕೃತಿಯ ಸೂಕ್ಷ್ಮ ಸಮತೋಲನವನ್ನು ಸಂರಕ್ಷಿಸಲು ಅನಿಯಂತ್ರಿತ ಸಂಪನ್ಮೂಲಗಳ ದುರ್ಬಳಕೆಯನ್ನು...",
+      exHyp: "(MAI raw) ...ಅನಿಯンプರಿತ...  ->  (Cleaned) ...ಅನಿಯಂತ್ರಿತ ಸಂಪನ್ಮೂಲಗಳ ದೋಹನವನ್ನು...",
+      exScore: "MAI KN12 jumps from 45.5% strict to 90.9% cleaned (katakana leak repaired).",
+    },
+    guard: {
+      title: "Safety and Audit Gate: Safe Cleanup Check",
+      desc: "Before accepting an LLM-cleaned transcript in production, our fact-preservation check verifies whether numbers or key entities changed. If a critical fact shifts, it keeps the raw transcript for review. Our audit also refuses to drop empty failures or backfill missing slots.",
+      formula: "accept(candidate) iff critical_facts_preserved(raw, candidate)",
+      source: "Safety & audit gate · Fact preservation check",
+      exRef: "3 unavailable slots in noisy run (KN10/KN11 Gemini, KN16 ElevenLabs)",
+      exHyp: "9 incomplete or failed Gemini 3.8 rows on clean audio",
+      exScore: "All 497 of 500 batch slots accounted for with zero backfills.",
+    },
+  };
+  function renderStage() {
+    const s = STAGES[state.stage];
+    document.querySelectorAll(".stage-node").forEach((n) => n.classList.toggle("selected", n.dataset.stage === state.stage));
+    const box = document.getElementById("stage-detail");
+    if (!box) return;
+    box.classList.remove("re-anim");
+    void box.offsetWidth;
+    box.classList.add("re-anim");
+    box.innerHTML =
+      "<h4>" + esc(s.title) + "</h4>" +
+      "<p>" + esc(s.desc) + "</p>" +
+      '<div class="stage-formula"><strong>' + esc(s.formula) + "</strong> <span>" + esc(s.source) + "</span></div>" +
+      '<div class="stage-ex">' +
+      '<span class="lbl">Reference / case</span><span>' + esc(s.exRef) + "</span>" +
+      '<span class="lbl">Transformation</span><span>' + esc(s.exHyp) + "</span>" +
+      '<span class="lbl">Observed effect</span><span class="strong-val">' + esc(s.exScore) + "</span>" +
+      "</div>";
+  }
+  document.querySelectorAll(".stage-node").forEach((n) => {
+    const go = () => {
+      state.stage = n.dataset.stage;
+      renderStage();
+    };
+    n.addEventListener("click", go);
+    n.addEventListener("keydown", (e) => {
+      if (e.key === "Enter" || e.key === " ") {
+        e.preventDefault();
+        go();
+      }
+    });
+  });
+
+  /* Section 3: Interactive Pareto Frontier + Animated Click Explainer */
+  const sliceKey = () => (state.lang === "en" ? "english" : "kannada") + "_" + state.cond;
+  const passField = () => (state.pass === "strict" ? "strict_acc" : state.pass === "itn" ? "itn_acc" : "cln_acc");
+  const latField = () => (state.lat === "p50" ? "stt_p50_ms" : state.lat === "mean" ? "stt_mean_ms" : "stt_p95_ms");
+
+  function computePareto(rows, accF, latF) {
+    const rankable = rows
+      .filter((r) => r.rankable !== false && r[accF] != null && r[latF] != null && r[latF] > 0)
+      .slice()
+      .sort((a, b) => a[latF] - b[latF] || b[accF] - a[accF]);
+    const frontier = [];
+    let best = -Infinity;
+    for (const r of rankable) {
+      if (r[accF] > best) {
+        frontier.push(r);
+        best = r[accF];
+      }
+    }
+    return frontier;
+  }
+
+  function buildInsightCopy(r, mm, isPar, isDiag, rank, rankableCount) {
+    const slice = sliceKey();
+    const acc = r[passField()];
+    const lat = r[latField()];
+    const latLabel = state.lat === "p50" ? "median (p50)" : state.lat === "mean" ? "mean" : "tail (p95)";
+    const passLabel = state.pass === "strict" ? "strict raw" : state.pass === "itn" ? "ITN-normalized" : "Gemini-cleaned";
+    const lines = [];
+
+    if (isDiag) {
+      if (slice === "kannada_clean") {
+        return (
+          mm.name + " is plotted here strictly for diagnosis because NVIDIA does not list Kannada in its official support table. " +
+          "On clean Kannada it produced 0.0% native Kannada script (mostly Latin guesses, plus Telugu script on KN02), which leaves strict accuracy at " +
+          fmtPct(r.strict_acc) + ". Do not rely on this model for Kannada production traffic."
+        );
+      }
+      return (
+        mm.name + " surprised us on real noisy Kannada (OpenSLR SLR79) by writing 100.0% native Kannada script and reaching " +
+        fmtPct(r.strict_acc) + " strict (" + fmtPct(r.cln_acc) + " after Gemini cleanup) in " + fmtMs(lat) + " " + latLabel + ". " +
+        "Because Kannada is still missing from NVIDIA's published language matrix, treat this as undocumented behavior and keep it out of primary rankings."
+      );
+    }
+
+    if (isPar) {
+      lines.push(
+        "On this slice, " + mm.name + " sits on the Pareto frontier: no other ranked model is both faster (" +
+        fmtMs(lat) + " " + latLabel + ") and more accurate (" + fmtPct(acc) + " " + passLabel + ")."
+      );
+    } else {
+      lines.push(
+        mm.name + " ranks #" + rank + " of " + rankableCount + " eligible models for accuracy here at " +
+        fmtPct(acc) + " (" + passLabel + ") with a " + fmtMs(lat) + " " + latLabel + " batch wait."
+      );
+    }
+
+    if (slice === "english_clean" && r.id === "google-gemini-transcribe-live") {
+      lines.push("Streamed live over WebSocket (first interim word in 520 ms p50, 1,639 ms finalize). Wrote crisp numerals on EN01 to EN10 (93.2% ITN), but stopped early or timed out on 4 extreme-vocabulary prose clips (EN25, EN26, EN28, EN30), pulling the overall average down to 83.80% ITN.");
+    } else if (slice === "english_clean" && r.id === "openrouter-mai-transcribe") {
+      lines.push("Watch the digit jump: strict accuracy is 93.35%, then ITN lifts it to 99.00% because MAI wrote numerals cleanly on spoken-digit orders. At $0.10/hr STT, it is the strongest accuracy-per-dollar English choice here.");
+    } else if (slice === "english_clean" && r.id === "elevenlabs") {
+      lines.push("Fastest clean English batch model at 1,173 ms p50 (0.147x RTF) and a perfect 100.0% on prose clips EN11 to EN30. Its STT rate ($0.22/hr) is 2.2x MAI's.");
+    } else if (slice === "english_clean" && r.id === "openrouter-nemotron-transcribe") {
+      lines.push("Wrote spoken numbers out as words, which gave it the highest strict score (98.28%). When Gemini converted those words into digits, cleaned score looked lower (94.38%) only because cleanup was compared to raw word references.");
+    } else if (slice === "english_clean" && r.id === "sarvam") {
+      lines.push("Strong accuracy after ITN (97.91%), though clean English p50 latency jumped to 4,409 ms in this batch run (vs. 504 ms on noisy English) and it carries the highest configured STT rate (~$0.316/hr).");
+    } else if (slice === "english_clean" && r.id === "openrouter-gemini") {
+      lines.push("Logged 1 empty response on EN30 (scored honestly as 0% accuracy) and slower median latency of 4,270 ms.");
+    } else if (slice === "english_noisy" && r.id === "google-gemini-transcribe-1") {
+      lines.push("Direct Google AI Studio batch run (zero retries, 20/20 completed) was the fastest model on noisy English at 823 ms p50 and 1,113 ms p95 (0.108x RTF, 22.1 wps). Accuracy landed at 82.37% after returning empty transcripts on EN08 (cafe) and EN09 (0 dB static hiss).");
+    } else if (slice === "english_noisy" && r.id === "openrouter-gemini-3-5-transcribe") {
+      lines.push("OpenRouter batch run completed 20/20 at 84.45% accuracy and 2,735 ms p50. It beat Gemini 3.8 Flash slightly on accuracy (84.45% vs. 81.73%) with much lower CER (9.56% vs. 15.22%), though it ran 3.3x slower than direct AI Studio Gemini Transcribe 1.");
+    } else if (slice === "english_noisy" && r.id === "sarvam") {
+      lines.push("Hit 93.09% accuracy with 100% reported usage cost ($0.01400). Latency spiked in this noisy batch run (8,264 ms p50, 20,954 ms p95) and 0 dB EN09 still hallucinated.");
+    } else if (slice === "english_noisy" && r.id === "openrouter-mai-transcribe") {
+      lines.push("Top accuracy on noisy English (98.77%, 1.15% CER, 20/20 completed) at $0.10/hr STT ($0.00469 total STT).");
+    } else if (slice === "english_noisy" && r.id === "elevenlabs") {
+      lines.push("Strong noisy English performer (95.05% accuracy, 3.51% CER, 20/20 completed) at 3,834 ms p50.");
+    } else if (slice === "english_noisy" && r.id === "openrouter-nemotron-transcribe") {
+      lines.push("Cheapest STT rate ($0.00309 on noisy EN) with 84.69% accuracy (10.52% CER) at 3,212 ms p50.");
+    } else if (slice === "english_noisy" && r.id === "google-gemini-transcribe-live") {
+      lines.push("Direct Live WebSocket run hit 12 exact matches on noisy English, with 648 ms first interim word and 1,503 ms post-audio finalize. On 0 dB static hiss clip EN09 it returned just 'Something' instead of hallucinating, and EN08 timed out empty (scored 0%).");
+    } else if (slice === "english_noisy" && r.id === "openrouter-gemini") {
+      lines.push("Trailed dedicated STT engines on noisy English at 81.73% accuracy and 2,399 ms p50, losing most of EN09 and EN13.");
+    } else if (slice === "kannada_clean") {
+      if (r.id === "elevenlabs") {
+        lines.push("Strongest primary model on natural-style KN01 to KN10 (90.5% ITN) and fastest clean Kannada batch wait (2,221 ms p50). Remember clips KN11 to KN30 are synthetic eSpeak audio that pull every model's average down.");
+      } else if (r.id === "openrouter-mai-transcribe") {
+        lines.push("Synthetic eSpeak audio crushed raw accuracy (34.61%), yet Gemini cleanup repaired phonetic errors up to 75.91% without seeing the reference. On natural-style KN01 to KN10 it hit 82.0% ITN.");
+      } else if (r.id === "sarvam") {
+        lines.push("100.0% native Kannada script on every clean clip and 89.1% ITN on natural-style KN01 to KN10, pulled down overall by the unverified synthetic eSpeak clips KN11 to KN30.");
+      } else if (r.id === "google-gemini-transcribe-live") {
+        lines.push("Biggest surprise in the entire benchmark: even before any cleanup pass, Gemini Transcribe Live 1 hit 69.86% strict (72.78% ITN) across clean Kannada with 100.0% native script and 66.97% on synthetic eSpeak KN11 to KN30, far ahead of every raw batch model. Three clips hit demand or timeout errors (KN11, KN27, KN29).");
+      } else if (r.id === "openrouter-gemini") {
+        lines.push("Hit frequent API timeouts and incomplete transcripts on clean Kannada (6 incomplete transcripts, 2 failures). Only 11 clean single-call latencies were available to plot.");
+      }
+    } else if (slice === "kannada_noisy") {
+      if (r.id === "openrouter-mai-transcribe") {
+        lines.push("Cleared 20/20 with 92.22% ITN accuracy (3.85% CER), 2,804 ms p50, 100% native script, and half ElevenLabs' STT bill ($0.00739).");
+      } else if (r.id === "elevenlabs") {
+        lines.push("Highest real noisy Kannada accuracy across all 8 models (94.05% ITN, 2.76% CER, 20/20 completed including previously missing KN16). Trade-off: 4,301 ms p50 batch wait.");
+      } else if (r.id === "sarvam") {
+        lines.push("Rank #2 ITN accuracy on real noisy Kannada (92.61% ITN, 3.87% CER, 20/20 completed, 100% native script) with reported usage cost ($0.02266).");
+      } else if (r.id === "google-gemini-transcribe-1") {
+        lines.push("Fastest model across all 8 noisy Kannada contenders by a wide margin: 1,016 ms p50 and 1,328 ms p95 (20/20, zero retries). Hit 90.81% ITN (+26.2 points over Gemini 3.8 Flash), 3.53% raw CER (#2 lowest), and 2.11% ITN CER (#1 lowest), with 100% native Kannada script. Cleanup used gemini-3.5-flash-lite ($0.00192).");
+      } else if (r.id === "openrouter-gemini-3-5-transcribe") {
+        lines.push("OpenRouter batch run completed 20/20 at 89.55% ITN (4.46% CER, 100% script), beating Gemini 3.8 Flash by +24.9 points. Direct AI Studio Gemini Transcribe 1 was faster (1.02s vs. 3.47s), more accurate (90.81%), and 38% cheaper.");
+      } else if (r.id === "google-gemini-transcribe-live") {
+        lines.push("20 of 20 noisy Kannada clips succeeded (zero drops, including KN10 and KN11 where Gemini 3.8 Flash was unavailable) with 100.0% native script and tight 3.54% CER. First interim Kannada word arrived in 941 ms p50; total stream wait was 3,702 ms p50 (no separate batch LID or cleanup pass needed).");
+      } else if (r.id === "openrouter-gemini") {
+        lines.push("Legacy baseline: two main-run slots (KN10 and KN11) were not recorded in the designated batch run and were left unfilled. Across the 18 recorded clips, ITN accuracy was 64.64% with an 18.0-second p95 tail.");
+      }
+    }
+
+    if (r.cost_src === "duration_rate_fallback") {
+      lines.push("Cost uses the configured ₹0.49/min duration-rate fallback because provider usage cost was omitted.");
+    }
+    return lines.join(" ");
+  }
+
+  function renderParetoExplainer(rows, frontierIds) {
+    const box = document.getElementById("pareto-explainer");
+    if (!box) return;
+    if (!rows.length) {
+      box.innerHTML = "";
+      return;
+    }
+    let r = rows.find((x) => x.id === state.selectedModel);
+    if (!r) {
+      r = rows[0];
+      state.selectedModel = r.id;
+    }
+    const mm = modelMeta(r.id);
+    const isDiag = r.rankable === false;
+    const isPar = frontierIds.has(r.id);
+    const rankableSorted = rows
+      .filter((x) => x.rankable !== false)
+      .slice()
+      .sort((a, b) => (b[passField()] || -1) - (a[passField()] || -1));
+    const rankIdx = rankableSorted.findIndex((x) => x.id === r.id);
+    const rank = rankIdx >= 0 ? rankIdx + 1 : null;
+    const activeLat = r[latField()];
+    const activeAcc = r[passField()];
+    const cerKey = state.pass === "strict" ? "cer_s" : state.pass === "itn" ? "cer_i" : "cer_c";
+    const activeCer = r[cerKey];
+    const totalCost = (r.stt_usd || 0) + (r.lid_alloc_usd || 0) + (r.gem_usd || 0);
+    const sttShare = totalCost > 0 ? Math.round(((r.stt_usd || 0) / totalCost) * 100) : 0;
+    const lidShare = totalCost > 0 ? Math.round(((r.lid_alloc_usd || 0) / totalCost) * 100) : 0;
+    const gemShare = Math.max(0, 100 - sttShare - lidShare);
+    const latPct = Math.min(100, Math.max(6, (1500 / Math.max(activeLat || 1500, 500)) * 100));
+    const badgeHtml = isDiag
+      ? '<span class="exp-badge diag">Diagnostic only · Excluded from KN ranking</span>'
+      : isPar
+        ? '<span class="exp-badge pareto">Pareto-optimal on this slice</span>'
+        : '<span class="exp-badge trade">Rank #' + rank + " of " + rankableSorted.length + " eligible</span>";
+
+    const insight = buildInsightCopy(r, mm, isPar, isDiag, rank, rankableSorted.length);
+    const pillsHtml = rows
+      .map((item) => {
+        const meta = modelMeta(item.id);
+        const cls = "exp-pill" + (item.id === r.id ? " active" : "") + (item.rankable === false ? " diag" : "");
+        return (
+          '<button type="button" class="' + cls + '" data-model="' + esc(item.id) + '">' +
+          '<span class="swatch" style="background:' + esc(meta.color) + '"></span>' +
+          esc(meta.short) +
+          (item.rankable === false ? " *" : "") +
+          "</button>"
+        );
+      })
+      .join("");
+
+    const relLabel = r.n + " / " + r.planned + " recorded";
+    const isLive = r.transport === "live_websocket";
+    const relNotes = [];
+    if (isLive) relNotes.push("Streaming STT (direct audio stream)");
+    if (r.unavail) relNotes.push(r.unavail + " clip" + (r.unavail > 1 ? "s" : "") + " unavailable in run");
+    if (r.empty) relNotes.push(r.empty + " empty response" + (r.empty > 1 ? "s" : ""));
+    if (state.lang === "kn" && r.kn_raw != null) relNotes.push("Kannada script: " + r.kn_raw.toFixed(1) + "% raw");
+    if (!relNotes.length) relNotes.push("All clips completed");
+
+    box.classList.remove("re-anim");
+    void box.offsetWidth;
+    box.classList.add("re-anim");
+
+    box.innerHTML =
+      '<div class="exp-top">' +
+      '  <div class="exp-identity">' +
+      '    <span class="exp-dot" style="background:' + esc(mm.color) + '"></span>' +
+      '    <div>' +
+      '      <div class="exp-title-row"><h3>' + esc(mm.name) + "</h3>" + badgeHtml + "</div>" +
+      '      <span class="exp-sub">' + esc(mm.model_id) + " · " + esc(mm.pricing || "") + "</span>" +
+      "    </div>" +
+      "  </div>" +
+      '  <div class="exp-nav">' +
+      '    <button type="button" class="exp-step" id="exp-prev" aria-label="Previous model">← Prev</button>' +
+      '    <button type="button" class="exp-step" id="exp-next" aria-label="Next model">Next →</button>' +
+      "  </div>" +
+      "</div>" +
+      '<p class="exp-story">' + esc(insight) + "</p>" +
+      '<div class="exp-grid">' +
+      '  <div class="exp-tile">' +
+      '    <span class="exp-tile-lbl">Accuracy across all 3 passes</span>' +
+      '    <div class="exp-big">' + fmtPct(activeAcc) + ' <small>CER ' + fmtPct(activeCer) + "</small></div>" +
+      '    <div class="mini-bars">' +
+      '      <div class="mb-row"><span>Strict</span><div class="mb-track"><div class="mb-fill s" style="width:' + Math.max(2, r.strict_acc || 0) + '%"></div></div><b>' + (r.strict_acc != null ? r.strict_acc.toFixed(1) : "n/a") + "%</b></div>" +
+      '      <div class="mb-row"><span>ITN</span><div class="mb-track"><div class="mb-fill i" style="width:' + Math.max(2, r.itn_acc || 0) + '%"></div></div><b>' + (r.itn_acc != null ? r.itn_acc.toFixed(1) : "n/a") + "%</b></div>" +
+      '      <div class="mb-row"><span>Clean</span><div class="mb-track"><div class="mb-fill c" style="width:' + (r.cln_acc != null ? Math.max(2, r.cln_acc) : 0) + '%"></div></div><b>' + (r.cln_acc != null ? r.cln_acc.toFixed(1) + "%" : "n/a") + "</b></div>" +
+      "    </div>" +
+      "  </div>" +
+      '  <div class="exp-tile">' +
+      '    <span class="exp-tile-lbl">' + (isLive ? "Streaming STT timing" : "Batch STT speed") + "</span>" +
+      '    <div class="exp-big">' + fmtMs(activeLat) + ' <small>' + (r.rtf != null ? r.rtf.toFixed(3) + "x RTF" : "") + "</small></div>" +
+      '    <div class="speed-meter">' +
+      '      <div class="sm-label"><span>' + (isLive ? "First interim word (p50)" : "Fit inside 1.5s turn budget") + "</span><span>" + (isLive && r.first_interim_p50_ms != null ? Math.round(r.first_interim_p50_ms) + " ms" : (activeLat <= 1500 ? "Inside" : Math.round(activeLat / 1500 * 10) / 10 + "x over")) + "</span></div>" +
+      '      <div class="mb-track"><div class="mb-fill ' + ((isLive ? (r.first_interim_p50_ms || 9999) : activeLat) <= 1500 ? "i" : "c") + '" style="width:' + (isLive && r.first_interim_p50_ms != null ? Math.min(100, Math.max(12, (1500 / Math.max(r.first_interim_p50_ms, 500)) * 100)).toFixed(1) : latPct.toFixed(1)) + '%"></div></div>' +
+      "    </div>" +
+      '    <div class="exp-kv"><span>p50 / mean / p95:</span> <strong>' + Math.round(r.stt_p50_ms) + " / " + Math.round(r.stt_mean_ms) + " / " + Math.round(r.stt_p95_ms) + " ms</strong></div>" +
+      (isLive && r.post_finalize_p50_ms != null
+        ? '<div class="exp-kv"><span>Post-audio finalize p50:</span> <strong>' + Math.round(r.post_finalize_p50_ms) + " ms</strong></div>"
+        : '<div class="exp-kv"><span>Throughput:</span> <strong>' + (r.wps != null ? r.wps + " words/sec" : "n/a") + "</strong></div>") +
+      "  </div>" +
+      '  <div class="exp-tile">' +
+      '    <span class="exp-tile-lbl">' + (isLive ? "Direct STT token estimate (no LID/cleanup)" : "Suite cost split (STT + LID/5 + Cleanup)") + "</span>" +
+      '    <div class="exp-big">' + fmtUSD(totalCost, 4) + ' <small>' + (isLive ? "STT only" : gemShare + "% cleanup") + "</small></div>" +
+      '    <div class="cost-split-bar" role="img" aria-label="Cost breakdown bar">' +
+      '      <span class="cs-stt" style="width:' + sttShare + '%"></span>' +
+      '      <span class="cs-lid" style="width:' + Math.max(2, lidShare) + '%"></span>' +
+      '      <span class="cs-gem" style="width:' + gemShare + '%"></span>' +
+      "    </div>" +
+      '    <div class="exp-kv"><span>STT:</span> <strong>' + fmtUSD(r.stt_usd, 4) + " (" + sttShare + "%)</strong></div>" +
+      '    <div class="exp-kv"><span>LID/5 + Gemini:</span> <strong>' + fmtUSD(r.lid_alloc_usd, 4) + " + " + fmtUSD(r.gem_usd, 4) + "</strong></div>" +
+      "  </div>" +
+      '  <div class="exp-tile">' +
+      '    <span class="exp-tile-lbl">Coverage and reliability</span>' +
+      '    <div class="exp-big">' + esc(relLabel) + "</div>" +
+      '    <ul class="exp-bullets">' + relNotes.map((n) => "<li>" + esc(n) + "</li>").join("") + "</ul>" +
+      "  </div>" +
+      "</div>" +
+      '<div class="exp-pills" role="tablist" aria-label="Switch inspected model">' + pillsHtml + "</div>";
+
+    box.querySelectorAll(".exp-pill").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        state.selectedModel = btn.dataset.model;
+        renderPareto();
+      });
+    });
+    const idx = rows.findIndex((x) => x.id === r.id);
+    const prevBtn = document.getElementById("exp-prev");
+    const nextBtn = document.getElementById("exp-next");
+    if (prevBtn) {
+      prevBtn.addEventListener("click", () => {
+        state.selectedModel = rows[(idx - 1 + rows.length) % rows.length].id;
+        renderPareto();
+      });
+    }
+    if (nextBtn) {
+      nextBtn.addEventListener("click", () => {
+        state.selectedModel = rows[(idx + 1) % rows.length].id;
+        renderPareto();
+      });
+    }
+  }
+
+  const pNodes = {};
+  function renderPareto() {
+    const svg = document.getElementById("pareto-svg");
+    const wrap = document.getElementById("pareto-wrap");
+    const tip = document.getElementById("pareto-tip");
+    if (!svg) return;
+    const rows = (DATA[sliceKey()] || []).slice();
+    if (!rows.some((x) => x.id === state.selectedModel) && rows.length) {
+      state.selectedModel = rows[0].id;
+    }
+    const accF = passField();
+    const latF = latField();
+    const isKN = state.lang === "kn";
+
+    const note = document.getElementById("pareto-note");
+    const notes = [];
+    if (isKN) notes.push("<strong>Nemotron 3.5 Transcribe is excluded from primary Kannada rankings</strong> (not listed in NVIDIA's model card) and drawn as a hollow dashed diamond.");
+    if (isKN && state.cond === "clean") notes.push("Includes 20 synthetic <strong>eSpeak</strong> clips (<code>KN11</code> to <code>KN30</code>) not yet reviewed by a native speaker.");
+    if (state.cond === "noisy") notes.push("All 8 models plotted with 100% reported provider usage costs across the noisy batch runs.");
+    if (state.pass === "cln") notes.push("Gemini Transcribe Live 1 has no batch cleanup pass, so it is omitted from the cleaned plot.");
+    if (state.pass === "cln" && state.lang === "en" && state.cond === "clean") notes.push("Cleanup scores compare against raw spoken-word references, so digits written by Gemini lower clean EN scores.");
+    if (!notes.length) notes.push("All " + rows.length + " models plotted. Upper-left is optimal (higher accuracy, faster STT response).");
+    if (note) note.innerHTML = notes.join(" · ");
+
+    const lats = rows.map((r) => r[latF]).filter((v) => v > 0);
+    const accs = rows.map((r) => r[accF]).filter((v) => v != null);
+    const maxX = Math.max(2000, Math.ceil(Math.max(...lats, 1000) / 1000) * 1000 + 500);
+    const minY = 0;
+    const maxY = 100;
+    const W = 820, H = 420, M = { l: 62, r: 28, t: 34, b: 54 }, pw = W - M.l - M.r, ph = H - M.t - M.b;
+    const sx = (v) => M.l + (v / maxX) * pw;
+    const sy = (v) => M.t + (1 - (v - minY) / (maxY - minY)) * ph;
+
+    let grid = svg.querySelector("#p-grid");
+    if (!grid) {
+      grid = svgEl("g", { id: "p-grid" }, svg);
+      svgEl("path", { id: "p-frontier", fill: "none", stroke: "#059669", "stroke-width": "2.4", "stroke-dasharray": "6 5", opacity: ".9" }, svg);
+      svgEl("g", { id: "p-points" }, svg);
+    }
+    grid.innerHTML = "";
+
+    if (maxX >= 1500) {
+      const lx = sx(1500);
+      const y80 = sy(80);
+      svgEl("rect", { x: M.l, y: M.t, width: Math.max(0, lx - M.l), height: Math.max(0, y80 - M.t), fill: "#dcfce7", opacity: "0.72" }, grid);
+      svgEl("line", { x1: M.l, y1: y80, x2: lx, y2: y80, stroke: "#059669", "stroke-dasharray": "3 3", opacity: "0.65" }, grid);
+      svgEl("line", { x1: lx, y1: M.t, x2: lx, y2: M.t + ph, stroke: "#059669", "stroke-dasharray": "3 3", opacity: "0.7" }, grid);
+      const yLbl = svgEl("text", { x: M.l + 6, y: y80 - 6, "font-size": "9.5", "font-weight": "700", fill: "#047857", "paint-order": "stroke", stroke: "#dcfce7", "stroke-width": "3", "stroke-linejoin": "round" }, grid);
+      yLbl.textContent = "80% accuracy floor";
+      const tl = svgEl("text", { x: lx - 6, y: M.t + ph - 8, "text-anchor": "end", "font-size": "10", "font-weight": "700", fill: "#047857", "paint-order": "stroke", stroke: "#ffffff", "stroke-width": "3", "stroke-linejoin": "round" }, grid);
+      tl.textContent = "1.5s turn ceiling";
+    }
+    [0, 20, 40, 60, 80, 100].forEach((v) => {
+      const y = sy(v);
+      svgEl("line", { x1: M.l, y1: y, x2: M.l + pw, y2: y, stroke: "#e2e8f0" }, grid);
+      const t = svgEl("text", { x: M.l - 10, y: y + 4, "text-anchor": "end", "font-size": "11", "font-family": "ui-monospace,monospace", fill: "#64748b" }, grid);
+      t.textContent = v + "%";
+    });
+    const xStep = maxX > 12000 ? 4000 : maxX > 6000 ? 2000 : 1000;
+    for (let v = 0; v <= maxX; v += xStep) {
+      const x = sx(v);
+      svgEl("line", { x1: x, y1: M.t, x2: x, y2: M.t + ph, stroke: "#f1f5f9" }, grid);
+      const t = svgEl("text", { x, y: M.t + ph + 18, "text-anchor": "middle", "font-size": "11", "font-family": "ui-monospace,monospace", fill: "#64748b" }, grid);
+      t.textContent = (v / 1000).toFixed(v % 1000 === 0 ? 0 : 1) + "s";
+    }
+    svgEl("line", { x1: M.l, y1: M.t + ph, x2: M.l + pw, y2: M.t + ph, stroke: "#94a3b8" }, grid);
+    svgEl("line", { x1: M.l, y1: M.t, x2: M.l, y2: M.t + ph, stroke: "#94a3b8" }, grid);
+
+    const latWord = state.lat === "p50" ? "Median (p50)" : state.lat === "mean" ? "Mean" : "Tail (p95)";
+    const passWord = state.pass === "strict" ? "Strict" : state.pass === "itn" ? "ITN" : "Gemini-Cleaned";
+    const xl = svgEl("text", { x: M.l + pw / 2, y: H - 12, "text-anchor": "middle", "font-size": "12", "font-weight": "600", fill: "#334155" }, grid);
+    xl.textContent = "STT latency: " + latWord + " (seconds) ← faster";
+    const yl = svgEl("text", { x: 18, y: M.t + ph / 2, "text-anchor": "middle", "font-size": "12", "font-weight": "600", fill: "#334155", transform: "rotate(-90 18 " + (M.t + ph / 2) + ")" }, grid);
+    yl.textContent = "Clipped word accuracy (" + passWord + ") → better";
+
+    const frontier = computePareto(rows, accF, latF);
+    const fIds = new Set(frontier.map((f) => f.id));
+    const fLine = svg.querySelector("#p-frontier");
+    if (frontier.length >= 2) {
+      fLine.setAttribute("d", frontier.map((r, i) => (i ? "L" : "M") + sx(r[latF]).toFixed(1) + "," + sy(r[accF]).toFixed(1)).join(" "));
+      fLine.style.opacity = "0.95";
+    } else {
+      fLine.setAttribute("d", "");
+      fLine.style.opacity = "0";
+    }
+
+    const plotRows = rows.filter((r) => r[accF] != null && r[latF] != null && r[latF] > 0);
+    const ptLayer = svg.querySelector("#p-points");
+    const placed = [];
+    const lblOff = {};
+    const dotPos = plotRows.map((d) => ({ id: d.id, x: sx(d[latF]), y: sy(d[accF]) }));
+    plotRows
+      .slice()
+      .sort((a, b) => a[latF] - b[latF])
+      .forEach((r) => {
+        const cx = sx(r[latF]), cy = sy(r[accF]);
+        const mm = modelMeta(r.id);
+        const estText = mm.short + (r.rankable === false ? " *" : "") + " · " + (r[accF] != null ? r[accF].toFixed(1) + "%" : "n/a");
+        const estW = Math.max(92, estText.length * 6.4);
+        const hasRightNeighbor = dotPos.some((d) => d.id !== r.id && d.x > cx + 4 && d.x < cx + estW + 16 && Math.abs(d.y - cy) < 28);
+        let anc = "start", dx = 13, dy = -16;
+        if (cx + 13 + estW > W - M.r || hasRightNeighbor) {
+          anc = "end";
+          dx = -13;
+        }
+        const xBox = (a, dxx) => (a === "start" ? [cx + dxx, cx + dxx + estW] : [cx + dxx - estW, cx + dxx]);
+        const hitsLabel = (bx, by) => placed.some((q) => bx[0] < q.x2 + 6 && bx[1] > q.x1 - 6 && Math.abs(by - q.y) < 18);
+        const hitsDot = (bx, by) => dotPos.some((d) => d.x + 14 > bx[0] && d.x - 14 < bx[1] && Math.abs(d.y - (by - 4)) < 15);
+        const cands = cy < M.t + 28 ? [-15, 22, 38, 54, 70] : [-16, 22, -32, 38, -48, 54];
+        let picked = false;
+        for (const aCand of [anc, anc === "start" ? "end" : "start"]) {
+          const dCand = aCand === "start" ? 13 : -13;
+          const bx = xBox(aCand, dCand);
+          if (bx[0] < M.l + 4 || bx[1] > W - M.r - 4) continue;
+          for (const cand of cands) {
+            const by = cy + cand;
+            if (by >= 14 && by <= M.t + ph - 8 && !hitsLabel(bx, by) && !hitsDot(bx, by)) {
+              anc = aCand;
+              dx = dCand;
+              dy = cand;
+              picked = true;
+              break;
+            }
+          }
+          if (picked) break;
+        }
+        const finalBox = xBox(anc, dx);
+        placed.push({ x1: finalBox[0], x2: finalBox[1], y: cy + dy });
+        lblOff[r.id] = { dx, dy, anc };
+      });
+
+    const activeIds = new Set(plotRows.map((r) => r.id));
+    for (const id in pNodes) {
+      if (!activeIds.has(id)) {
+        pNodes[id].remove();
+        delete pNodes[id];
+      }
+    }
+
+    plotRows.forEach((r) => {
+      const mm = modelMeta(r.id);
+      const isDiag = r.rankable === false;
+      const isPar = fIds.has(r.id);
+      const isSel = state.selectedModel === r.id;
+      const cx = sx(r[latF]), cy = sy(r[accF]);
+      let g = pNodes[r.id];
+      if (!g) {
+        g = svgEl("g", { class: "pareto-pt", tabindex: "0", role: "button" }, ptLayer);
+        svgEl("circle", { class: "sel-ring", r: "16", fill: "none", stroke: "#2563eb", "stroke-width": "2.4", "pointer-events": "none" }, g);
+        svgEl("circle", { class: "pt-hit", r: "12", fill: "transparent", "pointer-events": "all" }, g);
+        svgEl("circle", { class: "pt-dot", r: "9" }, g);
+        svgEl("polygon", { class: "pt-dia", points: "0,-10.5 10.5,0 0,10.5 -10.5,0", fill: "#faf5ff", stroke: mm.color, "stroke-width": "2.2", "stroke-dasharray": "3 2" }, g);
+        svgEl("text", { class: "pt-lbl", "font-size": "11.5", "font-weight": "700", "paint-order": "stroke", stroke: "#ffffff", "stroke-width": "4", "stroke-linejoin": "round", "pointer-events": "none" }, g);
+        pNodes[r.id] = g;
+      }
+      g.setAttribute("aria-label", "Inspect " + mm.name + ": " + fmtPct(r[accF]) + " accuracy, " + fmtMs(r[latF]));
+      g.setAttribute("aria-pressed", String(isSel));
+      g.classList.toggle("is-selected", isSel);
+      g.style.transform = "translate(" + cx.toFixed(1) + "px," + cy.toFixed(1) + "px)";
+
+      const ring = g.querySelector(".sel-ring");
+      const dot = g.querySelector(".pt-dot");
+      const dia = g.querySelector(".pt-dia");
+      const lbl = g.querySelector(".pt-lbl");
+      ring.setAttribute("stroke", isDiag ? "#9333ea" : mm.color);
+      dot.style.display = isDiag ? "none" : "block";
+      dia.style.display = isDiag ? "block" : "none";
+      dot.setAttribute("fill", mm.color);
+      dot.setAttribute("stroke", isPar ? "#059669" : "#ffffff");
+      dot.setAttribute("stroke-width", isPar ? "3" : "2");
+      dot.setAttribute("r", isSel ? "11" : isPar ? "9.5" : "8");
+      const off = lblOff[r.id];
+      lbl.setAttribute("x", off.dx);
+      lbl.setAttribute("y", off.dy);
+      lbl.setAttribute("text-anchor", off.anc);
+      lbl.setAttribute("fill", isDiag ? "#6b21a8" : "#0f172a");
+      lbl.textContent = mm.short + (isDiag ? " *" : "") + " · " + (r[accF] != null ? r[accF].toFixed(1) + "%" : "n/a");
+
+      const selectMe = () => {
+        state.selectedModel = r.id;
+        renderPareto();
+      };
+      g.onclick = selectMe;
+      g.onkeydown = (e) => {
+        if (e.key === "Enter" || e.key === " ") {
+          e.preventDefault();
+          selectMe();
+        }
+      };
+
+      const totCost = (r.stt_usd || 0) + (r.lid_alloc_usd || 0) + (r.gem_usd || 0);
+      const tipHtml =
+        "<strong>" + esc(mm.name) + (isDiag ? " (Diagnostic)" : isPar ? " · Pareto-optimal" : "") + "</strong>" +
+        '<div class="tip-row"><span>Accuracy (' + passWord + ")</span><span>" + fmtPct(r[accF]) + "</span></div>" +
+        '<div class="tip-row"><span>p50 / mean / p95</span><span>' + Math.round(r.stt_p50_ms) + " / " + Math.round(r.stt_mean_ms) + " / " + Math.round(r.stt_p95_ms) + " ms</span></div>" +
+        '<div class="tip-row"><span>RTF · Throughput</span><span>' + (r.rtf != null ? r.rtf.toFixed(3) + "x" : "n/a") + " · " + r.wps + " wps</span></div>" +
+        '<div class="tip-row"><span>Total cost</span><span>' + fmtUSD(totCost, 4) + "</span></div>" +
+        '<div class="tip-hint">Click to open full explainer</div>';
+      g.onmouseenter = (ev) => showWrapTip(tip, wrap, tipHtml, ev);
+      g.onmousemove = (ev) => showWrapTip(tip, wrap, tipHtml, ev);
+      g.onmouseleave = () => hideTip(tip);
+      g.onfocus = (ev) => showWrapTip(tip, wrap, tipHtml, ev);
+      g.onblur = () => hideTip(tip);
+    });
+
+    renderParetoExplainer(rows, fIds);
+
+    /* Synced leaderboard table */
+    const tbody = document.querySelector("#leader-table tbody");
+    if (!tbody) return;
+    const sorted = rows.slice().sort((a, b) => {
+      if ((a.rankable !== false) !== (b.rankable !== false)) return a.rankable === false ? 1 : -1;
+      return (b[accF] || -1) - (a[accF] || -1);
+    });
+    let rank = 0;
+    const cerKey = state.pass === "strict" ? "cer_s" : state.pass === "itn" ? "cer_i" : "cer_c";
+    tbody.innerHTML = sorted
+      .map((r) => {
+        const mm = modelMeta(r.id);
+        const isDiag = r.rankable === false;
+        if (!isDiag) rank++;
+        const isPar = fIds.has(r.id);
+        const isSel = r.id === state.selectedModel;
+        const tot = (r.stt_usd || 0) + (r.lid_alloc_usd || 0) + (r.gem_usd || 0);
+        const badges = [];
+        if (isDiag) badges.push('<span class="badge b-warn">Diagnostic</span>');
+        else if (isPar) badges.push('<span class="badge b-clean">Pareto</span>');
+        if (r.cost_src === "duration_rate_fallback") badges.push('<span class="badge b-ink">Rate fallback</span>');
+        if (r.transport === "live_websocket") badges.push('<span class="badge b-en">Streaming</span>');
+        if (state.pass === "cln" && r.cln_acc == null) badges.push('<span class="badge b-ink">No cleanup</span>');
+        return (
+          '<tr class="leader-row' + (isDiag ? " diag-row" : "") + (isSel ? " is-selected" : "") + '" data-model="' + esc(r.id) + '" tabindex="0" role="button" aria-label="Select ' + esc(mm.name) + ' on chart">' +
+          '<td class="num">' + (isDiag ? "n/a" : "#" + rank) + "</td>" +
+          '<td><div class="model-cell"><span class="swatch" style="background:' + esc(mm.color) + '"></span><div>' + esc(mm.name) + '<span class="model-sub">' + esc(mm.model_id) + "</span></div></div></td>" +
+          '<td class="r num"><strong>' + fmtPct(r[accF]) + "</strong></td>" +
+          '<td class="r num">' + fmtPct(r[cerKey]) + "</td>" +
+          '<td class="r num">' + Math.round(r.stt_p50_ms) + " / " + Math.round(r.stt_p95_ms) + " ms</td>" +
+          '<td class="r num">' + (r.rtf != null ? r.rtf.toFixed(2) + "x" : "n/a") + " · " + r.wps + "</td>" +
+          '<td class="r num">' + fmtUSD(tot, 4) + "</td>" +
+          "<td>" + r.n + "/" + r.planned + " " + badges.join(" ") + "</td>" +
+          "</tr>"
+        );
+      })
+      .join("");
+
+    tbody.querySelectorAll("tr.leader-row").forEach((tr) => {
+      const pick = () => {
+        state.selectedModel = tr.dataset.model;
+        renderPareto();
+      };
+      tr.addEventListener("click", pick);
+      tr.addEventListener("keydown", (e) => {
+        if (e.key === "Enter" || e.key === " ") {
+          e.preventDefault();
+          pick();
+        }
+      });
+    });
+  }
+
+  /* Quick story presets */
+  const PRESETS = {
+    "en-digits": { lang: "en", cond: "clean", pass: "itn", lat: "p50", model: "openrouter-mai-transcribe" },
+    "en-noisy": { lang: "en", cond: "noisy", pass: "strict", lat: "p50", model: "sarvam" },
+    "kn-noisy": { lang: "kn", cond: "noisy", pass: "itn", lat: "p50", model: "elevenlabs" },
+    "live-vs-batch": { lang: "kn", cond: "noisy", pass: "itn", lat: "p50", model: "google-gemini-transcribe-live" },
+  };
+  document.querySelectorAll(".preset-btn").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const p = PRESETS[btn.dataset.preset];
+      if (!p) return;
+      document.querySelectorAll(".preset-btn").forEach((x) => x.classList.toggle("active", x === btn));
+      state.lang = p.lang;
+      state.cond = p.cond;
+      state.pass = p.pass;
+      state.lat = p.lat;
+      state.selectedModel = p.model;
+      setSegActive("ctrl-lang", p.lang);
+      setSegActive("ctrl-cond", p.cond);
+      setSegActive("ctrl-pass", p.pass);
+      setSegActive("ctrl-lat", p.lat);
+      renderPareto();
+    });
+  });
+
+  /* Section 4A: English sub-cohort dumbbell */
+  function renderEnSub() {
+    const svg = document.getElementById("en-sub-svg");
+    const wrap = document.getElementById("en-sub-wrap");
+    const tip = document.getElementById("en-sub-tip");
+    if (!svg) return;
+    svg.innerHTML = "";
+    const src = state.enSub === "noisy" ? DATA.english_noisy : (DATA.english_clean_sub || {})[state.enSub] || [];
+    const W = 420, H = Math.max(300, 66 + src.length * 38), M = { l: 112, r: 24, t: 30, b: 36 }, pw = W - M.l - M.r, ph = H - M.t - M.b;
+    svg.setAttribute("viewBox", "0 0 " + W + " " + H);
+    const minX = state.enSub === "EN11_30" ? 85 : 70, maxX = 101;
+    const sx = (v) => M.l + ((v - minX) / (maxX - minX)) * pw;
+    [[106, "#475569", "○ Strict"], [184, "#059669", "● ITN"], [248, "#d97706", "◆ Cleaned"]].forEach(([x, c, t]) => {
+      const tx = svgEl("text", { x, y: 16, "font-size": "10.5", "font-weight": "700", fill: c }, svg);
+      tx.textContent = t;
+    });
+    for (let v = minX; v <= 100; v += 5) {
+      const x = sx(v);
+      svgEl("line", { x1: x, y1: M.t, x2: x, y2: M.t + ph, stroke: "#f1f5f9" }, svg);
+      const t = svgEl("text", { x, y: M.t + ph + 16, "text-anchor": "middle", "font-size": "10", "font-family": "ui-monospace,monospace", fill: "#64748b" }, svg);
+      t.textContent = v + "%";
+    }
+    const step = ph / src.length;
+    src.forEach((r, i) => {
+      const mm = modelMeta(r.id), y = M.t + step * i + step / 2;
+      const lbl = svgEl("text", { x: M.l - 8, y: y + 4, "text-anchor": "end", "font-size": "11.5", "font-weight": "600", fill: "#0f172a" }, svg);
+      lbl.textContent = mm.short;
+      const xs = [r.strict_acc, r.itn_acc, r.cln_acc].filter((v) => v != null).map(sx);
+      if (xs.length) svgEl("line", { x1: Math.min(...xs), y1: y, x2: Math.max(...xs), y2: y, stroke: "#cbd5e1", "stroke-width": "3", "stroke-linecap": "round" }, svg);
+      const c1 = svgEl("circle", { cx: sx(r.strict_acc), cy: y, r: "5.5", fill: "#ffffff", stroke: "#475569", "stroke-width": "2", style: "cursor:pointer" }, svg);
+      const c2 = svgEl("circle", { cx: sx(r.itn_acc), cy: y, r: "5.5", fill: "#059669", style: "cursor:pointer" }, svg);
+      const nodes = [c1, c2];
+      if (r.cln_acc != null) {
+        const cx3 = sx(r.cln_acc);
+        const d3 = svgEl("polygon", { points: cx3 + "," + (y - 6.5) + " " + (cx3 + 6.5) + "," + y + " " + cx3 + "," + (y + 6.5) + " " + (cx3 - 6.5) + "," + y, fill: "#d97706", stroke: "#fff", "stroke-width": "1", style: "cursor:pointer" }, svg);
+        nodes.push(d3);
+      }
+      const html =
+        "<strong>" + esc(mm.name) + "</strong>" +
+        '<div class="tip-row"><span>Strict</span><span>' + fmtPct(r.strict_acc) + "</span></div>" +
+        '<div class="tip-row"><span>ITN</span><span>' + fmtPct(r.itn_acc) + "</span></div>" +
+        '<div class="tip-row"><span>Gemini-Cleaned</span><span>' + (r.cln_acc != null ? fmtPct(r.cln_acc) : "No cleanup pass") + "</span></div>";
+      nodes.forEach((n) => {
+        n.addEventListener("mousemove", (ev) => showWrapTip(tip, wrap, html, ev));
+        n.addEventListener("mouseleave", () => hideTip(tip));
+      });
+    });
+
+    const exp = document.getElementById("en-sub-explain");
+    if (exp) {
+      if (state.enSub === "noisy") {
+        exp.innerHTML =
+          '<span class="ft-label">How to read this</span>' +
+          '<p>Each row shows one model across three scoring steps: <strong>hollow circle</strong> (strict raw), <strong>green dot</strong> (after number formatting), and <strong>amber diamond</strong> (after LLM cleanup). Further right is more accurate.</p>' +
+          '<p><strong>Takeaway:</strong> Because noisy English has no spoken-digit traps, all three markers overlap tightly. <strong>MAI 2.5 (98.8%)</strong> and <strong>ElevenLabs (95.1%)</strong> handle noise cleanly, while all four Gemini models cluster at 81.6% to 84.5% after missing <a class="clip-link" href="/insights/english-kannada-stt-benchmark/clips/#noisy-EN08"><code>EN08</code></a> (cafe) and <a class="clip-link" href="/insights/english-kannada-stt-benchmark/clips/#noisy-EN09"><code>EN09</code></a> (0 dB hiss).</p>';
+      } else if (state.enSub === "EN01_10") {
+        exp.innerHTML =
+          '<span class="ft-label">How to read this</span>' +
+          '<p>The horizontal gap between the <strong>hollow circle</strong> (raw) and the <strong>green dot</strong> (ITN) measures pure formatting penalty: models wrote digits like <code>9427</code> when the script spelled out "nine four two seven."</p>' +
+          '<p><strong>Takeaway:</strong> Once ITN puts words and digits on the same footing, five models jump to <strong>93.2% to 99.2%</strong>. Click <code>Noisy (8)</code> above to compare real noise errors.</p>';
+      } else {
+        exp.innerHTML =
+          '<span class="ft-label">How to read this</span>' +
+          '<p><code>EN11 to 30</code> are clean spoken prose sentences with no digits and no background noise.</p>' +
+          '<p><strong>Takeaway:</strong> Dedicated batch models basically solve clean English prose (<strong>98.8% to 100.0%</strong>). Only Gemini 3.8 Flash (empty <a class="clip-link" href="/insights/english-kannada-stt-benchmark/clips/#clean-EN30"><code>EN30</code></a>) and Gemini Live (4 truncated long clips) drop below 98%.</p>';
+      }
+    }
+  }
+
+  /* Section 4B: English RTF */
+  function renderEnRtf() {
+    const svg = document.getElementById("en-rtf-svg");
+    const wrap = document.getElementById("en-rtf-wrap");
+    const tip = document.getElementById("en-rtf-tip");
+    if (!svg) return;
+    svg.innerHTML = "";
+    const clean = DATA.english_clean || [], noisy = DATA.english_noisy || [];
+    const allIds = [...new Set([...noisy.map((x) => x.id), ...clean.map((x) => x.id)])];
+    const maxRtf = Math.max(...clean.map((x) => x.rtf || 0), ...noisy.map((x) => x.rtf || 0), 0.72);
+    const W = 420, H = Math.max(320, 66 + allIds.length * 40), M = { l: 112, r: 58, t: 30, b: 36 }, pw = W - M.l - M.r, ph = H - M.t - M.b;
+    svg.setAttribute("viewBox", "0 0 " + W + " " + H);
+    const maxX = Math.ceil(maxRtf * 1.15 * 5) / 5;
+    const sx = (v) => M.l + Math.min(1, v / maxX) * pw;
+    [[112, "#059669", "■ Clean EN"], [204, "#d97706", "■ Noisy EN"]].forEach(([x, c, t]) => {
+      const tx = svgEl("text", { x, y: 16, "font-size": "10.5", "font-weight": "700", fill: c }, svg);
+      tx.textContent = t;
+    });
+    const rtfStep = maxX > 1.0 ? 0.3 : 0.2;
+    for (let v = 0; v <= maxX + 0.001; v += rtfStep) {
+      const x = sx(v);
+      svgEl("line", { x1: x, y1: M.t, x2: x, y2: M.t + ph, stroke: "#f1f5f9" }, svg);
+      const t = svgEl("text", { x, y: M.t + ph + 16, "text-anchor": "middle", "font-size": "10", "font-family": "ui-monospace,monospace", fill: "#64748b" }, svg);
+      t.textContent = v.toFixed(1) + "x";
+    }
+    const step = ph / allIds.length;
+    allIds.forEach((id, i) => {
+      const rc = clean.find((x) => x.id === id);
+      const rn = noisy.find((x) => x.id === id);
+      const mm = modelMeta(id), y = M.t + step * i + step / 2;
+      const lbl = svgEl("text", { x: M.l - 8, y: y + 4, "text-anchor": "end", "font-size": "11", "font-weight": "600", fill: "#0f172a" }, svg);
+      lbl.textContent = mm.short;
+      const nodes = [];
+      if (rc && rc.rtf != null) {
+        const r1 = svgEl("rect", { x: M.l, y: y - 11, width: Math.max(2, sx(rc.rtf) - M.l), height: 10, rx: 3, fill: "#059669", style: "cursor:pointer" }, svg);
+        const t1 = svgEl("text", { x: sx(rc.rtf) + 4, y: y - 2.5, "font-size": "9.5", "font-family": "ui-monospace,monospace", fill: "#047857" }, svg);
+        t1.textContent = rc.rtf.toFixed(2) + "x";
+        nodes.push(r1);
+      } else {
+        const na = svgEl("text", { x: M.l + 4, y: y - 2.5, "font-size": "9", "font-family": "ui-monospace,monospace", fill: "#94a3b8" }, svg);
+        na.textContent = "clean pending";
+      }
+      if (rn && rn.rtf != null) {
+        const r2 = svgEl("rect", { x: M.l, y: y + 1, width: Math.max(2, sx(rn.rtf) - M.l), height: 10, rx: 3, fill: "#d97706", style: "cursor:pointer" }, svg);
+        const t2 = svgEl("text", { x: sx(rn.rtf) + 4, y: y + 9.5, "font-size": "9.5", "font-family": "ui-monospace,monospace", fill: "#b45309" }, svg);
+        t2.textContent = rn.rtf.toFixed(2) + "x";
+        nodes.push(r2);
+      }
+      const html =
+        "<strong>" + esc(mm.name) + "</strong>" +
+        '<div class="tip-row"><span>Clean RTF / wps</span><span>' + (rc ? rc.rtf + "x / " + rc.wps + " wps" : "Pending Phase 2") + "</span></div>" +
+        '<div class="tip-row"><span>Noisy RTF / wps</span><span>' + (rn ? rn.rtf + "x / " + rn.wps + " wps" : "n/a") + "</span></div>";
+      nodes.forEach((n) => {
+        n.addEventListener("mousemove", (ev) => showWrapTip(tip, wrap, html, ev));
+        n.addEventListener("mouseleave", () => hideTip(tip));
+      });
+    });
+
+    const exp = document.getElementById("en-sub-explain");
+    if (exp) {
+      if (state.enSub === "noisy") {
+        exp.innerHTML =
+          '<span class="ft-label">How to read this</span>' +
+          '<p>Each row shows one model across three scoring steps: <strong>hollow circle</strong> (strict raw), <strong>green dot</strong> (after number formatting), and <strong>amber diamond</strong> (after LLM cleanup). Further right is more accurate.</p>' +
+          '<p><strong>Takeaway:</strong> Because noisy English has no spoken-digit traps, all three markers overlap tightly. <strong>MAI 2.5 (98.8%)</strong> and <strong>ElevenLabs (95.1%)</strong> handle noise cleanly, while all four Gemini models cluster at 81.6% to 84.5% after missing <a class="clip-link" href="/insights/english-kannada-stt-benchmark/clips/#noisy-EN08"><code>EN08</code></a> (cafe) and <a class="clip-link" href="/insights/english-kannada-stt-benchmark/clips/#noisy-EN09"><code>EN09</code></a> (0 dB hiss).</p>';
+      } else if (state.enSub === "EN01_10") {
+        exp.innerHTML =
+          '<span class="ft-label">How to read this</span>' +
+          '<p>The horizontal gap between the <strong>hollow circle</strong> (raw) and the <strong>green dot</strong> (ITN) measures pure formatting penalty: models wrote digits like <code>9427</code> when the script spelled out "nine four two seven."</p>' +
+          '<p><strong>Takeaway:</strong> Once ITN puts words and digits on the same footing, five models jump to <strong>93.2% to 99.2%</strong>. Click <code>Noisy (8)</code> above to compare real noise errors.</p>';
+      } else {
+        exp.innerHTML =
+          '<span class="ft-label">How to read this</span>' +
+          '<p><code>EN11 to 30</code> are clean spoken prose sentences with no digits and no background noise.</p>' +
+          '<p><strong>Takeaway:</strong> Dedicated batch models basically solve clean English prose (<strong>98.8% to 100.0%</strong>). Only Gemini 3.8 Flash (empty <a class="clip-link" href="/insights/english-kannada-stt-benchmark/clips/#clean-EN30"><code>EN30</code></a>) and Gemini Live (4 truncated long clips) drop below 98%.</p>';
+      }
+    }
+  }
+
+  /* Section 4C: Unit Economics stacked bar chart */
+  function renderCost() {
+    const svg = document.getElementById("cost-svg");
+    const wrap = document.getElementById("cost-wrap");
+    const tip = document.getElementById("cost-tip");
+    if (!svg) return;
+    svg.innerHTML = "";
+    const rows = DATA[state.costSlice] || [];
+    const metric = (r) => {
+      const n = r.n || 1, dur = r.dur_s || 1, acc = (r.strict_acc || 0) / 100;
+      const f = state.costMode === "clip" ? 1 / n : state.costMode === "suite" ? 1 : 1000 / Math.max(1, dur * Math.max(0.01, acc));
+      return {
+        stt: (r.stt_usd || 0) * f,
+        lid: (r.lid_alloc_usd || 0) * f,
+        gem: (r.gem_usd || 0) * f,
+        tot: ((r.stt_usd || 0) + (r.lid_alloc_usd || 0) + (r.gem_usd || 0)) * f,
+        r,
+      };
+    };
+    const vals = rows.map(metric);
+    const maxV = Math.max(...vals.map((v) => v.tot), 0.001) * 1.18;
+    const W = 820, H = Math.max(280, 62 + vals.length * 36), M = { l: 152, r: 148, t: 30, b: 28 }, pw = W - M.l - M.r, ph = H - M.t - M.b;
+    svg.setAttribute("viewBox", "0 0 " + W + " " + H);
+    const unit = state.costMode === "clip" ? "USD / clip" : state.costMode === "suite" ? "USD suite total" : "USD / 1k accurate sec";
+    [[145, "#0f172a", "■ STT Provider"], [260, "#2563eb", "■ Shared LID (÷5)"], [392, "#d97706", "■ LLM-Assisted Cleanup"]].forEach(([x, c, t]) => {
+      const tx = svgEl("text", { x, y: 16, "font-size": "11", "font-weight": "700", fill: c }, svg);
+      tx.textContent = t;
+    });
+    const ut = svgEl("text", { x: W - 16, y: 16, "text-anchor": "end", "font-size": "10.5", "font-family": "ui-monospace,monospace", fill: "#64748b" }, svg);
+    ut.textContent = unit;
+    const step = ph / vals.length;
+    vals.forEach((v, i) => {
+      const mm = modelMeta(v.r.id), y = M.t + step * i + step / 2 - 11, h = 22;
+      const isDiag = v.r.rankable === false;
+      const lbl = svgEl("text", { x: M.l - 10, y: y + 15, "text-anchor": "end", "font-size": "12", "font-weight": "600", fill: isDiag ? "#6b21a8" : "#0f172a" }, svg);
+      lbl.textContent = mm.short + (isDiag ? " *" : "");
+      const w1 = Math.max(1, (v.stt / maxV) * pw);
+      const w2 = Math.max(1, (v.lid / maxV) * pw);
+      const w3 = Math.max(1, (v.gem / maxV) * pw);
+      svgEl("rect", { x: M.l, y, width: w1, height: h, rx: 2, fill: "#0f172a" }, svg);
+      svgEl("rect", { x: M.l + w1, y, width: w2, height: h, fill: "#2563eb" }, svg);
+      svgEl("rect", { x: M.l + w1 + w2, y, width: w3, height: h, rx: 2, fill: "#d97706" }, svg);
+      const share = v.tot > 0 ? Math.round((v.gem / v.tot) * 100) : 0;
+      const txt = svgEl("text", { x: M.l + w1 + w2 + w3 + 8, y: y + 15, "font-size": "10.5", "font-family": "ui-monospace,monospace", "font-weight": "700", fill: "#0f172a" }, svg);
+      txt.textContent = v.r.transport === "live_websocket" ? fmtUSD(v.tot, 4) + " (STT only)" : fmtUSD(v.tot, 4) + " (" + share + "% cleanup)";
+      const hit = svgEl("rect", { x: M.l, y, width: pw + 100, height: h, fill: "transparent", style: "cursor:pointer" }, svg);
+      const pct = (x) => (v.tot > 0 ? Math.round((x / v.tot) * 100) : 0);
+      const html =
+        "<strong>" + esc(mm.name) + (v.r.cost_src === "duration_rate_fallback" ? " (fallback rate)" : "") + "</strong>" +
+        '<div class="tip-row"><span>STT</span><span>' + fmtUSD(v.stt, 5) + " (" + pct(v.stt) + "%)</span></div>" +
+        '<div class="tip-row"><span>Shared LID ÷5</span><span>' + fmtUSD(v.lid, 5) + " (" + pct(v.lid) + "%)</span></div>" +
+        '<div class="tip-row"><span>Gemini cleanup</span><span>' + fmtUSD(v.gem, 5) + " (" + share + "%)</span></div>" +
+        '<div class="tip-row"><span>Total</span><span>' + fmtUSD(v.tot, 5) + "</span></div>";
+      hit.addEventListener("mousemove", (ev) => showWrapTip(tip, wrap, html, ev));
+      hit.addEventListener("mouseleave", () => hideTip(tip));
+    });
+    const cap = document.getElementById("cost-cap");
+    if (cap) {
+      const batchShares = vals
+        .filter((v) => v.r.transport !== "live_websocket" && v.tot > 0)
+        .map((v) => Math.round((v.gem / v.tot) * 100));
+      const minGer = batchShares.length ? Math.min(...batchShares) : 0;
+      const maxGer = batchShares.length ? Math.max(...batchShares) : 0;
+      cap.innerHTML = state.costSlice.includes("noisy")
+        ? "Noisy batch runs report 100% provider usage cost (zero fallbacks). Gemini Transcribe 1 used lightweight <code>gemini-3.5-flash-lite</code> cleanup (only <strong>11% to 15%</strong> of total cost vs. 50% to 84% with Gemini 3.8 Flash). Gemini Live 1 has no cleanup pass."
+        : "Gemini cleanup drives <strong>" + minGer + "% to " + maxGer + "%</strong> of the total bill across the " + batchShares.length + " batch models on this slice. Running heavy LLM cleanup on every turn affects your bill far more than swapping speech recognizers.";
+    }
+  }
+
+  /* Section 5A: Kannada sub-cohorts */
+  function renderKnSub() {
+    const svg = document.getElementById("kn-sub-svg");
+    const wrap = document.getElementById("kn-sub-wrap");
+    const tip = document.getElementById("kn-sub-tip");
+    if (!svg) return;
+    svg.innerHTML = "";
+    const k1 = (DATA.kannada_clean_sub || {}).KN01_10 || [];
+    const k2 = (DATA.kannada_clean_sub || {}).KN11_30 || [];
+    const k3 = DATA.kannada_noisy || [];
+    const allIds = [...new Set([...k3.map((x) => x.id), ...k1.map((x) => x.id)])];
+    const f = state.knPass;
+    const W = 420, H = Math.max(330, 66 + allIds.length * 44), M = { l: 108, r: 28, t: 30, b: 34 }, pw = W - M.l - M.r, ph = H - M.t - M.b;
+    svg.setAttribute("viewBox", "0 0 " + W + " " + H);
+    const sx = (v) => M.l + (v / 100) * pw;
+    [[96, "#059669", "■ KN01 to 10"], [186, "#dc2626", "■ eSpeak KN11 to 30"], [312, "#d97706", "■ Noisy SLR79"]].forEach(([x, c, t]) => {
+      const tx = svgEl("text", { x, y: 16, "font-size": "9.6", "font-weight": "700", fill: c }, svg);
+      tx.textContent = t;
+    });
+    [0, 25, 50, 75, 100].forEach((v) => {
+      const x = sx(v);
+      svgEl("line", { x1: x, y1: M.t, x2: x, y2: M.t + ph, stroke: "#f1f5f9" }, svg);
+      const t = svgEl("text", { x, y: M.t + ph + 16, "text-anchor": "middle", "font-size": "10", "font-family": "ui-monospace,monospace", fill: "#64748b" }, svg);
+      t.textContent = v + "%";
+    });
+    const step = ph / allIds.length;
+    allIds.forEach((id, i) => {
+      const r1 = k1.find((x) => x.id === id) || {};
+      const r2 = k2.find((x) => x.id === id) || {};
+      const r3 = k3.find((x) => x.id === id) || {};
+      const mm = modelMeta(id), isDiag = mm.kn_rankable === false, y = M.t + step * i + step / 2;
+      const lbl = svgEl("text", { x: M.l - 8, y: y + 4, "text-anchor": "end", "font-size": "11", "font-weight": "600", fill: isDiag ? "#6b21a8" : "#0f172a" }, svg);
+      lbl.textContent = mm.short + (isDiag ? " *" : "");
+      if (f === "cln_acc" && r1[f] == null && r3[f] == null) {
+        const na = svgEl("text", { x: M.l + 4, y: y + 4, "font-size": "10", "font-family": "ui-monospace,monospace", fill: "#64748b" }, svg);
+        na.textContent = "No cleanup pass (streaming STT)";
+        return;
+      }
+      const draw = (val, dy, col) => {
+        if (val == null) return null;
+        const w = Math.max(1.5, (val / 100) * pw);
+        const rc = svgEl("rect", { x: M.l, y: y + dy, width: w, height: 8.5, rx: 2, fill: col, opacity: isDiag ? 0.55 : 1, style: "cursor:pointer" }, svg);
+        if (isDiag) {
+          rc.setAttribute("stroke", col);
+          rc.setAttribute("stroke-dasharray", "2 2");
+        }
+        return rc;
+      };
+      const b1 = draw(r1[f], -14, "#059669");
+      const b2 = draw(r2[f], -4, "#dc2626");
+      const b3 = draw(r3[f], 6, "#d97706");
+      if (r1[f] == null && r2[f] == null) {
+        const pend = svgEl("text", { x: M.l + 4, y: y - 4, "font-size": "9", "font-family": "ui-monospace,monospace", fill: "#94a3b8" }, svg);
+        pend.textContent = "clean pending (Phase 2)";
+      }
+      const html =
+        "<strong>" + esc(mm.name) + (isDiag ? " (Diagnostic)" : "") + "</strong>" +
+        '<div class="tip-row"><span>Clean KN01 to 10</span><span>' + (r1[f] != null ? fmtPct(r1[f], 1) : "Pending Phase 2") + "</span></div>" +
+        '<div class="tip-row"><span>eSpeak KN11 to 30</span><span>' + (r2[f] != null ? fmtPct(r2[f], 1) : "Pending Phase 2") + "</span></div>" +
+        '<div class="tip-row"><span>Noisy SLR79</span><span>' + (r3[f] != null ? fmtPct(r3[f], 1) : "n/a") + "</span></div>";
+      [b1, b2, b3].filter(Boolean).forEach((n) => {
+        n.addEventListener("mousemove", (ev) => showWrapTip(tip, wrap, html, ev));
+        n.addEventListener("mouseleave", () => hideTip(tip));
+      });
+    });
+
+    const exp = document.getElementById("kn-sub-explain");
+    if (exp) {
+      const legend = '<p><strong>Green</strong> = everyday &amp; code-mixed clean clips (<code>KN01 to 10</code>). <strong>Red</strong> = robotic synthetic eSpeak stress tests (<code>KN11 to 30</code>). <strong>Orange</strong> = real human Kannada with noise (<code>SLR79</code>).</p>';
+      if (f === "itn_acc") {
+        exp.innerHTML =
+          '<span class="ft-label">How to read this (ITN)</span>' + legend +
+          '<p><strong>What it shows:</strong> Every dedicated model performs far better on noisy human Kannada (orange: <strong>89.6% to 94.1%</strong>) than on robotic eSpeak (red: <strong>22% to 50%</strong>). Notice the leap from general Gemini 3.8 Flash (<code>64.6%</code>) to <strong>Gemini Transcribe 1 (90.8%)</strong> and <strong>Gemini 3.5 Transcribe (89.6%)</strong>. Asterisk (*) marks Nemotron as diagnostic only.</p>';
+      } else if (f === "strict_acc") {
+        exp.innerHTML =
+          '<span class="ft-label">How to read this (Strict raw)</span>' + legend +
+          '<p><strong>What it shows:</strong> Without number formatting or cleanup, <strong>ElevenLabs leads noisy human Kannada (91.1%)</strong>, while <strong>Gemini Live</strong> is the only model that survives robotic eSpeak (<strong>67.0%</strong> vs. 19% to 45% for batch models). Try <code>Cleaned</code> above to see how LLM repair changes the red bars.</p>';
+      } else {
+        exp.innerHTML =
+          '<span class="ft-label">How to read this (After LLM cleanup)</span>' + legend +
+          '<p><strong>What it shows:</strong> Cleanup jumps <strong>MAI 2.5</strong> on robotic eSpeak from 19% raw to <strong>81.0%</strong> by guessing the intended Kannada phrase from context. That measures LLM language repair on distorted audio, not raw speech recognition accuracy.</p>';
+      }
+    }
+  }
+
+  /* Section 5B: Kannada native script share */
+  function renderKnScript() {
+    const svg = document.getElementById("kn-script-svg");
+    if (!svg) return;
+    svg.innerHTML = "";
+    const rows = DATA[state.knScript] || [];
+    const W = 420, H = Math.max(300, 66 + rows.length * 38), M = { l: 108, r: 44, t: 30, b: 34 }, pw = W - M.l - M.r, ph = H - M.t - M.b;
+    svg.setAttribute("viewBox", "0 0 " + W + " " + H);
+    [[96, "#7c3aed", "■ Raw Kannada script"], [246, "#2563eb", "■ After Gemini"]].forEach(([x, c, t]) => {
+      const tx = svgEl("text", { x, y: 16, "font-size": "10", "font-weight": "700", fill: c }, svg);
+      tx.textContent = t;
+    });
+    [0, 25, 50, 75, 100].forEach((v) => {
+      const x = M.l + (v / 100) * pw;
+      svgEl("line", { x1: x, y1: M.t, x2: x, y2: M.t + ph, stroke: "#f1f5f9" }, svg);
+      const t = svgEl("text", { x, y: M.t + ph + 16, "text-anchor": "middle", "font-size": "10", "font-family": "ui-monospace,monospace", fill: "#64748b" }, svg);
+      t.textContent = v + "%";
+    });
+    const step = ph / rows.length;
+    rows.forEach((r, i) => {
+      const mm = modelMeta(r.id), isDiag = r.rankable === false, y = M.t + step * i + step / 2;
+      const lbl = svgEl("text", { x: M.l - 8, y: y + 4, "text-anchor": "end", "font-size": "11", "font-weight": "600", fill: isDiag ? "#6b21a8" : "#0f172a" }, svg);
+      lbl.textContent = mm.short + (isDiag ? " *" : "");
+      const drawPair = (pct, dy, tag, col) => {
+        const w = ((pct || 0) / 100) * pw;
+        svgEl("rect", { x: M.l, y: y + dy, width: pw, height: 10, rx: 2, fill: "#e2e8f0" }, svg);
+        if (w > 0) svgEl("rect", { x: M.l, y: y + dy, width: w, height: 10, rx: 2, fill: col }, svg);
+        const t = svgEl("text", { x: M.l + pw + 5, y: y + dy + 8.5, "font-size": "9", "font-family": "ui-monospace,monospace", fill: "#334155" }, svg);
+        t.textContent = tag + " " + (pct || 0).toFixed(0) + "%";
+      };
+      drawPair(r.kn_raw, -11, "R", "#7c3aed");
+      if (r.kn_cln != null) {
+        drawPair(r.kn_cln, 2, "C", "#2563eb");
+      } else {
+        const na = svgEl("text", { x: M.l + 4, y: y + 10.5, "font-size": "9", "font-family": "ui-monospace,monospace", fill: "#64748b" }, svg);
+        na.textContent = "No cleanup pass";
+      }
+    });
+
+    const exp = document.getElementById("kn-script-explain");
+    if (exp) {
+      if (state.knScript === "kannada_noisy") {
+        exp.innerHTML =
+          '<span class="ft-label">Why these bars look full</span>' +
+          '<p>This checks whether models output real Kannada letters instead of English transliteration or another script. <strong>Purple (R)</strong> is raw output; <strong>Blue (C)</strong> is after cleanup.</p>' +
+          '<p><strong>Takeaway:</strong> On real noisy human Kannada (<code>SLR79</code>), <strong>7 of 8 models hit 100% native Kannada script</strong> (even undocumented Nemotron hits 95% raw, 100% cleaned). <strong>Click <code>Clean KN (6)</code> above</strong> to see where script fidelity actually breaks.</p>';
+      } else {
+        exp.innerHTML =
+          '<span class="ft-label">Where script fidelity breaks</span>' +
+          '<p>On clean Kannada (which mixes natural speech and eSpeak), undocumented <strong>Nemotron collapses to 0% Kannada script</strong> (outputting Latin guesses and Telugu script) and reaches only <strong>28%</strong> even after cleanup.</p>' +
+          '<p><strong>Takeaway:</strong> <strong>Sarvam</strong> and <strong>Gemini Live</strong> stay locked at <strong>100%</strong>, and ElevenLabs holds <strong>98%</strong>. Always verify official language support before routing Indic calls.</p>';
+      }
+    }
+  }
+
+  /* Section 6: Unicode-safe LCS word diff + Clip Inspector */
+  const tokenize = (s) =>
+    String(s || "")
+      .normalize("NFC")
+      .replace(/[\u200c\u200d\ufeff]/g, "")
+      .toLowerCase()
+      .split(/[^\p{L}\p{N}\p{M}]+/u)
+      .filter(Boolean);
+
+  function wordDiff(ref, hyp) {
+    const a = tokenize(ref), b = tokenize(hyp);
+    if (!b.length) return '<span class="diff-del">[empty output: ' + a.length + " expected words missing]</span>";
+    if (a.length * b.length > 2600) {
+      const bs = new Set(b);
+      return a.map((w) => (bs.has(w) ? '<span class="diff-ok">' + esc(w) + "</span>" : '<span class="diff-del">' + esc(w) + "</span>")).join(" ");
+    }
+    const m = a.length, n = b.length;
+    const dp = Array.from({ length: m + 1 }, () => new Uint16Array(n + 1));
+    for (let i = m - 1; i >= 0; i--) {
+      for (let j = n - 1; j >= 0; j--) {
+        dp[i][j] = a[i] === b[j] ? 1 + dp[i + 1][j + 1] : Math.max(dp[i + 1][j], dp[i][j + 1]);
+      }
+    }
+    let i = 0, j = 0;
+    const out = [];
+    while (i < m && j < n) {
+      if (a[i] === b[j]) {
+        out.push('<span class="diff-ok">' + esc(b[j]) + "</span>");
+        i++;
+        j++;
+      } else if (dp[i + 1][j] >= dp[i][j + 1]) {
+        out.push('<span class="diff-del">' + esc(a[i++]) + "</span>");
+      } else {
+        out.push('<span class="diff-ins">' + esc(b[j++]) + "</span>");
+      }
+    }
+    while (i < m) out.push('<span class="diff-del">' + esc(a[i++]) + "</span>");
+    while (j < n) out.push('<span class="diff-ins">' + esc(b[j++]) + "</span>");
+    return out.join(" ");
+  }
+
+  function clipStats(c) {
+    const rankW = [], allW = [];
+    for (const mm of DATA.models) {
+      const d = c.m[mm.id];
+      if (!d || d.u || d.ws == null) continue;
+      allW.push(d.ws);
+      if (!(c.loc === "kn-IN" && mm.id === "openrouter-nemotron-transcribe")) rankW.push(d.ws);
+    }
+    return {
+      meanW: rankW.length ? rankW.reduce((a, b) => a + b, 0) / rankW.length : 0,
+      spread: allW.length > 1 ? Math.max(...allW) - Math.min(...allW) : 0,
+    };
+  }
+
+  function renderClips() {
+    const wrap = document.getElementById("clips-container");
+    if (!wrap) return;
+    const list = (DATA.sample_clips || []).filter((c) => {
+      if (state.clipLang !== "all" && c.loc !== state.clipLang) return false;
+      if (state.clipCond !== "all" && c.ds !== state.clipCond) return false;
+      const { meanW, spread } = clipStats(c);
+      if (state.clipCat === "disagree" && spread < 20) return false;
+      if (state.clipCat === "high_err" && meanW <= 25) return false;
+      if (state.clipCat === "itn_trap" && c.tag !== "itn_trap" && c.tag !== "codemix") return false;
+      if (state.clipCat === "kn_quirk" && !["script", "espeak", "hallucination", "nemotron_native", "unavailable", "failed"].includes(c.tag)) return false;
+      return true;
+    });
+    const lbl = document.getElementById("clip-count-lbl");
+    if (lbl) lbl.textContent = "Showing " + list.length + " of " + (DATA.sample_clips || []).length + " clips" + (state.clipPass === "itn" ? " (diff vs. raw ref, WER shown is ITN)" : "");
+    if (!list.length) {
+      wrap.innerHTML = '<p class="clip-empty">No clips match those filters.</p>';
+      return;
+    }
+    const tagMap = {
+      itn_trap: ["ITN trap", "b-en"],
+      espeak: ["eSpeak diagnostic", "b-warn"],
+      script: ["Script mismatch", "b-kn"],
+      hallucination: ["0 dB / rain noise", "b-danger"],
+      high_error: ["High error", "b-danger"],
+      nemotron_native: ["Nemotron native KN", "b-kn"],
+      codemix: ["Code-mixed", "b-kn"],
+      unavailable: ["Unavailable slot", "b-danger"],
+      failed: ["Failed output", "b-danger"],
+    };
+    wrap.innerHTML = list
+      .map((c, idx) => {
+        const { meanW } = clipStats(c);
+        const [tLbl, tCls] = tagMap[c.tag] || ["Clip", "b-ink"];
+        const rowsHtml = (DATA.models || [])
+          .map((mm) => {
+            const d = c.m[mm.id];
+            const isDiag = c.loc === "kn-IN" && mm.id === "openrouter-nemotron-transcribe";
+            if (!d) {
+              if (c.ds === "clean" && (mm.id === "google-gemini-transcribe-1" || mm.id === "openrouter-gemini-3-5-transcribe")) {
+                return "";
+              }
+              if (c.ds === "noisy" && c.id === "KN15" && mm.id === "openrouter-gemini") {
+                return '<div class="clip-row unavail"><div class="clip-row-top"><strong>' + esc(mm.name) + '</strong><span class="badge b-ink">Not in legacy sample</span></div></div>';
+              }
+              return '<div class="clip-row unavail"><div class="clip-row-top"><strong>' + esc(mm.name) + '</strong><span class="badge b-danger">Unavailable in main run (not backfilled)</span></div></div>';
+            }
+            if (d.u) {
+              return '<div class="clip-row unavail"><div class="clip-row-top"><strong>' + esc(mm.name) + '</strong><span class="badge b-danger">Unavailable in main run (not backfilled)</span></div></div>';
+            }
+            const noCln = state.clipPass === "cln" && d.wc == null && mm.transport === "live_websocket";
+            const txt = state.clipPass === "raw" ? d.r : state.clipPass === "itn" ? d.i || d.r : d.c || d.r;
+            const wer = state.clipPass === "raw" ? d.ws : state.clipPass === "itn" ? d.wi : (noCln ? d.ws : d.wc);
+            const totCost = (d.su || 0) + (mm.transport === "live_websocket" ? 0 : (c.lid_u || 0) / 5) + (d.cu || 0);
+            const badges = [];
+            if (isDiag) badges.push('<span class="badge b-warn">Diagnostic</span>');
+            if (mm.transport === "live_websocket") badges.push('<span class="badge b-en">Streaming</span>');
+            if (noCln) badges.push('<span class="badge b-ink">No cleanup (showing raw)</span>');
+            if (d.e) badges.push('<span class="badge b-danger">' + esc(d.e) + "</span>");
+            if (d.fb) badges.push('<span class="badge b-ink">Rate fallback</span>');
+            return (
+              '<div class="clip-row' + (isDiag ? " diag" : "") + '">' +
+              '  <div class="clip-row-top">' +
+              '    <div class="clip-model"><span class="swatch" style="background:' + esc(mm.color) + '"></span><strong>' + esc(mm.name) + "</strong>" + badges.join("") + "</div>" +
+              '    <div class="clip-metrics">' +
+              '      <span class="wer-val ' + (wer === 0 ? "ok" : wer > 25 ? "bad" : "") + '">WER ' + (wer != null ? wer.toFixed(1) + "%" : "n/a") + "</span>" +
+              "      <span>STT " + (d.ms != null ? d.ms + " ms" : "withheld") + "</span>" +
+              "      <span>" + fmtUSD(totCost, 5) + "</span>" +
+              "    </div>" +
+              "  </div>" +
+              '  <div class="diff-box">' + wordDiff(c.ref, txt) + "</div>" +
+              "</div>"
+            );
+          })
+          .join("");
+        const open = idx === 0;
+        return (
+          '<div class="clip-card">' +
+          '  <button type="button" class="clip-head" aria-expanded="' + open + '">' +
+          '    <div class="clip-head-left">' +
+          '      <span class="clip-id">' + esc(c.id) + "</span>" +
+          '      <span class="badge ' + (c.loc === "en-IN" ? "b-en" : "b-kn") + '">' + esc(c.loc) + "</span>" +
+          '      <span class="badge ' + (c.ds === "clean" ? "b-clean" : "b-noisy") + '">' + (c.ds === "clean" ? "Clean" : "Noisy · " + esc(c.noise) + (c.snr != null ? " " + c.snr + " dB" : "")) + "</span>" +
+          '      <span class="badge ' + tCls + '">' + esc(tLbl) + "</span>" +
+          (meanW > 25 ? '<span class="badge b-danger">Mean WER ' + meanW.toFixed(1) + "%</span>" : "") +
+          '      <span class="clip-preview">' + esc(c.ref) + "</span>" +
+          "    </div>" +
+          '    <span class="clip-dur">' + c.dur + "s " + (open ? "▾" : "▸") + "</span>" +
+          "  </button>" +
+          '  <div class="clip-body" style="display:' + (open ? "block" : "none") + '">' +
+          '    <div class="clip-ref"><div class="clip-ref-head"><strong>Audited reference · Shared LID ' + c.lid_ms + ' ms</strong><a class="clip-deep-link" href="/insights/english-kannada-stt-benchmark/clips/#' + esc(c.ds + "-" + c.id) + '">Open full page link ↗</a></div>' + esc(c.ref) + "</div>" +
+          rowsHtml +
+          "  </div>" +
+          "</div>"
+        );
+      })
+      .join("");
+
+    wrap.querySelectorAll(".clip-head").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const body = btn.nextElementSibling;
+        const isOpen = body.style.display !== "none";
+        body.style.display = isOpen ? "none" : "block";
+        btn.setAttribute("aria-expanded", String(!isOpen));
+      });
+    });
+  }
+
+  /* Checklist persistence */
+  const chks = [...document.querySelectorAll("#checklist input[type=checkbox]")];
+  const updChk = () => {
+    const n = chks.filter((c) => c.checked).length;
+    const st = document.getElementById("chk-status");
+    if (st) st.textContent = n + " of " + chks.length + " checks completed";
+    try {
+      localStorage.setItem("lv-stt-chk-v1", JSON.stringify(chks.map((c) => c.checked)));
+    } catch (_) {}
+  };
+  try {
+    const saved = JSON.parse(localStorage.getItem("lv-stt-chk-v1") || "[]");
+    chks.forEach((c, i) => (c.checked = !!saved[i]));
+  } catch (_) {}
+  chks.forEach((c) => c.addEventListener("change", updChk));
+  updChk();
+
+  /* Bind controls */
+  const clearPresets = () => document.querySelectorAll(".preset-btn").forEach((x) => x.classList.remove("active"));
+  bindSeg("ctrl-lang", (v) => { state.lang = v; clearPresets(); renderPareto(); });
+  bindSeg("ctrl-cond", (v) => { state.cond = v; clearPresets(); renderPareto(); });
+  bindSeg("ctrl-pass", (v) => { state.pass = v; clearPresets(); renderPareto(); });
+  bindSeg("ctrl-lat", (v) => { state.lat = v; clearPresets(); renderPareto(); });
+  bindSeg("ctrl-en-sub", (v) => { state.enSub = v; renderEnSub(); });
+  bindSeg("ctrl-cost-slice", (v) => { state.costSlice = v; renderCost(); });
+  bindSeg("ctrl-cost-mode", (v) => { state.costMode = v; renderCost(); });
+  bindSeg("ctrl-kn-pass", (v) => { state.knPass = v; renderKnSub(); });
+  bindSeg("ctrl-kn-script", (v) => { state.knScript = v; renderKnScript(); });
+  bindSeg("clip-cat", (v) => { state.clipCat = v; renderClips(); });
+  bindSeg("clip-lang", (v) => { state.clipLang = v; renderClips(); });
+  bindSeg("clip-cond", (v) => { state.clipCond = v; renderClips(); });
+  bindSeg("clip-pass", (v) => { state.clipPass = v; renderClips(); });
+
+  /* Figure 3B: Artificial Analysis snapshot toggle */
+  bindSeg("ctrl-aa-mode", (v) => {
+    const img = document.getElementById("aa-shot-img");
+    const cap = document.getElementById("aa-shot-cap");
+    if (!img || !cap) return;
+    if (v === "streaming") {
+      img.src = "/images/research/stt-benchmark/aa-stt-streaming.png";
+      img.alt = "Artificial Analysis Speech to Text Streaming Leaderboard snapshot showing AA-WER Streaming Index, Latency, and Price";
+      cap.innerHTML = 'Snapshot of the <a href="https://artificialanalysis.ai/speech-to-text/streaming" target="_blank" rel="noopener noreferrer">Artificial Analysis Streaming STT leaderboard ↗</a>. Lower AA-WER and latency are better; price is USD per 1,000 audio minutes.';
+    } else {
+      img.src = "/images/research/stt-benchmark/aa-stt-non-streaming.png";
+      img.alt = "Artificial Analysis Speech to Text Non-streaming Leaderboard snapshot showing AA-WER Index, Speed Factor, and Price";
+      cap.innerHTML = 'Snapshot of the <a href="https://artificialanalysis.ai/speech-to-text/non-streaming" target="_blank" rel="noopener noreferrer">Artificial Analysis Non-streaming STT leaderboard ↗</a>. Lower AA-WER is better; higher Speed Factor is faster; price is USD per 1,000 audio minutes.';
+    }
+  });
+
+  renderStage();
+  renderPareto();
+  renderEnSub();
+  renderEnRtf();
+  renderCost();
+  renderKnSub();
+  renderKnScript();
+  renderClips();
+})();
+</script>
+
+<style is:global>
+  .bench-article {
+    --bg: #08101f;
+    --surface: #0d1729;
+    --surface-2: #121d32;
+    --line: #273149;
+    --ink: #e8edff;
+    --muted: #a6aec5;
+    --violet: #a9abff;
+    --violet-2: #7c80ff;
+    --cyan: #86d2ff;
+    --green: #8ddfc7;
+    --amber: #ffb783;
+    --red: #ff9e9e;
+    --serif: 'Hanken Grotesk', sans-serif;
+    --body: 'Geist', sans-serif;
+    --mono: 'DM Mono', ui-monospace, monospace;
+    background: var(--bg);
+    color: var(--ink);
+    font: 16.5px/1.7 var(--body);
+    overflow-wrap: break-word;
+  }
+  .bench-progress { position: fixed; top: 0; left: 0; right: 0; height: 3px; z-index: 90; pointer-events: none; }
+  .bench-progress span { display: block; width: 0; height: 100%; background: linear-gradient(90deg, #86d2ff, #7c80ff, #8ddfc7); }
+
+  .bench-hero { min-height: 600px; position: relative; overflow: hidden; display: flex; align-items: flex-end; border-bottom: 1px solid var(--line); background: #08101f; }
+  .bench-hero > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center; filter: saturate(.92) contrast(1.04); }
+  .bench-hero-wash { position: absolute; inset: 0; background: linear-gradient(90deg, #08101f 0%, rgba(8,16,31,.94) 38%, rgba(8,16,31,.62) 68%, rgba(8,16,31,.24) 100%), linear-gradient(0deg, #08101f 0%, transparent 48%); }
+  .bench-hero-grid { position: absolute; inset: 0; background-image: linear-gradient(rgba(160, 170, 200, 0.04) 1px, transparent 1px), linear-gradient(90deg, rgba(160, 170, 200, 0.04) 1px, transparent 1px); background-size: 40px 40px; mask-image: linear-gradient(180deg, #000, transparent 88%); }
+  .bench-hero-inner { width: min(1280px, 100%); margin: auto; padding: 62px clamp(20px, 5vw, 72px) 62px; position: relative; }
+  .bench-article .signal-strip { width: min(1280px, 100%); margin: auto; display: grid; grid-template-columns: repeat(3, 1fr); padding: 0 clamp(20px, 5vw, 72px); border-bottom: 1px solid var(--line); }
+  .bench-article .signal-strip > div { padding: 30px 28px 32px 0; display: grid; grid-template-columns: 34px 1fr; grid-template-rows: auto auto; column-gap: 10px; }
+  .bench-article .signal-strip > div + div { border-left: 1px solid var(--line); padding-left: 28px; }
+  .bench-article .signal-strip span { grid-row: 1 / 3; font: 500 12px/1.3 var(--mono); color: var(--violet); }
+  .bench-article .signal-strip strong { font: 600 15px/1.35 var(--serif); color: #f0f3ff; }
+  .bench-article .signal-strip small { font-size: 13.5px; line-height: 1.5; color: var(--muted); margin-top: 5px; }
+  .bench-article .central-quote { margin: 0 0 22px; padding: 30px 32px 26px 34px; border: 1px solid rgba(124,128,255,.38); border-left: 4px solid var(--violet-2); border-radius: 14px; background: linear-gradient(135deg, rgba(124,128,255,.14), rgba(134,210,255,.06) 55%, rgba(13,23,41,.92)); }
+  .bench-article .central-quote .cq-eyebrow { display: block; font: 500 10.5px/1 var(--mono); letter-spacing: .16em; text-transform: uppercase; color: var(--cyan); margin-bottom: 12px; }
+  .bench-article .central-quote p { margin: 0; max-width: none; font: 600 clamp(22px, 2.8vw, 31px)/1.25 var(--serif); letter-spacing: -.025em; color: #f4f6ff; text-wrap: balance; }
+  .bench-article .central-quote footer { margin-top: 14px; padding-top: 12px; border-top: 1px solid rgba(169,171,255,.2); font: 400 14px/1.5 var(--body); color: #b8c2da; }
+  .bench-article .split-note { margin: 0 0 36px; padding: 14px 18px; border: 1px solid #2b3852; border-left: 3px solid var(--green); border-radius: 10px; background: rgba(141,223,199,.05); font-size: 13.5px; line-height: 1.55; color: #c7d1e9; }
+  .bench-article .split-note strong { color: #f3f5ff; }
+  @media (max-width: 1060px) { .bench-article .signal-strip { grid-template-columns: 1fr; } .bench-article .signal-strip > div + div { border-left: 0; border-top: 1px solid var(--line); padding-left: 0; } }
+  .bench-article .hero-topline { display: flex; justify-content: space-between; gap: 20px; align-items: center; margin-bottom: 24px; }
+  .bench-article .back-link { display: inline-flex; gap: 8px; color: #bac3d8; text-decoration: none; font: 500 13px/1 var(--body); }
+  .bench-article .back-link:hover { color: var(--violet); }
+  .bench-article .journal-label { font: 500 10px/1 var(--mono); text-transform: uppercase; letter-spacing: 0.15em; color: var(--muted); }
+  .bench-article .journal-label span { padding: 0 10px; }
+  .bench-article .eyebrow { display: table; font: 500 10px/1 var(--mono); text-transform: uppercase; letter-spacing: 0.15em; color: var(--green); border-left: 2px solid var(--green); padding-left: 10px; margin: 0 0 18px; }
+  .bench-article h1 { font: 600 clamp(34px, 4.8vw, 60px)/1.07 var(--serif); letter-spacing: -0.035em; margin: 0; max-width: 980px; text-wrap: balance; }
+  .bench-article h1 span { color: var(--violet); }
+  .bench-article .hero-description { max-width: 760px; margin: 20px 0 26px; color: #c6cde0; font-size: clamp(17px, 1.8vw, 19.5px); line-height: 1.56; }
+  .bench-article .hero-meta { display: flex; gap: 13px; align-items: center; margin-bottom: 30px; }
+  .bench-article .author-mark { width: 40px; height: 40px; display: grid; place-items: center; border-radius: 50%; background: rgba(128, 131, 255, 0.16); border: 1px solid rgba(128, 131, 255, 0.38); font: 500 22px/1 var(--serif); color: var(--violet); }
+  .bench-article .hero-meta > div { display: flex; flex-direction: column; }
+  .bench-article .hero-meta strong { font-size: 14px; }
+  .bench-article .hero-meta span { font: 400 11.5px/1.5 var(--mono); color: var(--muted); }
+  .bench-article .hero-meta code { background: #121d32; border: 1px solid #2a3750; color: #c9e7ff; padding: 1px 5px; border-radius: 4px; font-size: 11px; }
+
+  .bench-article .kpi-strip { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; max-width: 980px; }
+  .bench-article .kpi-card { background: rgba(15, 26, 45, 0.85); border: 1px solid #2a3750; border-radius: 10px; padding: 16px 18px; }
+  .bench-article .kpi-val { font: 600 30px/1.1 var(--mono); color: #f4f6ff; letter-spacing: -0.03em; }
+  .bench-article .kpi-lbl { font: 600 13px/1.3 var(--serif); color: var(--cyan); margin-top: 6px; }
+  .bench-article .kpi-sub { font-size: 12px; color: var(--muted); margin-top: 3px; line-height: 1.4; }
+  .bench-article .hero-jump { margin-top: 22px; display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center; font-size: 14px; color: var(--muted); }
+  .bench-article .hero-jump a { color: var(--cyan); font-weight: 600; text-decoration: none; border-bottom: 1px solid rgba(134, 210, 255, 0.35); padding-bottom: 2px; }
+
+  .bench-article .reading-layout { width: min(1280px, 100%); margin: auto; display: grid; grid-template-columns: 220px minmax(0, 920px); gap: 48px; padding: 56px clamp(20px, 5vw, 72px) 96px; align-items: start; }
+  .bench-article .toc-sidebar { position: sticky; top: 96px; max-height: calc(100vh - 124px); overflow: auto; }
+  .bench-article .toc-label { display: block; font: 500 10px/1 var(--mono); letter-spacing: 0.15em; text-transform: uppercase; color: var(--violet); margin-bottom: 14px; }
+  .bench-article .article-toc ol, .bench-article .mobile-toc ol { list-style: none; margin: 0; padding: 0; }
+  .bench-article .article-toc li a { display: block; font-size: 12.5px; line-height: 1.4; color: #919bb5; text-decoration: none; padding: 8px 0 8px 10px; border-left: 2px solid rgba(39, 49, 73, 0.65); border-bottom: 1px solid rgba(39, 49, 73, 0.45); }
+  .bench-article .article-toc li a:hover { color: var(--ink); }
+  .bench-article .article-toc li a.active { color: var(--cyan); border-left-color: var(--cyan); font-weight: 600; }
+  .bench-article .toc-companion-link { display: block; margin-top: 18px; padding: 10px 12px; border: 1px solid rgba(134, 210, 255, 0.35); border-radius: 8px; background: rgba(134, 210, 255, 0.07); color: var(--cyan); font-size: 12px; font-weight: 600; text-decoration: none; }
+  .bench-article .toc-companion-link.toc-clips-link { margin-top: 8px; border-color: rgba(169, 171, 255, 0.38); background: rgba(169, 171, 255, 0.08); color: var(--violet); }
+  .bench-article a.clip-link { text-decoration: none; }
+  .bench-article a.clip-link code { border-color: rgba(134, 210, 255, 0.45); color: var(--cyan); transition: background 0.14s ease, border-color 0.14s ease; }
+  .bench-article a.clip-link:hover code { background: rgba(134, 210, 255, 0.16); border-color: var(--cyan); color: #ffffff; }
+  .bench-article a.all-clips-link { display: inline-flex; align-items: center; gap: 6px; margin-left: 6px; color: var(--cyan); font-weight: 600; text-decoration: none; border-bottom: 1px solid rgba(134, 210, 255, 0.4); }
+  .bench-article a.all-clips-link:hover { border-bottom-color: var(--cyan); color: #ffffff; }
+  .bench-article .toc-return { display: flex; gap: 10px; align-items: center; font-size: 12px; color: var(--violet); text-decoration: none; padding: 16px 0 4px; }
+  .bench-article .mobile-toc { display: none; }
+
+  .bench-article .bench-main { min-width: 0; }
+  .bench-article .bench-sec { margin-top: 52px; scroll-margin-top: 96px; }
+  .bench-article .bench-main > .bench-sec:first-of-type { margin-top: 0; }
+  .bench-article h2 { font: 600 clamp(24px, 2.8vw, 31px)/1.2 var(--serif); letter-spacing: -0.025em; margin: 0 0 14px; padding-bottom: 10px; border-bottom: 1px solid var(--line); color: var(--ink); }
+  .bench-article h2 .sec-num { font: 500 0.72em/1 var(--mono); color: var(--violet); margin-right: 10px; }
+  .bench-article h3 { font: 600 19px/1.3 var(--serif); margin: 28px 0 10px; color: #f1f3ff; }
+  .bench-article p { color: #b9c1d5; margin: 0 0 16px; max-width: 74ch; }
+  .bench-article p strong { color: #f1f3ff; }
+  .bench-article code { font: 400 0.86em/1.2 var(--mono); color: #c9e7ff; background: #121d32; border: 1px solid #2a3750; border-radius: 4px; padding: 1px 5px; }
+
+  /* Plain-English Metric Guide */
+  .bench-article .metric-guide-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin-top: 18px; }
+  .bench-article .mg-card { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 16px; }
+  .bench-article .mg-tag { display: inline-block; font: 500 10px/1 var(--mono); text-transform: uppercase; letter-spacing: 0.1em; color: var(--cyan); margin-bottom: 8px; }
+  .bench-article .mg-card h3 { margin: 0 0 6px; font-size: 16px; }
+  .bench-article .mg-card p { font-size: 13.5px; line-height: 1.52; margin: 0 0 10px; }
+  .bench-article .mg-ex { font: 500 11.5px/1.4 var(--mono); color: var(--green); border-top: 1px dashed var(--line); padding-top: 8px; }
+
+  /* Callouts */
+  .bench-article .callout { border: 1px solid var(--line); border-left: 4px solid var(--cyan); border-radius: 10px; padding: 16px 20px; margin: 20px 0; background: var(--surface); }
+  .bench-article .callout h4 { margin: 0 0 8px; font: 600 12.5px/1.3 var(--mono); text-transform: uppercase; letter-spacing: 0.06em; color: var(--cyan); }
+  .bench-article .callout p { font-size: 14.3px; line-height: 1.6; max-width: none; margin: 0 0 8px; }
+  .bench-article .callout p:last-child { margin-bottom: 0; }
+  .bench-article .callout.warn { border-left-color: var(--amber); background: rgba(255, 183, 131, 0.05); }
+  .bench-article .callout.warn h4 { color: var(--amber); }
+  .bench-article .callout.danger { border-left-color: var(--red); background: rgba(255, 158, 158, 0.05); }
+  .bench-article .callout.danger h4 { color: var(--red); }
+  .bench-article .callout.kn { border-left-color: var(--violet); background: rgba(169, 171, 255, 0.06); }
+  .bench-article .callout.kn h4 { color: var(--violet); }
+
+  /* Cards and Controls */
+  .bench-article .bench-card { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 20px; margin: 20px 0; }
+  .bench-article .card-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; flex-wrap: wrap; margin-bottom: 14px; }
+  .bench-article .card-title { font: 600 16px/1.3 var(--serif); color: #f3f5ff; margin: 0; }
+  .bench-article .card-sub { font-size: 13px; color: var(--muted); margin: 3px 0 0; }
+  .bench-article .fig-cap { font-size: 12.8px; color: var(--muted); margin: 12px 0 0; padding-top: 10px; border-top: 1px dashed var(--line); max-width: none; line-height: 1.55; }
+  .bench-article .fig-takeaway { margin-top: 14px; padding: 14px 16px; border: 1px solid #2b3852; border-left: 3px solid var(--cyan); border-radius: 8px; background: #101b30; }
+  .bench-article .fig-takeaway .ft-label { display: block; font: 600 10px/1.2 var(--mono); text-transform: uppercase; letter-spacing: 0.1em; color: var(--cyan); margin-bottom: 6px; }
+  .bench-article .fig-takeaway p { margin: 0 0 6px; font-size: 12.8px; line-height: 1.52; color: #c4cee5; max-width: none; }
+  .bench-article .fig-takeaway p:last-child { margin-bottom: 0; }
+  .bench-article .fig-takeaway strong { color: #f3f5ff; }
+  .bench-article .fig-takeaway code { font-size: 11px; padding: 1px 4px; }
+  .bench-article .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; margin: 20px 0; }
+  .bench-article .grid-2 > .bench-card { margin: 0; }
+  @media (min-width: 761px) {
+    .bench-article .grid-2 { row-gap: 0; grid-template-rows: auto auto auto; }
+    .bench-article .grid-2 > .bench-card { display: grid; grid-row: span 3; grid-template-rows: subgrid; align-content: start; }
+    .bench-article .grid-2 > .bench-card .card-head { margin-bottom: 14px; align-content: flex-start; }
+    .bench-article .grid-2 > .bench-card .svg-wrap { display: flex; align-items: center; }
+    .bench-article .grid-2 > .bench-card .svg-wrap svg { flex: 1 1 auto; min-width: 0; }
+    .bench-article .grid-2 > .bench-card .fig-takeaway { display: flex; flex-direction: column; justify-content: flex-start; }
+  }
+
+  .bench-article .preset-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 12px; padding-bottom: 12px; border-bottom: 1px dashed var(--line); }
+  .bench-article .preset-btn { border: 1px solid #354463; background: #121d32; color: #dbe4ff; padding: 6px 12px; border-radius: 999px; font-size: 12.5px; font-weight: 600; cursor: pointer; transition: all 0.15s ease; }
+  .bench-article .preset-btn:hover { border-color: var(--cyan); color: #fff; }
+  .bench-article .preset-btn.active { background: var(--cyan); border-color: var(--cyan); color: #08101f; }
+
+  .bench-article .controls { display: flex; flex-wrap: wrap; gap: 10px 14px; align-items: center; margin-bottom: 14px; }
+  .bench-article .ctrl-group { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+  .bench-article .seg-lbl { font: 600 10.5px/1 var(--mono); text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); }
+  .bench-article .seg { display: inline-flex; flex-wrap: wrap; gap: 2px; padding: 3px; background: #0a1222; border: 1px solid #2b3852; border-radius: 8px; }
+  .bench-article .seg button { border: 0; background: transparent; color: #b5bfd8; padding: 5px 10px; border-radius: 6px; font-size: 12px; font-weight: 600; cursor: pointer; transition: all 0.14s ease; white-space: nowrap; }
+  .bench-article .seg button:hover { color: #f3f5ff; }
+  .bench-article .seg button.active { background: #263553; color: #ffffff; }
+
+  .bench-article .slice-note { background: #111c32; border: 1px solid #2e3e5d; border-left: 3px solid var(--cyan); border-radius: 8px; padding: 10px 14px; font-size: 13px; line-height: 1.5; color: #c7d1e9; margin-bottom: 14px; }
+  .bench-article .slice-note strong { color: #f3f5ff; }
+
+  /* SVG Canvas wrapper (keeps crisp light-canvas chart colors under light-theme-preview!) */
+  .bench-article .svg-wrap { position: relative; z-index: 20; background: #ffffff; border: 1px solid #e2e8f0; border-radius: 10px; padding: 10px 10px 6px; overflow: visible; }
+  .bench-article .svg-wrap svg { display: block; width: 100%; height: auto; }
+  html.light-theme-preview .bench-article .svg-wrap { filter: invert(1) hue-rotate(180deg); }
+  html.light-theme-preview .bench-article .svg-wrap svg { filter: none !important; }
+
+  /* Viewport-fixed tooltip portal rendered on document.body (zero filter / clip bugs) */
+  .bench-portal-tip { position: fixed; pointer-events: none; z-index: 9999; background: #0f172a; color: #f8fafc; border: 1px solid #334155; border-radius: 10px; padding: 11px 14px; font: 12px/1.5 'Geist', -apple-system, BlinkMacSystemFont, sans-serif; min-width: 248px; max-width: 310px; visibility: hidden; box-shadow: 0 14px 34px rgba(2, 6, 23, 0.42); }
+  .bench-portal-tip.show { visibility: visible; }
+  .bench-portal-tip strong { display: block; color: #ffffff; margin-bottom: 5px; font-size: 12.5px; }
+  .bench-portal-tip .tip-row { display: flex; justify-content: space-between; gap: 16px; font-family: 'DM Mono', ui-monospace, monospace; font-size: 11px; color: #cbd5e1; white-space: nowrap; }
+  .bench-portal-tip .tip-hint { margin-top: 6px; padding-top: 6px; border-top: 1px solid #334155; font-size: 11px; color: #7dd3fc; font-weight: 600; }
+
+  /* Hide legacy inline tip shells (portal renders cleanly on body) */
+  .bench-article .chart-tip { display: none; }
+
+  /* Pareto dot transitions and animated selection pulse */
+  .bench-article .pareto-pt { cursor: pointer; transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1); outline: none; }
+  .bench-article .pareto-pt .sel-ring { opacity: 0; transform-origin: center; }
+  .bench-article .pareto-pt.is-selected .sel-ring { opacity: 0.7; animation: selPulse 1.8s ease-out infinite; }
+  @keyframes selPulse {
+    0% { r: 12; opacity: 0.85; stroke-width: 2.6; }
+    100% { r: 24; opacity: 0; stroke-width: 1; }
+  }
+  @keyframes pulseDash { to { stroke-dashoffset: -28; } }
+  @keyframes waveShift { 0% { transform: translateX(0); } 100% { transform: translateX(-48px); } }
+  .bench-article .anim-dash { stroke-dasharray: 6 8; animation: pulseDash 1.4s linear infinite; }
+  .bench-article .wave-move { animation: waveShift 4s linear infinite; }
+  .bench-article .wave-move-fast { animation: waveShift 1.9s linear infinite; }
+
+  /* Stage node interaction */
+  .bench-article .stage-node { cursor: pointer; }
+  .bench-article .stage-node:hover rect.node-bg { stroke: #0f172a; stroke-width: 2; }
+  .bench-article .stage-node.selected rect.node-bg { stroke: #2563eb; stroke-width: 2.6; fill: #eff6ff; }
+  .bench-article .stage-detail { margin-top: 14px; background: #121d32; border: 1px solid #2c3b57; border-radius: 10px; padding: 16px 18px; }
+  .bench-article .stage-detail h4 { margin: 0 0 6px; font: 600 15.5px/1.3 var(--serif); color: #f3f5ff; }
+  .bench-article .stage-detail p { font-size: 13.8px; max-width: none; margin: 0 0 10px; }
+  .bench-article .stage-formula { background: #0a1222; border: 1px solid #2a3750; border-radius: 6px; padding: 8px 12px; font: 500 12px/1.4 var(--mono); color: #c9e7ff; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px; }
+  .bench-article .stage-formula span { color: var(--muted); }
+  .bench-article .stage-ex { margin-top: 10px; display: grid; grid-template-columns: 140px 1fr; gap: 6px 12px; font-size: 13px; background: #0e182b; border: 1px solid #26344f; border-radius: 8px; padding: 12px; }
+  .bench-article .stage-ex .lbl { font: 600 11px/1.4 var(--mono); color: var(--cyan); }
+  .bench-article .stage-ex .strong-val { color: #f3f5ff; font-weight: 600; }
+
+  /* Animated Click Explainer Box below Pareto Chart */
+  @keyframes explainerReveal {
+    0% { opacity: 0; transform: translateY(10px) scale(0.99); }
+    100% { opacity: 1; transform: translateY(0) scale(1); }
+  }
+  @keyframes barGrow {
+    from { transform: scaleX(0); }
+    to { transform: scaleX(1); }
+  }
+  .bench-article .re-anim { animation: explainerReveal 0.34s cubic-bezier(0.22, 1, 0.36, 1) both; }
+  .bench-article .pareto-explainer { margin-top: 16px; border: 1px solid rgba(134, 210, 255, 0.38); border-radius: 12px; background: #0f1a2d; padding: 20px; color: #e8edff; }
+  html.light-theme-preview .bench-article .pareto-explainer { filter: invert(1) hue-rotate(180deg); }
+  .bench-article .exp-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; flex-wrap: wrap; margin-bottom: 12px; }
+  .bench-article .exp-identity { display: flex; align-items: center; gap: 12px; }
+  .bench-article .exp-dot { width: 16px; height: 16px; border-radius: 50%; flex-shrink: 0; border: 2px solid #ffffff; }
+  .bench-article .exp-title-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+  .bench-article .exp-title-row h3 { margin: 0; font: 600 20px/1.2 var(--serif); color: #f5f7ff; }
+  .bench-article .exp-sub { font: 400 11.5px/1.4 var(--mono); color: #a6aec5; }
+  .bench-article .exp-badge { display: inline-block; padding: 2px 9px; border-radius: 999px; font: 600 11px/1.3 var(--body); }
+  .bench-article .exp-badge.pareto { background: rgba(141, 223, 199, 0.16); color: #8ddfc7; border: 1px solid rgba(141, 223, 199, 0.42); }
+  .bench-article .exp-badge.trade { background: rgba(134, 210, 255, 0.14); color: #86d2ff; border: 1px solid rgba(134, 210, 255, 0.36); }
+  .bench-article .exp-badge.diag { background: rgba(255, 183, 131, 0.16); color: #ffb783; border: 1px solid rgba(255, 183, 131, 0.42); }
+  .bench-article .exp-nav { display: flex; gap: 6px; }
+  .bench-article .exp-step { border: 1px solid #354566; background: #14223a; color: #dce4f9; padding: 5px 10px; border-radius: 7px; font-size: 12px; font-weight: 600; cursor: pointer; }
+  .bench-article .exp-step:hover { border-color: #86d2ff; color: #fff; }
+  .bench-article .exp-story { margin: 0 0 16px; font-size: 14.5px; line-height: 1.6; color: #d5def4; max-width: none; }
+  .bench-article .exp-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+  .bench-article .exp-tile { background: #14223a; border: 1px solid #2b3b5a; border-radius: 10px; padding: 14px 16px; }
+  .bench-article .exp-tile-lbl { display: block; font: 500 10px/1.2 var(--mono); text-transform: uppercase; letter-spacing: 0.1em; color: #96a4c5; margin-bottom: 6px; }
+  .bench-article .exp-big { font: 600 22px/1.2 var(--mono); color: #f6f8ff; margin-bottom: 10px; }
+  .bench-article .exp-big small { font-size: 12px; color: #a6aec5; font-weight: 500; }
+  .bench-article .mini-bars { display: grid; gap: 6px; }
+  .bench-article .mb-row { display: grid; grid-template-columns: 44px 1fr 48px; align-items: center; gap: 8px; font-size: 11.5px; color: #c4cee5; }
+  .bench-article .mb-row b { font-family: var(--mono); text-align: right; color: #f4f6ff; font-size: 11px; }
+  .bench-article .mb-track { height: 7px; border-radius: 999px; background: #0a1324; overflow: hidden; }
+  .bench-article .mb-fill { height: 100%; border-radius: 999px; transform-origin: left center; animation: barGrow 0.45s cubic-bezier(0.22, 1, 0.36, 1) both; }
+  .bench-article .mb-fill.s { background: #86d2ff; }
+  .bench-article .mb-fill.i { background: #8ddfc7; }
+  .bench-article .mb-fill.c { background: #ffb783; }
+  .bench-article .speed-meter { margin-bottom: 10px; }
+  .bench-article .sm-label { display: flex; justify-content: space-between; font-size: 11.5px; color: #b7c2dc; margin-bottom: 5px; }
+  .bench-article .exp-kv { font-size: 12.2px; color: #aeb9d3; margin-top: 4px; }
+  .bench-article .exp-kv strong { color: #f1f4ff; font-family: var(--mono); font-size: 11.5px; }
+  .bench-article .cost-split-bar { display: flex; height: 10px; border-radius: 999px; overflow: hidden; margin-bottom: 10px; background: #0a1324; }
+  .bench-article .cost-split-bar span { display: block; height: 100%; transform-origin: left center; animation: barGrow 0.45s cubic-bezier(0.22, 1, 0.36, 1) both; }
+  .bench-article .cs-stt { background: #8ddfc7; }
+  .bench-article .cs-lid { background: #86d2ff; }
+  .bench-article .cs-gem { background: #ffb783; }
+  .bench-article .exp-bullets { margin: 0; padding-left: 18px; font-size: 12.8px; color: #c7d1e9; line-height: 1.5; }
+  .bench-article .exp-bullets li { margin-bottom: 4px; }
+  .bench-article .exp-pills { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 14px; padding-top: 14px; border-top: 1px solid #263553; }
+  .bench-article .exp-pill { display: inline-flex; align-items: center; gap: 7px; border: 1px solid #304162; background: #14223a; color: #d3dcf3; padding: 6px 12px; border-radius: 999px; font-size: 12px; font-weight: 600; cursor: pointer; }
+  .bench-article .exp-pill:hover { border-color: #86d2ff; }
+  .bench-article .exp-pill.active { background: #e8edff; color: #08101f; border-color: #e8edff; }
+  .bench-article .exp-pill.diag { border-style: dashed; }
+
+  /* Badges */
+  .bench-article .badge { display: inline-flex; align-items: center; padding: 2px 8px; border-radius: 999px; font-size: 11px; font-weight: 600; border: 1px solid transparent; white-space: nowrap; }
+  .bench-article .b-ink { background: #182339; color: #d4ddf4; border-color: #2c3b57; }
+  .bench-article .b-en { background: rgba(134, 210, 255, 0.14); color: #86d2ff; border-color: rgba(134, 210, 255, 0.35); }
+  .bench-article .b-kn { background: rgba(169, 171, 255, 0.14); color: #b9bcff; border-color: rgba(169, 171, 255, 0.35); }
+  .bench-article .b-clean { background: rgba(141, 223, 199, 0.14); color: #8ddfc7; border-color: rgba(141, 223, 199, 0.35); }
+  .bench-article .b-noisy { background: rgba(255, 183, 131, 0.14); color: #ffb783; border-color: rgba(255, 183, 131, 0.38); }
+  .bench-article .b-warn { background: rgba(255, 183, 131, 0.14); color: #ffb783; border-color: rgba(255, 183, 131, 0.38); }
+  .bench-article .b-danger { background: rgba(255, 158, 158, 0.14); color: #ffabab; border-color: rgba(255, 158, 158, 0.38); }
+  .bench-article .swatch { width: 10px; height: 10px; border-radius: 50%; display: inline-block; flex-shrink: 0; border: 1px solid rgba(255, 255, 255, 0.5); }
+
+  /* Artificial Analysis comparison card */
+  .bench-article .aa-compare-card { margin-top: 22px; }
+  .bench-article .aa-shot-wrap { background: #0b0b0b; border: 1px solid #2b3852; border-radius: 10px; overflow: hidden; padding: 0; }
+  .bench-article .aa-shot-wrap img { display: block; width: 100%; height: auto; border-radius: 9px; }
+  .bench-article .aa-table-wrap { margin-top: 14px; }
+  .bench-article .aa-takeaways { margin-top: 14px; background: #101b30; border: 1px solid #2b3c5b; border-left: 3px solid var(--mint); border-radius: 10px; padding: 14px 16px; }
+  .bench-article .aa-takeaways h4 { margin: 0 0 8px; font: 600 13px/1.3 var(--body); color: #f3f5ff; }
+  .bench-article .aa-takeaways ul { margin: 0; padding-left: 18px; font-size: 13px; line-height: 1.55; color: #c7d1e9; }
+  .bench-article .aa-takeaways li { margin-bottom: 5px; }
+  .bench-article .aa-takeaways li:last-child { margin-bottom: 0; }
+  .bench-article .aa-takeaways strong { color: #ffffff; }
+
+  /* Tables */
+  .bench-article .table-wrap { overflow-x: auto; border: 1px solid var(--line); border-radius: 10px; margin-top: 16px; background: #0c1628; }
+  .bench-article table { width: 100%; border-collapse: collapse; font-size: 12px; }
+  .bench-article th { background: #132038; text-align: left; padding: 9px 8px; font: 600 10px/1.3 var(--mono); text-transform: uppercase; letter-spacing: 0.04em; color: #a8b4cf; border-bottom: 1px solid var(--line); white-space: nowrap; }
+  .bench-article th.r, .bench-article td.r { text-align: right; }
+  .bench-article td { padding: 9px 8px; border-bottom: 1px solid rgba(39, 49, 73, 0.7); color: #dbe3f8; vertical-align: middle; }
+  .bench-article tr:last-child td { border-bottom: 0; }
+  .bench-article td.num { font-family: var(--mono); font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .bench-article tr.leader-row { cursor: pointer; transition: background 0.12s ease; }
+  .bench-article tr.leader-row:hover { background: #16243f; }
+  .bench-article tr.leader-row.is-selected { background: rgba(134, 210, 255, 0.12); box-shadow: inset 3px 0 0 #86d2ff; }
+  .bench-article tr.diag-row { background: rgba(169, 171, 255, 0.06); }
+  .bench-article .model-cell { display: flex; align-items: center; gap: 7px; font-weight: 600; white-space: nowrap; }
+  .bench-article .model-sub { display: block; font: 400 10.5px/1.3 var(--mono); color: var(--muted); }
+
+  /* Clip Inspector */
+  .bench-article .diff-legend { display: flex; flex-wrap: wrap; gap: 12px; font-size: 12px; color: var(--muted); margin-bottom: 12px; }
+  .bench-article .mono-sm { font-family: var(--mono); }
+  .bench-article .diff-del { background: rgba(255, 130, 130, 0.22); color: #ffb3b3; text-decoration: line-through; padding: 0 3px; border-radius: 3px; }
+  .bench-article .diff-ins { background: rgba(255, 183, 131, 0.2); color: #ffd1aa; border-bottom: 2px solid #ffb783; padding: 0 3px; border-radius: 3px; }
+  .bench-article .diff-ok { color: #e6ecfc; }
+  .bench-article .clip-card { border: 1px solid #2b3a56; border-radius: 10px; margin: 10px 0; overflow: hidden; background: #0f1a2d; }
+  .bench-article .clip-head { width: 100%; border: 0; background: #111d32; color: #e8edff; padding: 12px 15px; display: flex; justify-content: space-between; align-items: center; gap: 12px; cursor: pointer; text-align: left; }
+  .bench-article .clip-head:hover { background: #172642; }
+  .bench-article .clip-head-left { display: flex; flex-wrap: wrap; align-items: center; gap: 7px; min-width: 0; }
+  .bench-article .clip-id { font: 700 12.5px/1 var(--mono); color: #f4f6ff; }
+  .bench-article .clip-preview { font-size: 12.8px; color: #b7c2dc; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 380px; }
+  .bench-article .clip-dur { font: 500 12px/1 var(--mono); color: #96a4c5; white-space: nowrap; }
+  .bench-article .clip-body { padding: 14px 16px; border-top: 1px solid #273149; background: #0c1526; }
+  .bench-article .clip-ref { background: #14223a; border: 1px solid #2b3b5a; border-radius: 8px; padding: 10px 12px; margin-bottom: 10px; font-size: 13.5px; color: #f0f4ff; }
+  .bench-article .clip-ref-head { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 4px; }
+  .bench-article .clip-ref strong { display: block; font: 600 10.5px/1.3 var(--mono); text-transform: uppercase; letter-spacing: 0.08em; color: var(--cyan); margin-bottom: 0; }
+  .bench-article .clip-deep-link { font: 600 11.5px/1.2 var(--mono); color: var(--cyan); text-decoration: none; border-bottom: 1px solid rgba(134, 210, 255, 0.35); white-space: nowrap; }
+  .bench-article .clip-deep-link:hover { border-bottom-color: var(--cyan); color: #ffffff; }
+  .bench-article .clip-row { background: #111d32; border: 1px solid #273552; border-radius: 8px; padding: 10px 12px; margin-bottom: 8px; }
+  .bench-article .clip-row.diag { border-style: dashed; border-color: rgba(169, 171, 255, 0.45); }
+  .bench-article .clip-row.unavail { border-style: dashed; opacity: 0.85; }
+  .bench-article .clip-row-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 6px; font-size: 12.5px; }
+  .bench-article .clip-model { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; }
+  .bench-article .clip-metrics { display: flex; flex-wrap: wrap; gap: 10px; font: 500 11.5px/1.2 var(--mono); color: #aebad6; }
+  .bench-article .wer-val { font-weight: 700; color: #f3f5ff; }
+  .bench-article .wer-val.ok { color: var(--green); }
+  .bench-article .wer-val.bad { color: var(--red); }
+  .bench-article .diff-box { font-size: 13.5px; line-height: 1.65; word-break: break-word; }
+  .bench-article .clip-empty { text-align: center; padding: 18px; color: var(--muted); }
+
+  /* Checklist */
+  .bench-article .checklist { list-style: none; padding: 0; margin: 14px 0 10px; display: grid; gap: 8px; }
+  .bench-article .checklist li { display: flex; align-items: flex-start; gap: 12px; padding: 12px 15px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); }
+  .bench-article .checklist input[type="checkbox"] { margin-top: 4px; width: 16px; height: 16px; accent-color: #8ddfc7; flex-shrink: 0; cursor: pointer; }
+  .bench-article .checklist label { cursor: pointer; font-size: 13.8px; color: #b9c3dc; line-height: 1.5; }
+  .bench-article .checklist label strong { display: block; color: #f3f5ff; margin-bottom: 2px; }
+  .bench-article .chk-status { font: 500 12px/1.4 var(--mono); color: var(--green); }
+
+  /* Footer */
+  .bench-article .bench-footer { margin-top: 46px; padding-top: 22px; border-top: 1px solid var(--line); }
+  .bench-article .bench-footer > p { font-size: 12.5px; line-height: 1.65; color: var(--muted); max-width: none; }
+  .bench-article .article-end { margin-top: 26px; padding-top: 20px; border-top: 1px solid var(--line); display: flex; align-items: center; gap: 13px; flex-wrap: wrap; }
+  .bench-article .end-mark { font: 500 27px/1 var(--serif); color: var(--violet); }
+  .bench-article .article-end p { font-size: 12px; font-weight: 550; margin: 0; color: var(--muted); }
+  .bench-article .article-end a { margin-left: auto; color: var(--violet); font-size: 12px; text-decoration: none; }
+
+  @media (max-width: 1060px) {
+    .bench-article .reading-layout { display: block; padding-top: 40px; }
+    .bench-article .toc-sidebar { display: none; }
+    .bench-article .mobile-toc { display: block; margin-bottom: 28px; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+    .bench-article .mobile-toc summary { display: flex; justify-content: space-between; align-items: center; padding: 14px 0; font-size: 13px; font-weight: 600; color: var(--violet); cursor: pointer; list-style: none; }
+    .bench-article .mobile-toc summary::-webkit-details-marker { display: none; }
+    .bench-article .mobile-toc nav { padding-bottom: 14px; }
+    .bench-article .mobile-toc a { display: block; padding: 5px 0; font-size: 13px; color: #919bb5; text-decoration: none; }
+    .bench-article .metric-guide-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .bench-article .kpi-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+  @media (max-width: 760px) {
+    .bench-article .grid-2,
+    .bench-article .exp-grid,
+    .bench-article .metric-guide-grid { grid-template-columns: 1fr; }
+    .bench-article .stage-ex { grid-template-columns: 1fr; }
+    .bench-article .clip-preview { max-width: 190px; }
+  }
+  @media (max-width: 520px) {
+    .bench-article .kpi-strip { grid-template-columns: 1fr; }
+    .bench-article .bench-card { padding: 15px; }
+    .bench-article .pareto-explainer { padding: 15px; }
+  }
+</style>
