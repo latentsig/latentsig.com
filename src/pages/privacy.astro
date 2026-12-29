@@ -1,7 +1,7 @@
 ---
 import Layout from '../layouts/Layout.astro';
 
-const updated = '6 June 2026';
+const updated = '29 December 2026';
 ---
 
 <Layout title="Privacy Policy · Latentsig AI" description="Privacy Policy for Latentsig AI.">
@@ -24,16 +24,22 @@ const updated = '6 June 2026';
     <div class="max-w-3xl mx-auto px-margin-mobile md:px-margin-desktop flex flex-col gap-12">
       <p class="font-body-lg text-body-lg text-on-surface-variant">
         Latentsig AI ("we", "us") operates latentsig.com. This policy explains, plainly, what
-        information this website handles. The short version: this is a static website; we do not
-        run analytics, set cookies, or collect personal data through it.
+        information this website handles. The short version: we use cookieless, non-PII visit
+        telemetry to understand referrals and inquiries, we do not set tracking cookies, and we do
+        not store raw IP addresses.
       </p>
 
       <div class="flex flex-col gap-3">
         <h2 class="font-headline-sm text-headline-sm text-on-surface">1. What we collect</h2>
         <p class="font-body-md text-body-md text-on-surface-variant">
-          Nothing, directly. This site has no user accounts, no analytics or tracking scripts, and
-          sets no cookies of its own. The contact form does not submit anything to our servers; it
-          opens your own email client with a pre-filled draft that you choose whether to send.
+          We record minimal, cookieless telemetry when you visit pages or click key links (such as
+          our contact or scheduling links): page path, referral URL, campaign/referral query tags
+          (such as <code>?ref=</code> or <code>utm_*</code>), a random tab-scoped session ID kept
+          only in <code>sessionStorage</code>, and coarse network/location metadata derived at the
+          edge (country, city, region, and organization/ASN). We do not store raw IP addresses, do
+          not set cookies, do not track you across other websites, and honor your browser’s
+          Do Not Track setting. If you submit the contact form, we receive only the details you
+          choose to enter plus any referral tag from your current tab.
         </p>
       </div>
 
@@ -50,10 +56,13 @@ const updated = '6 June 2026';
       <div class="flex flex-col gap-3">
         <h2 class="font-headline-sm text-headline-sm text-on-surface">3. Third-party services</h2>
         <p class="font-body-md text-body-md text-on-surface-variant">
-          When this site loads in your browser, a few assets are fetched from third parties: fonts
-          and icons from Google Fonts, and styling from the Tailwind CSS CDN. The site is hosted on
-          GitHub Pages. These providers see your IP address and standard request metadata as part of
-          serving those files, governed by their own privacy policies. We do not receive that data.
+          When this site loads in your browser, assets are fetched from third parties such as Google
+          Fonts, and the static site is hosted on GitHub Pages. Our cookieless telemetry endpoint
+          runs on Cloudflare Workers and stores non-PII visit records in Cloudflare D1 (without raw
+          IP addresses). High-signal internal visit alerts and weekly summaries are delivered to our
+          team inbox via Resend. Contact form submissions are delivered to us via FormSubmit
+          (formsubmit.co). These providers process request metadata as part of operating their
+          services under their own privacy policies.
         </p>
       </div>
 

@@ -52,6 +52,7 @@ const countries = getCountries().map((code) => ({ code, name: names.of(code) ?? 
 
 <script>
   import { parsePhoneNumberFromString, type CountryCode } from 'libphonenumber-js/min';
+  import { getAttribution, trackPulseEvent } from '../scripts/pulse';
   const form = document.querySelector<HTMLFormElement>('#demo-form');
   const country = document.querySelector<HTMLSelectElement>('#country');
   const phone = document.querySelector<HTMLInputElement>('#phone');
@@ -109,6 +110,12 @@ const countries = getCountries().map((code) => ({ code, name: names.of(code) ?? 
       const fullName = `${firstName} ${lastName}`.trim();
       const email = String(values.get('email') ?? '').trim();
       const countryName = country.selectedOptions[0]?.textContent ?? country.value;
+      const attr = getAttribution();
+      const utmSummary = [
+        attr.utmSource ? `source=${attr.utmSource}` : null,
+        attr.utmMedium ? `medium=${attr.utmMedium}` : null,
+        attr.utmCampaign ? `campaign=${attr.utmCampaign}` : null,
+      ].filter(Boolean).join(', ');
       const lines = [
         `Name: ${fullName}`,
         `Work email: ${email}`,
@@ -118,6 +125,10 @@ const countries = getCountries().map((code) => ({ code, name: names.of(code) ?? 
         `Phone: ${phoneNumber || '—'}`,
         `Interested in: ${interests.join(', ')}`,
         `Industry: ${values.get('industry') || '—'}`,
+        ...(attr.ref ? [`Referral tag: ${attr.ref}`] : []),
+        ...(utmSummary ? [`UTM: ${utmSummary}`] : []),
+        ...(attr.landingPath ? [`Landing page: ${attr.landingPath}`] : []),
+        ...(attr.referrer ? [`Referrer: ${attr.referrer}`] : []),
         '',
         'Anything to know before we talk:',
         String(values.get('context') || '—'),
@@ -143,6 +154,10 @@ const countries = getCountries().map((code) => ({ code, name: names.of(code) ?? 
             phone: phoneNumber,
             interests: interests.join(', '),
             industry: String(values.get('industry') || '—'),
+            referral: attr.ref || '—',
+            utm: utmSummary || '—',
+            landingPage: attr.landingPath || '—',
+            referrer: attr.referrer || '—',
             message: String(values.get('context') || '—'),
             _subject: `Latentsig AI inquiry — ${fullName}`,
             _replyto: email,
@@ -157,6 +172,7 @@ const countries = getCountries().map((code) => ({ code, name: names.of(code) ?? 
         }
         status.dataset.tone = 'success';
         status.textContent = `Inquiry sent. Thank you, ${firstName} — we’ll reply to ${email} shortly.`;
+        trackPulseEvent('contact_submit', interests.join(', '));
         form.reset();
         selectCountry('IN');
       } catch (err) {

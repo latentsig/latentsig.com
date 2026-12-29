@@ -1,0 +1,27 @@
+name = "latentsig-pulse"
+main = "src/index.mjs"
+compatibility_date = "2026-01-01"
+
+# Weekly digest email + retention pruning (Mondays 03:00 UTC / 08:30 IST)
+[triggers]
+crons = ["0 3 * * 1"]
+
+# Create this database once with:
+#   npx wrangler d1 create latentsig-pulse-db
+# Then paste the returned database_id below and initialize the schema:
+#   npx wrangler d1 execute latentsig-pulse-db --remote --file=schema.sql
+[[d1_databases]]
+binding = "DB"
+database_name = "latentsig-pulse-db"
+database_id = "eaf7b596-8783-49e1-b8c5-5d1269d1657e"
+
+[vars]
+ALERT_TO_EMAIL = "contact@latentsig.com"
+# Switch to "Latentsig Pulse <alerts@latentsig.com>" after verifying latentsig.com DNS records in Resend (Hostinger).
+ALERT_FROM_EMAIL = "Latentsig Pulse <onboarding@resend.dev>"
+ALLOWED_ORIGINS = "https://latentsig.com,https://www.latentsig.com,http://localhost:4321,http://127.0.0.1:4321"
+RETENTION_DAYS = "365"
+
+# Required secrets (set via wrangler secret put, never commit values):
+#   npx wrangler secret put RESEND_API_KEY
+#   npx wrangler secret put EXPORT_TOKEN
