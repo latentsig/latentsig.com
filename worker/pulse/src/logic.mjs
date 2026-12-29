@@ -386,6 +386,167 @@ export const EXPORT_COLUMNS = [
   'alert_sent',
 ];
 
+export const LEADS_EXPORT_COLUMNS = [
+  'id',
+  'created_at',
+  'name',
+  'email',
+  'job_title',
+  'organization',
+  'country',
+  'phone',
+  'interests',
+  'industry',
+  'message',
+  'referral',
+  'utm',
+  'landing_page',
+  'referrer',
+  'cf_country',
+  'cf_city',
+  'cf_org',
+  'email_sent',
+];
+
+const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+function cleanMultilineText(value, maxLen) {
+  if (typeof value !== 'string') return null;
+  const normalized = value
+    .replace(/\r\n/g, '\n')
+    .replace(/[\u0000-\u0008\u000B-\u001F\u007F]/g, '')
+    .trim();
+  if (!normalized) return null;
+  return normalized.slice(0, maxLen);
+}
+
+export function sanitizeInquiryPayload(raw) {
+  if (!raw || typeof raw !== 'object' || Array.isArray(raw)) {
+    return { ok: false, error: 'Payload must be a JSON object.' };
+  }
+
+  if (typeof raw._honey === 'string' && raw._honey.trim().length > 0) {
+    return { ok: true, honeypot: true };
+  }
+
+  const name = cleanText(raw.name, 120);
+  if (!name) {
+    return { ok: false, error: 'Please enter your name.' };
+  }
+
+  const email = cleanText(raw.email, 200);
+  if (!email || !EMAIL_PATTERN.test(email)) {
+    return { ok: false, error: 'Please enter a valid work email address.' };
+  }
+
+  const country = cleanText(raw.country, 100);
+  if (!country) {
+    return { ok: false, error: 'Please select your country.' };
+  }
+
+  const phone = cleanText(raw.phone, 40);
+  if (!phone) {
+    return { ok: false, error: 'Please enter a valid phone number.' };
+  }
+
+  const rawInterests = Array.isArray(raw.interests)
+    ? raw.interests.filter((item) => typeof item === 'string').join(', ')
+    : raw.interests;
+  const interests = cleanText(rawInterests, 400);
+  if (!interests) {
+    return { ok: false, error: 'Please choose at least one topic.' };
+  }
+
+  const landingPageRaw = cleanText(raw.landingPage ?? raw.landing_page, 200);
+  const landing_page = landingPageRaw && landingPageRaw.startsWith('/') ? landingPageRaw : null;
+
+  return {
+    ok: true,
+    honeypot: false,
+    data: {
+      name,
+      email,
+      job_title: cleanText(raw.jobTitle ?? raw.job_title, 120),
+      organization: cleanText(raw.organization, 160),
+      country,
+      phone,
+      interests,
+      industry: cleanText(raw.industry, 100),
+      message: cleanMultilineText(raw.message, 3000),
+      referral: cleanText(raw.referral, 100),
+      utm: cleanText(raw.utm, 240),
+      landing_page,
+      referrer: sanitizeReferrer(raw.referrer),
+    },
+  };
+}
+
+export function formatInquiryEmail(lead) {
+  const { utc, ist } = formatTimestamps(lead.created_at);
+  const orgSuffix = lead.organization ? ` · ${lead.organization}` : '';
+  const subject = `[Latentsig Inquiry] ${lead.name}${orgSuffix} (${lead.country})`;
+  const edgeLocation = [lead.cf_city, lead.cf_country].filter(Boolean).join(', ');
+  const edgeMeta = [edgeLocation, lead.cf_org].filter(Boolean).join(' · ') || '—';
+  const leadIdLabel = lead.id ? `#${lead.id}` : '—';
+
+  const text = [
+    `New Latentsig Inquiry (${leadIdLabel})`,
+    '─────────────────────────────────────',
+    `Time (IST):    ${ist}`,
+    `Time (UTC):    ${utc}`,
+    `Name:          ${lead.name}`,
+    `Work email:    ${lead.email}`,
+    `Job title:     ${lead.job_title || '—'}`,
+    `Organization:  ${lead.organization || '—'}`,
+    `Country:       ${lead.country}`,
+    `Phone:         ${lead.phone}`,
+    `Interested in: ${lead.interests}`,
+    `Industry:      ${lead.industry || '—'}`,
+    '',
+    'Message:',
+    lead.message || '—',
+    '',
+    'Attribution:',
+    `Referral tag:  ${lead.referral || '—'}`,
+    `UTM:           ${lead.utm || '—'}`,
+    `Landing page:  ${lead.landing_page || '—'}`,
+    `Referrer:      ${lead.referrer || 'Direct / none'}`,
+    `Edge signal:   ${edgeMeta}`,
+  ].join('\n');
+
+  const rows = [
+    ['Lead ID', leadIdLabel],
+    ['Time (IST)', ist],
+    ['Time (UTC)', utc],
+    ['Name', lead.name],
+    ['Work email', lead.email],
+    ['Job title', lead.job_title || '—'],
+    ['Organization', lead.organization || '—'],
+    ['Country', lead.country],
+    ['Phone', lead.phone],
+    ['Interested in', lead.interests],
+    ['Industry', lead.industry || '—'],
+    ['Referral tag', lead.referral || '—'],
+    ['UTM', lead.utm || '—'],
+    ['Landing page', lead.landing_page || '—'],
+    ['Referrer', lead.referrer || 'Direct / none'],
+    ['Edge signal', edgeMeta],
+  ];
+
+  const tableRowsHtml = rows
+    .map(
+      ([key, value]) =>
+        `<tr><td style="padding:6px 12px 6px 0;color:#64748b;font-weight:600;vertical-align:top;white-space:nowrap;">${escapeHtml(key)}</td><td style="padding:6px 0;color:#0f172a;word-break:break-word;">${escapeHtml(value)}</td></tr>`,
+    )
+    .join('');
+
+  const messageHtml = `<div style="margin-top:16px;padding-top:12px;border-top:1px solid #e2e8f0;"><div style="font-size:12px;font-weight:700;color:#475569;margin-bottom:6px;text-transform:uppercase;letter-spacing:0.04em;">Message</div><div style="font-size:14px;color:#0f172a;white-space:pre-wrap;line-height:1.55;">${escapeHtml(lead.message || '—')}</div></div>`;
+
+  const html = `<!doctype html><html><body style="font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;background:#f8fafc;padding:24px;color:#0f172a;"><div style="max-width:620px;margin:0 auto;background:#ffffff;border:1px solid #e2e8f0;border-radius:10px;padding:20px 24px;"><h2 style="margin:0 0 14px;font-size:18px;color:#0f172a;">New Inquiry — ${escapeHtml(lead.name)}${escapeHtml(orgSuffix)}</h2><table style="border-collapse:collapse;width:100%;font-size:14px;">${tableRowsHtml}</table>${messageHtml}<p style="margin:18px 0 0;font-size:11px;color:#94a3b8;">Hit reply to respond directly to ${escapeHtml(lead.email)} · Stored in Cloudflare D1 (leads table)</p></div></body></html>`;
+
+  return { subject, text, html, replyTo: lead.email };
+}
+
 export function rowsToCsv(rows, columns = EXPORT_COLUMNS) {
   const header = columns.map(escapeCsvCell).join(',');
   const lines = rows.map((row) => columns.map((col) => escapeCsvCell(row[col])).join(','));

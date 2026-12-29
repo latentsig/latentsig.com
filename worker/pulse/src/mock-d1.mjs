@@ -1,7 +1,9 @@
 // Minimal in-memory D1 mock shared by the local dev server and automated tests.
 export function createMockD1() {
   let nextId = 1;
+  let nextLeadId = 1;
   const visits = [];
+  const leads = [];
   const alertedSessions = new Map();
 
   function aggregateBy(rows, extractor, { limit = 8, filter = null } = {}) {
@@ -60,6 +62,46 @@ export function createMockD1() {
           const row = visits.find((v) => v.id === args[0]);
           if (row) {
             row.alert_sent = 1;
+            return { success: true, meta: { changes: 1 } };
+          }
+          return { success: true, meta: { changes: 0 } };
+        }
+
+        if (normalized.startsWith('INSERT INTO leads')) {
+          const [
+            created_at, name, email, job_title, organization, country, phone,
+            interests, industry, message, referral, utm, landing_page, referrer,
+            cf_country, cf_city, cf_org,
+          ] = args;
+          const id = nextLeadId++;
+          leads.push({
+            id,
+            created_at,
+            name,
+            email,
+            job_title,
+            organization,
+            country,
+            phone,
+            interests,
+            industry,
+            message,
+            referral,
+            utm,
+            landing_page,
+            referrer,
+            cf_country,
+            cf_city,
+            cf_org,
+            email_sent: 0,
+          });
+          return { success: true, meta: { changes: 1, last_row_id: id } };
+        }
+
+        if (normalized.startsWith('UPDATE leads SET email_sent = 1 WHERE id = ?')) {
+          const row = leads.find((l) => l.id === args[0]);
+          if (row) {
+            row.email_sent = 1;
             return { success: true, meta: { changes: 1 } };
           }
           return { success: true, meta: { changes: 0 } };
@@ -152,6 +194,15 @@ export function createMockD1() {
             .map((v) => ({ ...v }));
           return { results: rows };
         }
+        if (normalized.startsWith('SELECT * FROM leads WHERE created_at >= ?')) {
+          const cutoff = args[0];
+          const rows = leads
+            .filter((l) => l.created_at >= cutoff)
+            .sort((a, b) => b.created_at.localeCompare(a.created_at))
+            .slice(0, 50000)
+            .map((l) => ({ ...l }));
+          return { results: rows };
+        }
         if (normalized.includes("COALESCE(country, 'Unknown') AS label")) {
           const recent = visits.filter((v) => v.created_at >= args[0]);
           return { results: aggregateBy(recent, (v) => v.country || 'Unknown') };
@@ -178,6 +229,7 @@ export function createMockD1() {
       return makeStatement(sql);
     },
     _visits: visits,
+    _leads: leads,
     _alertedSessions: alertedSessions,
   };
 }

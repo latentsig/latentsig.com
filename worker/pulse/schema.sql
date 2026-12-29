@@ -34,3 +34,29 @@ CREATE TABLE IF NOT EXISTS alerted_sessions (
   last_reason TEXT NOT NULL,
   escalated INTEGER NOT NULL DEFAULT 0
 );
+
+-- Permanent named lead inquiries submitted via /contact/ (not auto-pruned by visits retention cron).
+CREATE TABLE IF NOT EXISTS leads (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now')),
+  name TEXT NOT NULL,
+  email TEXT NOT NULL,
+  job_title TEXT,
+  organization TEXT,
+  country TEXT NOT NULL,
+  phone TEXT NOT NULL,
+  interests TEXT NOT NULL,
+  industry TEXT,
+  message TEXT,
+  referral TEXT,
+  utm TEXT,
+  landing_page TEXT,
+  referrer TEXT,
+  cf_country TEXT,
+  cf_city TEXT,
+  cf_org TEXT,
+  email_sent INTEGER NOT NULL DEFAULT 0
+);
+
+CREATE INDEX IF NOT EXISTS idx_leads_created_at ON leads(created_at);
+CREATE INDEX IF NOT EXISTS idx_leads_email ON leads(email);

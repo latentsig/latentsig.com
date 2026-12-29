@@ -6,10 +6,11 @@ import {
   escapeCsvCell,
   isBotUserAgent,
   rowsToCsv,
+  sanitizeInquiryPayload,
   sanitizePayload,
   sanitizeReferrer,
 } from '../src/logic.mjs';
-import worker, { handleCollect, isOriginAllowed, runScheduled } from '../src/index.mjs';
+import worker, { handleCollect, handleInquiry, isOriginAllowed, runScheduled } from '../src/index.mjs';
 import { createMockD1 } from '../src/mock-d1.mjs';
 
 const BROWSER_UA =
@@ -368,4 +369,124 @@ test('worker handles health, collect dedup, escalation, bot drop, CORS, export, 
   const pruneJson = await authPrune.json();
   assert.equal(pruneJson.ok, true);
   assert.equal(pruneJson.remainingVisits, 4);
+});
+
+test('sanitizeInquiryPayload validates required fields, email, and honeypot', () => {
+  const valid = sanitizeInquiryPayload({
+    name: '  Alice Smith  ',
+    email: 'alice@acme.co',
+    country: 'United States',
+    phone: '+14155550199',
+    interests: 'LatentVerify demo, Partnership',
+    message: 'Line 1\r\nLine 2\u0007',
+    referral: 'sam-intro',
+    landingPage: '/consulting/',
+    referrer: 'https://x.com/saminsolitude/status/123?s=20',
+  });
+  assert.equal(valid.ok, true);
+  assert.equal(valid.honeypot, false);
+  assert.equal(valid.data.name, 'Alice Smith');
+  assert.equal(valid.data.message, 'Line 1\nLine 2');
+  assert.equal(valid.data.referrer, 'https://x.com/saminsolitude/status/123');
+
+  assert.equal(sanitizeInquiryPayload({ _honey: 'spam-bot' }).honeypot, true);
+  assert.equal(sanitizeInquiryPayload({ name: 'Alice', email: 'not-an-email', country: 'US', phone: '+1', interests: 'Demo' }).ok, false);
+  assert.equal(sanitizeInquiryPayload({ name: '', email: 'a@b.com', country: 'US', phone: '+1', interests: 'Demo' }).ok, false);
+  assert.equal(sanitizeInquiryPayload({ name: 'Alice', email: 'a@b.com', country: 'US', phone: '+1', interests: '' }).ok, false);
+});
+
+test('handleInquiry stores lead in D1, sends reply_to email, traps honeypot, blocks bad origins, and exports leads CSV', async () => {
+  const db = createMockD1();
+  const env = makeEnv(db);
+  const sentEmails = [];
+  const fakeSend = async (_env, email) => {
+    sentEmails.push(email);
+    return { sent: true, skipped: false };
+  };
+
+  // Unauthorized origin -> 403
+  const badOrigin = await handleInquiry(
+    new Request('https://pulse.example.workers.dev/inquiry', {
+      method: 'POST',
+      headers: { Origin: 'https://evil.example', 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        name: 'Bob',
+        email: 'bob@example.com',
+        country: 'US',
+        phone: '+14155550100',
+        interests: 'Demo',
+      }),
+    }),
+    env,
+    {},
+    fakeSend,
+  );
+  assert.equal(badOrigin.status, 403);
+  assert.equal(db._leads.length, 0);
+
+  // Honeypot -> 200 ok, 0 writes, 0 emails
+  const honeypotRes = await handleInquiry(
+    new Request('https://pulse.example.workers.dev/inquiry', {
+      method: 'POST',
+      headers: { Origin: 'https://latentsig.com', 'Content-Type': 'application/json' },
+      body: JSON.stringify({ _honey: 'http://spam.example' }),
+    }),
+    env,
+    {},
+    fakeSend,
+  );
+  assert.equal(honeypotRes.status, 200);
+  assert.equal(db._leads.length, 0);
+  assert.equal(sentEmails.length, 0);
+
+  // Valid inquiry -> stored in D1, email sent with replyTo, email_sent = 1
+  const req = new Request('https://pulse.example.workers.dev/inquiry', {
+    method: 'POST',
+    headers: { Origin: 'https://latentsig.com', 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      name: 'Alice Smith',
+      email: 'alice@acme.co',
+      jobTitle: 'VP Engineering',
+      organization: 'Acme Corp',
+      country: 'United States',
+      phone: '+14155550199',
+      interests: 'LatentVerify demo',
+      industry: 'Technology',
+      message: 'We want to evaluate voice agents.',
+      referral: 'sam-intro',
+      utm: 'source=x, campaign=launch',
+      landingPage: '/consulting/',
+      referrer: 'https://x.com/saminsolitude/status/123',
+    }),
+  });
+  Object.defineProperty(req, 'cf', {
+    value: { country: 'US', city: 'Austin', asOrganization: 'Acme Net' },
+  });
+
+  const okRes = await handleInquiry(req, env, {}, fakeSend);
+  assert.equal(okRes.status, 200);
+  const okJson = await okRes.json();
+  assert.equal(okJson.ok, true);
+  assert.equal(okJson.id, 1);
+  assert.equal(okJson.emailSent, true);
+  assert.equal(db._leads.length, 1);
+  assert.equal(db._leads[0].email_sent, 1);
+  assert.equal(sentEmails.length, 1);
+  assert.equal(sentEmails[0].replyTo, 'alice@acme.co');
+  assert.match(sentEmails[0].subject, /Alice Smith/);
+  assert.match(sentEmails[0].text, /sam-intro/);
+
+  // Export leads CSV
+  const expLeads = await worker.fetch(
+    new Request('https://pulse.example.workers.dev/export?table=leads&format=csv&days=30', {
+      headers: { Authorization: 'Bearer secret-export-token' },
+    }),
+    env,
+    {},
+  );
+  assert.equal(expLeads.status, 200);
+  assert.match(expLeads.headers.get('Content-Disposition') || '', /latentsig-leads-/);
+  const csv = await expLeads.text();
+  assert.match(csv, /alice@acme\.co/);
+  assert.match(csv, /Acme Corp/);
 });

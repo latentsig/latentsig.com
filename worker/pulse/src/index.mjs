@@ -2,13 +2,17 @@ import {
   classifySignal,
   constantTimeEqual,
   formatAlertEmail,
+  formatInquiryEmail,
   formatWeeklyDigestEmail,
   isBotUserAgent,
+  LEADS_EXPORT_COLUMNS,
   rowsToCsv,
+  sanitizeInquiryPayload,
   sanitizePayload,
 } from './logic.mjs';
 
 const MAX_BODY_BYTES = 8 * 1024;
+const MAX_INQUIRY_BODY_BYTES = 16 * 1024;
 const RESEND_ENDPOINT = 'https://api.resend.com/emails';
 
 function parseAllowedOrigins(env) {
@@ -84,19 +88,24 @@ export async function sendResendEmail(env, email) {
   const to = String(env.ALERT_TO_EMAIL || 'contact@latentsig.com').trim();
   const from = String(env.ALERT_FROM_EMAIL || 'Latentsig Pulse <onboarding@resend.dev>').trim();
 
+  const payload = {
+    from,
+    to: [to],
+    subject: email.subject,
+    text: email.text,
+    html: email.html,
+  };
+  if (email.replyTo) {
+    payload.reply_to = email.replyTo;
+  }
+
   const res = await fetch(RESEND_ENDPOINT, {
     method: 'POST',
     headers: {
       Authorization: `Bearer ${env.RESEND_API_KEY}`,
       'Content-Type': 'application/json',
     },
-    body: JSON.stringify({
-      from,
-      to: [to],
-      subject: email.subject,
-      text: email.text,
-      html: email.html,
-    }),
+    body: JSON.stringify(payload),
   });
 
   if (!res.ok) {
@@ -106,17 +115,17 @@ export async function sendResendEmail(env, email) {
   return { sent: true, skipped: false };
 }
 
-async function readBoundedJson(request) {
+async function readBoundedJson(request, maxBytes = MAX_BODY_BYTES) {
   const contentLengthHeader = request.headers.get('content-length');
   if (contentLengthHeader) {
     const len = Number(contentLengthHeader);
-    if (Number.isFinite(len) && len > MAX_BODY_BYTES) {
+    if (Number.isFinite(len) && len > maxBytes) {
       return { ok: false, status: 413, error: 'Payload too large.' };
     }
   }
 
   const rawText = await request.text();
-  if (rawText.length > MAX_BODY_BYTES) {
+  if (rawText.length > maxBytes) {
     return { ok: false, status: 413, error: 'Payload too large.' };
   }
   if (!rawText.trim()) {
@@ -262,42 +271,131 @@ export async function handleCollect(request, env, ctx, sendEmailFn = sendResendE
   return new Response(null, { status: 204, headers });
 }
 
+export async function handleInquiry(request, env, _ctx, sendEmailFn = sendResendEmail) {
+  const origin = request.headers.get('Origin');
+  const allowedOrigins = parseAllowedOrigins(env);
+  const headers = corsHeaders(origin, allowedOrigins);
+
+  if (origin && !isOriginAllowed(origin, allowedOrigins)) {
+    return jsonResponse({ ok: false, error: 'Origin not allowed.' }, 403, headers);
+  }
+
+  const parsedBody = await readBoundedJson(request, MAX_INQUIRY_BODY_BYTES);
+  if (!parsedBody.ok) {
+    return jsonResponse({ ok: false, error: parsedBody.error }, parsedBody.status, headers);
+  }
+
+  const sanitized = sanitizeInquiryPayload(parsedBody.data);
+  if (!sanitized.ok) {
+    return jsonResponse({ ok: false, error: sanitized.error }, 400, headers);
+  }
+
+  if (sanitized.honeypot) {
+    return jsonResponse({ ok: true, id: null, emailSent: false }, 200, headers);
+  }
+
+  const cf = request.cf || {};
+  const cfCountry = typeof cf.country === 'string' ? cf.country.toUpperCase().slice(0, 8) : null;
+  const cfCity = typeof cf.city === 'string' ? cf.city.slice(0, 100) : null;
+  const cfOrg = typeof cf.asOrganization === 'string' ? cf.asOrganization.slice(0, 160) : null;
+
+  const createdAt = new Date().toISOString();
+  const lead = {
+    ...sanitized.data,
+    created_at: createdAt,
+    cf_country: cfCountry,
+    cf_city: cfCity,
+    cf_org: cfOrg,
+  };
+
+  // Persist in D1 before sending email so leads are never lost if email delivery fails.
+  const insertResult = await env.DB.prepare(
+    `INSERT INTO leads (
+      created_at, name, email, job_title, organization, country, phone,
+      interests, industry, message, referral, utm, landing_page, referrer,
+      cf_country, cf_city, cf_org, email_sent
+    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 0)`,
+  )
+    .bind(
+      lead.created_at,
+      lead.name,
+      lead.email,
+      lead.job_title,
+      lead.organization,
+      lead.country,
+      lead.phone,
+      lead.interests,
+      lead.industry,
+      lead.message,
+      lead.referral,
+      lead.utm,
+      lead.landing_page,
+      lead.referrer,
+      lead.cf_country,
+      lead.cf_city,
+      lead.cf_org,
+    )
+    .run();
+
+  const leadId = insertResult?.meta?.last_row_id ?? null;
+  let emailSent = false;
+
+  try {
+    const emailPayload = formatInquiryEmail({ ...lead, id: leadId });
+    const result = await sendEmailFn(env, emailPayload);
+    if (result?.sent) {
+      emailSent = true;
+      if (leadId) {
+        await env.DB.prepare('UPDATE leads SET email_sent = 1 WHERE id = ?').bind(leadId).run();
+      }
+    }
+  } catch (err) {
+    console.error('[latentsig-pulse] Failed to send inquiry email:', err);
+  }
+
+  return jsonResponse({ ok: true, id: leadId, emailSent }, 200, headers);
+}
+
 export async function handleExport(request, env, url) {
   const auth = authorizeAdmin(request, env);
   if (!auth.ok) {
     return jsonResponse({ error: auth.error }, auth.status);
   }
 
+  const table = (url.searchParams.get('table') || 'visits').toLowerCase() === 'leads' ? 'leads' : 'visits';
   const format = (url.searchParams.get('format') || 'csv').toLowerCase();
   const rawDays = Number(url.searchParams.get('days') || '90');
   const days = Number.isFinite(rawDays) ? Math.min(Math.max(Math.floor(rawDays), 1), 3650) : 90;
   const cutoff = new Date(Date.now() - days * 86400_000).toISOString();
 
   const result = await env.DB.prepare(
-    'SELECT * FROM visits WHERE created_at >= ? ORDER BY created_at DESC LIMIT 50000',
+    table === 'leads'
+      ? 'SELECT * FROM leads WHERE created_at >= ? ORDER BY created_at DESC LIMIT 50000'
+      : 'SELECT * FROM visits WHERE created_at >= ? ORDER BY created_at DESC LIMIT 50000',
   )
     .bind(cutoff)
     .all();
 
   const rows = result?.results || [];
   const dateStamp = new Date().toISOString().slice(0, 10);
+  const filePrefix = table === 'leads' ? 'latentsig-leads' : 'latentsig-visits';
 
   if (format === 'json') {
-    return new Response(JSON.stringify({ days, count: rows.length, rows }, null, 2), {
+    return new Response(JSON.stringify({ table, days, count: rows.length, rows }, null, 2), {
       status: 200,
       headers: {
         'Content-Type': 'application/json; charset=utf-8',
-        'Content-Disposition': `attachment; filename="latentsig-visits-${dateStamp}.json"`,
+        'Content-Disposition': `attachment; filename="${filePrefix}-${dateStamp}.json"`,
       },
     });
   }
 
-  const csv = rowsToCsv(rows);
+  const csv = table === 'leads' ? rowsToCsv(rows, LEADS_EXPORT_COLUMNS) : rowsToCsv(rows);
   return new Response(csv, {
     status: 200,
     headers: {
       'Content-Type': 'text/csv; charset=utf-8',
-      'Content-Disposition': `attachment; filename="latentsig-visits-${dateStamp}.csv"`,
+      'Content-Disposition': `attachment; filename="${filePrefix}-${dateStamp}.csv"`,
     },
   });
 }
@@ -422,6 +520,10 @@ export default {
 
     if (request.method === 'POST' && url.pathname === '/e') {
       return handleCollect(request, env, ctx);
+    }
+
+    if (request.method === 'POST' && url.pathname === '/inquiry') {
+      return handleInquiry(request, env, ctx);
     }
 
     if (request.method === 'GET' && url.pathname === '/export') {

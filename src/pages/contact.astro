@@ -39,11 +39,11 @@ const countries = getCountries().map((code) => ({ code, name: names.of(code) ?? 
         <input type="text" name="_honey" tabindex="-1" autocomplete="off" class="sr-only" aria-hidden="true" />
         <p class="form-status" id="form-status" role="status" aria-live="polite"></p>
         <div class="form-fallback" id="form-fallback" hidden>
-          <a id="fallback-mailto" href="mailto:latentsig@gmail.com">Open in email app ↗</a>
+          <a id="fallback-mailto" href="mailto:contact@latentsig.com">Open in email app ↗</a>
           <button type="button" id="fallback-copy">Copy inquiry</button>
         </div>
         <button type="submit" id="form-submit">Send inquiry <span aria-hidden="true">↗</span></button>
-        <p class="form-note">Sent directly to our engineering team at latentsig@gmail.com. We typically respond within one business day.</p>
+        <p class="form-note">Sent directly to our engineering team at contact@latentsig.com. We typically respond within one business day.</p>
       </form>
     </section>
     <section id="schedule" class="schedule" aria-labelledby="schedule-title"><div><span class="eyebrow">PREFER TO SCHEDULE?</span><h2 id="schedule-title">Choose a time directly.</h2><p>If you already know when you’re available, you can book a conversation on our calendar.</p></div><div class="calendar-card"><span class="calendar-icon" aria-hidden="true">↗</span><strong>Find a time that works for you.</strong><p>Open our scheduling page to choose an available conversation slot.</p><a href={CALENDLY_URL} target="_blank" rel="noopener">Open calendar <span aria-hidden="true">↗</span></a></div></section>
@@ -52,6 +52,7 @@ const countries = getCountries().map((code) => ({ code, name: names.of(code) ?? 
 
 <script>
   import { parsePhoneNumberFromString, type CountryCode } from 'libphonenumber-js/min';
+  import { INQUIRY_ENDPOINT } from '../consts';
   import { getAttribution, trackPulseEvent } from '../scripts/pulse';
   const form = document.querySelector<HTMLFormElement>('#demo-form');
   const country = document.querySelector<HTMLSelectElement>('#country');
@@ -134,7 +135,7 @@ const countries = getCountries().map((code) => ({ code, name: names.of(code) ?? 
         String(values.get('context') || '—'),
       ];
       lastSummary = lines.join('\n');
-      const mailtoHref = `mailto:latentsig@gmail.com?subject=${encodeURIComponent(`Latentsig AI inquiry — ${fullName}`)}&body=${encodeURIComponent(lastSummary)}`;
+      const mailtoHref = `mailto:contact@latentsig.com?subject=${encodeURIComponent(`Latentsig AI inquiry — ${fullName}`)}&body=${encodeURIComponent(lastSummary)}`;
       if (fallbackMailto) fallbackMailto.href = mailtoHref;
 
       submitButton.disabled = true;
@@ -142,33 +143,32 @@ const countries = getCountries().map((code) => ({ code, name: names.of(code) ?? 
       status.textContent = 'Sending your inquiry to Latentsig AI…';
 
       try {
-        const response = await fetch('https://formsubmit.co/ajax/latentsig@gmail.com', {
+        const response = await fetch(INQUIRY_ENDPOINT, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
           body: JSON.stringify({
             name: fullName,
             email,
-            jobTitle: String(values.get('jobTitle') || '—'),
-            organization: String(values.get('organization') || '—'),
+            jobTitle: String(values.get('jobTitle') || ''),
+            organization: String(values.get('organization') || ''),
             country: countryName,
             phone: phoneNumber,
             interests: interests.join(', '),
-            industry: String(values.get('industry') || '—'),
-            referral: attr.ref || '—',
-            utm: utmSummary || '—',
-            landingPage: attr.landingPath || '—',
-            referrer: attr.referrer || '—',
-            message: String(values.get('context') || '—'),
-            _subject: `Latentsig AI inquiry — ${fullName}`,
-            _replyto: email,
-            _template: 'table',
-            _captcha: 'false',
+            industry: String(values.get('industry') || ''),
+            referral: attr.ref || '',
+            utm: utmSummary || '',
+            landingPage: attr.landingPath || '',
+            referrer: attr.referrer || '',
+            message: String(values.get('context') || ''),
             _honey: String(values.get('_honey') || ''),
           }),
         });
         const data = await response.json().catch(() => null);
-        if (!response.ok || data?.success === 'false' || data?.success === false) {
-          throw new Error(typeof data?.message === 'string' ? data.message : 'Submission could not be delivered.');
+        if (!response.ok || !data?.ok) {
+          const errMsg = typeof data?.error === 'string' && response.status === 400
+            ? data.error
+            : 'We could not send directly right now. Use one of the options below to send your inquiry.';
+          throw new Error(errMsg);
         }
         status.dataset.tone = 'success';
         status.textContent = `Inquiry sent. Thank you, ${firstName} — we’ll reply to ${email} shortly.`;
@@ -178,9 +178,8 @@ const countries = getCountries().map((code) => ({ code, name: names.of(code) ?? 
       } catch (err) {
         status.dataset.tone = 'error';
         const message = err instanceof Error ? err.message : '';
-        status.textContent = message.toLowerCase().includes('activation')
-          ? 'Form activation is pending in latentsig@gmail.com. Once activated, submissions will send directly — or use an option below now.'
-          : 'We could not send directly right now. Use one of the options below to send your inquiry.';
+        status.textContent =
+          message || 'We could not send directly right now. Use one of the options below to send your inquiry.';
         if (fallbackBox) fallbackBox.hidden = false;
       } finally {
         submitButton.disabled = false;

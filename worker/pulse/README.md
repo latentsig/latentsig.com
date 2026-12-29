@@ -80,12 +80,17 @@ On Resend's free tier, unverified accounts can only send to the signup email add
   ```bash
   npx wrangler d1 export latentsig-pulse-db --remote --output=visits-backup.sql
   ```
-- **CSV / JSON download via Worker:**
+- **CSV / JSON download via Worker (visits or leads):**
   ```bash
   curl -H "Authorization: Bearer <EXPORT_TOKEN>" \
     "https://latentsig-pulse.<subdomain>.workers.dev/export?format=csv&days=365" \
     -o latentsig-visits.csv
+
+  curl -H "Authorization: Bearer <EXPORT_TOKEN>" \
+    "https://latentsig-pulse.<subdomain>.workers.dev/export?table=leads&format=csv&days=365" \
+    -o latentsig-leads.csv
   ```
+- **Contact form endpoint (`POST /inquiry`):** Stores named submissions permanently in the D1 `leads` table (never auto-pruned by the 365-day `visits` retention cron) and delivers them via Resend to `contact@latentsig.com` with `reply_to` set to the prospect's email.
 - **Manual prune:**
   ```bash
   curl -X POST -H "Authorization: Bearer <EXPORT_TOKEN>" \

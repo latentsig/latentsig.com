@@ -57,12 +57,11 @@ const updated = '29 December 2026';
         <h2 class="font-headline-sm text-headline-sm text-on-surface">3. Third-party services</h2>
         <p class="font-body-md text-body-md text-on-surface-variant">
           When this site loads in your browser, assets are fetched from third parties such as Google
-          Fonts, and the static site is hosted on GitHub Pages. Our cookieless telemetry endpoint
-          runs on Cloudflare Workers and stores non-PII visit records in Cloudflare D1 (without raw
-          IP addresses). High-signal internal visit alerts and weekly summaries are delivered to our
-          team inbox via Resend. Contact form submissions are delivered to us via FormSubmit
-          (formsubmit.co). These providers process request metadata as part of operating their
-          services under their own privacy policies.
+          Fonts, and the static site is hosted on GitHub Pages. Contact form submissions, cookieless
+          visit telemetry, and high-signal alert emails are handled by our Cloudflare Worker, stored
+          in Cloudflare D1 (without raw IP addresses for analytics), and delivered to
+          contact@latentsig.com via Resend. These providers process request metadata as part of
+          operating their services under their own privacy policies.
         </p>
       </div>
 

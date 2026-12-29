@@ -1,5 +1,5 @@
 import http from 'node:http';
-import worker, { handleCollect, sendResendEmail } from '../src/index.mjs';
+import worker, { handleCollect, handleInquiry, sendResendEmail } from '../src/index.mjs';
 import { createMockD1 } from '../src/mock-d1.mjs';
 
 const PORT = Number(process.env.PORT || 8787);
@@ -86,10 +86,14 @@ const server = http.createServer(async (req, res) => {
       },
     };
 
-    const response =
-      req.method === 'POST' && url.pathname === '/e'
-        ? await handleCollect(webRequest, env, ctx, consoleOrResendEmail)
-        : await worker.fetch(webRequest, env, ctx);
+    let response;
+    if (req.method === 'POST' && url.pathname === '/e') {
+      response = await handleCollect(webRequest, env, ctx, consoleOrResendEmail);
+    } else if (req.method === 'POST' && url.pathname === '/inquiry') {
+      response = await handleInquiry(webRequest, env, ctx, consoleOrResendEmail);
+    } else {
+      response = await worker.fetch(webRequest, env, ctx);
+    }
 
     await Promise.all(pending);
 
@@ -104,6 +108,8 @@ const server = http.createServer(async (req, res) => {
       detail = ` — ${resBuf.toString('utf8')}`;
     } else if (req.method === 'POST' && url.pathname === '/e') {
       detail = ` (stored visits: ${db._visits.length})`;
+    } else if (req.method === 'POST' && url.pathname === '/inquiry') {
+      detail = ` (stored leads: ${db._leads.length})`;
     }
     console.log(
       `[pulse-dev] ${req.method} ${url.pathname} origin=${originLabel} -> ${response.status}${detail}`,
@@ -119,8 +125,10 @@ const server = http.createServer(async (req, res) => {
 server.listen(PORT, HOST, () => {
   console.log(`Latentsig Pulse local dev server listening on http://${HOST}:${PORT}`);
   console.log(`  Ingest endpoint:  http://${HOST}:${PORT}/e`);
+  console.log(`  Inquiry endpoint: http://${HOST}:${PORT}/inquiry`);
   console.log(`  Health check:     http://${HOST}:${PORT}/health`);
-  console.log(`  Export CSV:       http://${HOST}:${PORT}/export?format=csv (Bearer ${EXPORT_TOKEN})`);
+  console.log(`  Export visits:    http://${HOST}:${PORT}/export?format=csv (Bearer ${EXPORT_TOKEN})`);
+  console.log(`  Export leads:     http://${HOST}:${PORT}/export?table=leads&format=csv (Bearer ${EXPORT_TOKEN})`);
   console.log(`  Alert recipient:  ${ALERT_TO_EMAIL}`);
   console.log(
     `  Email mode:       ${env.RESEND_API_KEY ? 'console + LIVE Resend' : 'console preview only (set RESEND_API_KEY to send real email)'}`,
