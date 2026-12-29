@@ -6,6 +6,6 @@ export const CALENDLY_EMBED_URL =
 
 // Cookieless visitor attribution endpoint (Cloudflare Worker /e URL).
 // Override via GitHub Actions repository variable PUBLIC_PULSE_ENDPOINT or local env.
-export const PULSE_ENDPOINT = (
-  import.meta.env.PUBLIC_PULSE_ENDPOINT ?? 'https://latentsig-pulse.latentsig-contact.workers.dev/e'
-).trim();
+const DEFAULT_PULSE_ENDPOINT = 'https://latentsig-pulse.latentsig-contact.workers.dev/e';
+export const PULSE_ENDPOINT =
+  (import.meta.env.PUBLIC_PULSE_ENDPOINT || '').trim() || DEFAULT_PULSE_ENDPOINT;
