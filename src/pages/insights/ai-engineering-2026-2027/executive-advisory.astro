@@ -1,0 +1,498 @@
+---
+import Layout from '../../../layouts/Layout.astro';
+import { CALENDLY_URL } from '../../../consts';
+
+const pageTitle = '2027 Executive & Architecture Advisory Playbook · Latentsig AI';
+const description = 'A practical decision playbook for founders, CTOs, and engineering leaders on AI unit economics, platformization, governance, Light vs Dark Factories, and a 90-day diagnostic mapped to 20 technical guides.';
+const hubHref = '/insights/ai-engineering-2026-2027/';
+
+const diagnosticRows = [
+  {
+    signal: 'Monthly AI API bills tripled without a matching lift in shipped output',
+    rootCause: 'Unrouted frontier models, broken prefix caching, and uncapped reasoning loops.',
+    guides: [
+      { label: '#20 Model & Token Routing', href: `${hubHref}model-and-token-routing/` },
+      { label: '#19 Context & Compaction', href: `${hubHref}context-engineering-compaction/` },
+      { label: '#08 Test-Time Compute', href: `${hubHref}test-time-compute-scaling/` },
+    ],
+    owner: 'Platform Lead + FinOps',
+  },
+  {
+    signal: 'Demos wow executives, then pilots fail in week two of real traffic',
+    rootCause: 'Evaluating pass@1 on happy-path prompts instead of pass^k trajectory reliability.',
+    guides: [
+      { label: '#09 Agent Evals & Trajectories', href: `${hubHref}agent-evals-trajectory-grading/` },
+      { label: '#04 Graders & Meta-Verification', href: `${hubHref}graders-and-meta-verification/` },
+      { label: '#13 Harness Engineering', href: `${hubHref}harness-engineering/` },
+    ],
+    owner: 'QA / Eval Lead + Staff Eng',
+  },
+  {
+    signal: 'Security blocked agent rollout over credential and shell-execution risk',
+    rootCause: 'Raw API keys inside shared containers, unrestricted egress, and static service tokens.',
+    guides: [
+      { label: '#07 Agent Sandboxes', href: `${hubHref}agent-sandboxes/` },
+      { label: '#06 Cross-Session & A2A', href: `${hubHref}cross-session-a2a-coordination/` },
+      { label: '#05 Computer Use Agents', href: `${hubHref}computer-use-agents/` },
+    ],
+    owner: 'CISO + Infrastructure Lead',
+  },
+  {
+    signal: 'Agents merge code fast, but outages take twice as long to debug',
+    rootCause: 'Vague tickets and zero architectural guardrails driving comprehension debt.',
+    guides: [
+      { label: '#14 Spec-Driven Engineering', href: `${hubHref}spec-driven-brief-engineering/` },
+      { label: '#12 Software Factories', href: `${hubHref}software-factories/` },
+      { label: '#03 Formal Verification', href: `${hubHref}formal-verification-lean4-tla-z3/` },
+    ],
+    owner: 'VP Engineering + Architects',
+  },
+  {
+    signal: 'Long workflows silently skip steps or double-execute external writes',
+    rootCause: 'In-memory loops with no checkpoints, no idempotency keys, and no state probes.',
+    guides: [
+      { label: '#02 Persistent Agents', href: `${hubHref}persistent-agents/` },
+      { label: '#18 Long-Horizon Reliability', href: `${hubHref}long-horizon-reliability/` },
+      { label: '#15 Graph & Loop Engineering', href: `${hubHref}graph-and-loop-engineering/` },
+    ],
+    owner: 'Backend Systems Lead',
+  },
+  {
+    signal: 'Every team builds its own fragile prompts and repeats last quarter\'s mistakes',
+    rootCause: 'No shared skill library, no trace mining loop, and ad-hoc updates breaking old flows.',
+    guides: [
+      { label: '#16 Agent Skills (SKILL.md)', href: `${hubHref}agent-skills-skill-md/` },
+      { label: '#17 Self-Improving Memory', href: `${hubHref}self-improving-memory-distillation/` },
+      { label: '#11 Continual Learning', href: `${hubHref}continual-learning/` },
+    ],
+    owner: 'Head of AI Engineering',
+  },
+];
+---
+
+<Layout title={pageTitle} description={description} article>
+  <div class="exec-adv">
+    <div class="reading-progress" aria-hidden="true"><span id="progress-bar"></span></div>
+
+    <header class="hero">
+      <div class="hero-grid"></div>
+      <div class="hero-glow"></div>
+      <div class="hero-inner">
+        <div class="hero-copy">
+          <div class="crumbs">
+            <a href="/insights/">← Insights</a>
+            <span aria-hidden="true">/</span>
+            <a href={hubHref}>2026 to 2027 Field Report</a>
+          </div>
+          <div class="eyebrow-row">
+            <span class="eyebrow">Track B · Executive Advisory</span>
+            <span>Founders, CTOs &amp; CIOs</span>
+            <span>12 min brief</span>
+          </div>
+          <h1>2027 Executive &amp; Architecture <em>Advisory Playbook</em></h1>
+          <p class="hero-sub">
+            The boardroom questions changed this year. Nobody cares how many AI pilots you started in 2026. They care about unit margins, failure blast radius, vendor lock-in, and whether your engineering team still understands its own codebase twelve months from now.
+          </p>
+          <div class="hero-actions">
+            <a href="#diagnostic" class="btn-primary">Jump to 90-day diagnostic ↓</a>
+            <a href={CALENDLY_URL} target="_blank" rel="noopener" class="btn-secondary">Schedule an advisory review →</a>
+          </div>
+        </div>
+
+        <aside class="hero-brief">
+          <small>FOUR DECISIONS TO LOCK BEFORE Q2 2027</small>
+          <ul>
+            <li>
+              <span class="brief-num">01</span>
+              <div class="brief-copy">
+                <strong>Unit metric</strong>
+                <p>Cost per verified solved task, not cost per token.</p>
+              </div>
+            </li>
+            <li>
+              <span class="brief-num">02</span>
+              <div class="brief-copy">
+                <strong>Security floor</strong>
+                <p>MicroVM sandboxes, egress allowlists, and non-human identities.</p>
+              </div>
+            </li>
+            <li>
+              <span class="brief-num">03</span>
+              <div class="brief-copy">
+                <strong>Build model</strong>
+                <p>Light Factory first; reserve Dark Factory for verified tiers.</p>
+              </div>
+            </li>
+            <li>
+              <span class="brief-num">04</span>
+              <div class="brief-copy">
+                <strong>Roadmap split</strong>
+                <p>Three separate lanes for research, harnesses, and eval ops.</p>
+              </div>
+            </li>
+          </ul>
+        </aside>
+      </div>
+    </header>
+
+    <div class="page-grid">
+      <aside class="toc" aria-label="On this page">
+        <span>On this page</span>
+        <a href="#boardroom-reset">The boardroom reset</a>
+        <a href="#capital-allocation">Capital &amp; unit economics</a>
+        <a href="#platformization">Platformization &amp; security</a>
+        <a href="#org-design">Org design &amp; comprehension debt</a>
+        <a href="#diagnostic">90-day diagnostic matrix</a>
+        <a href="#engage">Engage Latentsig Advisory</a>
+        <div class="toc-nav">
+          <a href={hubHref}>← Year-End Essay &amp; 20 Guides</a>
+          <a href="/insights/vc-outlook-2027/" style="margin-top:8px;color:#ffb783;border-color:rgba(255,183,131,0.35);">VC &amp; Funder Outlook 2027 →</a>
+        </div>
+      </aside>
+
+      <article class="article-body">
+        <section id="boardroom-reset">
+          <h2>The boardroom reset: why 2026 pilots stalled</h2>
+          <p class="lead">
+            Throughout 2026, analyst trackers warned that a large share of enterprise agent pilots would get paused or canceled before reaching production. The models were rarely the reason. Pilots died because teams shipped demos into environments designed for human speed, human judgment, and flat monthly software bills.
+          </p>
+          <p>
+            When you automate a workflow end-to-end, three truths hit immediately. First, an unverified 85 percent accuracy demo is worse than manual triage if the 15 percent failure mode fires refunds twice or leaks customer data. Second, token spend scales with retries and agent fan-out, turning naive architectures into surprise cloud bills. Third, ten scattered departmental AI vendors recreate the exact patchwork security mess CISOs spent the last decade trying to unwind.
+          </p>
+          <p>
+            The companies entering 2027 in a position of strength treated AI as boring operational infrastructure: clear unit economics, one governed runtime, objective evaluators, and small senior teams who own the specs.
+          </p>
+        </section>
+
+        <section id="capital-allocation">
+          <h2>Capital allocation &amp; unit economics</h2>
+          <p>
+            Foundation models are depreciating assets that look more like electricity and refrigeration every quarter. Do not spend 2027 capital recreating general-purpose intelligence. Spend it on proprietary context, deterministic verification harnesses, and workflow ownership.
+          </p>
+
+          <div class="table-wrap">
+            <table class="adv-table">
+              <caption>Build vs buy vs specialize decision matrix for 2027 budgets</caption>
+              <thead>
+                <tr>
+                  <th>Layer</th>
+                  <th>Recommended posture</th>
+                  <th>Primary KPI</th>
+                  <th>Avoid this trap</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><strong>Base frontier reasoning</strong></td>
+                  <td>Buy via multi-provider abstraction (API)</td>
+                  <td>Accuracy on your frozen golden set</td>
+                  <td>Multi-year lock-in to one model vendor</td>
+                </tr>
+                <tr>
+                  <td><strong>High-volume routing, extraction &amp; triage</strong></td>
+                  <td>Specialize small open-weight models (SLM) or fine-tuned encoders</td>
+                  <td>Cost per 1,000 verified calls + p95 latency</td>
+                  <td>Running frontier reasoning on trivial lookups</td>
+                </tr>
+                <tr>
+                  <td><strong>Harnesses, specs &amp; eval suites</strong></td>
+                  <td><strong>Build in-house (core IP)</strong></td>
+                  <td><code>pass^k</code> repeatability + escalation rate</td>
+                  <td>Outsourcing acceptance criteria or golden sets</td>
+                </tr>
+                <tr>
+                  <td><strong>MicroVM sandboxes &amp; durable workflows</strong></td>
+                  <td>Buy or run battle-tested OSS (Temporal, Firecracker, E2B, gVisor)</td>
+                  <td>Zero credential escapes; crash-resume parity</td>
+                  <td>Rolling custom shell execution in bare Docker</td>
+                </tr>
+                <tr>
+                  <td><strong>Domain post-training (RLVR / LoRA / WSP)</strong></td>
+                  <td>Selective build only after verifier + eval set exist</td>
+                  <td>Lift over prompted baseline per dollar</td>
+                  <td>Fine-tuning before you have a clean eval harness</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <p>
+            Put one rule on every monthly AI business review: ban raw token volume as a success metric. Measure <strong>cost per verified successful task</strong> (all retries + verification + human escalation divided by tasks completed cleanly), <strong>prefix cache hit rate</strong>, and <strong><code>pass^k</code> reliability</strong>. That single dashboard stops token maxing in one sprint.
+          </p>
+        </section>
+
+        <section id="platformization">
+          <h2>Platformization, security &amp; non-human identity</h2>
+          <p>
+            When ten product teams independently wire ten different agent frameworks straight into production databases, you do not have innovation. You have an unpatchable attack surface. Adopt three architectural standards across the entire company before scaling agent count:
+          </p>
+          <ul>
+            <li><strong>One standard tool boundary (MCP) and one cross-boundary delegation standard (A2A v1.0).</strong> This prevents vendor lock-in while letting security inspect every tool call and inter-agent message through one gateway.</li>
+            <li><strong>Non-human identity &amp; least privilege on every hop.</strong> Every agent gets its own scoped identity, short-lived credentials brokered outside the sandbox, and immutable audit logs attributing every remote call back to an originating human or workflow owner.</li>
+            <li><strong>Default-fail execution gates.</strong> No agent merges core code, sends external funds, or mutates customer records based on its own confidence summary. Deterministic checks (tests, idempotency ledgers, Z3 policy proofs, or human sign-off) gate state transitions.</li>
+          </ul>
+          <p>
+            Practice "Customer Zero" discipline: before selling an agentic workflow externally or rolling it out to 500 staff, run it internally on real engineering or security operations traffic for 30 days with full OpenTelemetry tracing and weekly trace-mining reviews.
+          </p>
+        </section>
+
+        <section id="org-design">
+          <h2>Org design, Light vs Dark Factories, and comprehension debt</h2>
+          <p>
+            A small, high-taste team armed with strong harnesses now out-ships departments five times its size. The temptation for leaders is demanding maximum PR velocity everywhere immediately. Resist that urge.
+          </p>
+          <p>
+            Run your AI roadmap as <strong>three separate lanes on three separate clocks</strong>:
+          </p>
+          <div class="lane-grid">
+            <div class="lane-card l-violet">
+              <small>LANE 1 · WEEKS TO QUARTERS</small>
+              <strong>Research &amp; prototyping</strong>
+              <p>Test new reasoning models, RLVR specialists, voice models, or targeted weight edits against narrow internal benchmarks. Expected kill rate: 50 percent.</p>
+            </div>
+            <div class="lane-card l-cyan">
+              <small>LANE 2 · SPRINTS</small>
+              <strong>Integration &amp; harnesses</strong>
+              <p>Turn proven wins into deterministic state machines, portable <code>SKILL.md</code> playbooks, specs, and clean MCP connectors. Ship Light Factories first.</p>
+            </div>
+            <div class="lane-card l-green">
+              <small>LANE 3 · ALWAYS ON</small>
+              <strong>Eval, security &amp; FinOps</strong>
+              <p>Guard frozen golden sets, meta-verify judges, audit microVM egress logs, mine recurring failure traces, and track cost per solved task.</p>
+            </div>
+          </div>
+          <p>
+            Finally, measure comprehension debt openly. If pull request volume jumps 4x while your team's incident MTTR climbs, stop turning off human review lights. Require every spec and Architecture Decision Record to stay crisp, concise, and human-owned.
+          </p>
+        </section>
+
+        <section id="diagnostic">
+          <h2>90-day architecture &amp; readiness diagnostic</h2>
+          <p>
+            Pick the two failure signals that hurt your organization most today. Hand the linked engineering guides directly to the named owner as your Q1 2027 execution brief.
+          </p>
+
+          <div class="diag-list">
+            {diagnosticRows.map((row, i) => (
+              <div class="diag-card">
+                <div class="diag-top">
+                  <span class="diag-num">SIGNAL 0{i + 1}</span>
+                  <span class="diag-owner">{row.owner}</span>
+                </div>
+                <h3>{row.signal}</h3>
+                <p><strong>Likely root cause:</strong> {row.rootCause}</p>
+                <div class="diag-links">
+                  {row.guides.map((g) => (
+                    <a href={g.href}>{g.label} →</a>
+                  ))}
+                </div>
+              </div>
+            ))}
+          </div>
+        </section>
+
+        <section id="engage">
+          <div class="engage-box">
+            <small>LATENTSIG AI · R&amp;D ADVISORY &amp; IMPLEMENTATION</small>
+            <h2>Need an independent review of your 2027 AI architecture?</h2>
+            <p>
+              Our team in Bengaluru works hands-on with engineering leaders globally on eval harnesses, multilingual voice and SLM pipelines, private GPU sizing, and agentic platform architecture.
+            </p>
+            <div class="engage-actions">
+              <a href={CALENDLY_URL} target="_blank" rel="noopener" class="btn-primary">Book a workshop / advisory call →</a>
+              <a href="/rd-advisory/" class="btn-secondary">Explore R&amp;D Advisory</a>
+              <a href="/implementation/" class="btn-secondary">Implementation Services</a>
+              <a href="/contact/" class="btn-secondary">Contact us</a>
+            </div>
+          </div>
+        </section>
+      </article>
+    </div>
+
+    <script>
+      const updateProgress = () => {
+        const article = document.querySelector('.article-body');
+        const bar = document.querySelector<HTMLElement>('#progress-bar');
+        if (!article || !bar) return;
+        const rect = article.getBoundingClientRect();
+        const total = article.scrollHeight - window.innerHeight;
+        const read = Math.min(Math.max(-rect.top, 0), total);
+        bar.style.width = `${total > 0 ? (read / total) * 100 : 0}%`;
+      };
+      updateProgress();
+      addEventListener('scroll', updateProgress, { passive: true });
+    </script>
+  </div>
+</Layout>
+
+<style is:global>
+  .exec-adv {
+    --bg: #08101f;
+    --surface: #0d1729;
+    --line: #273149;
+    --ink: #e8edff;
+    --muted: #a6aec5;
+    --violet: #a9abff;
+    --violet-2: #7c80ff;
+    --cyan: #86d2ff;
+    --green: #8ddfc7;
+    --amber: #ffb783;
+    --serif: "Hanken Grotesk", sans-serif;
+    --body: "Geist", sans-serif;
+    --mono: "DM Mono", monospace;
+    background: var(--bg);
+    color: var(--ink);
+    font: 17px/1.7 var(--body);
+  }
+
+  @scope (.exec-adv) {
+    a { color: inherit; }
+    .reading-progress { position: fixed; top: 0; left: 0; width: 100%; height: 2px; z-index: 1000; }
+    .reading-progress span { display: block; height: 100%; width: 0; background: linear-gradient(90deg, var(--amber), var(--violet-2), var(--cyan)); }
+
+    .hero { position: relative; overflow: hidden; border-bottom: 1px solid var(--line); }
+    .hero-grid {
+      position: absolute; inset: 0;
+      background-image:
+        linear-gradient(rgba(160, 170, 200, 0.045) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(160, 170, 200, 0.045) 1px, transparent 1px);
+      background-size: 40px 40px;
+      mask-image: linear-gradient(90deg, #000, rgba(0, 0, 0, 0.5), transparent);
+    }
+    .hero-glow {
+      position: absolute; width: 640px; height: 640px; right: -110px; top: -110px;
+      background: radial-gradient(circle, rgba(255, 183, 131, 0.16), rgba(124, 128, 255, 0.12) 45%, transparent 72%);
+      filter: blur(14px); pointer-events: none;
+    }
+    .hero-inner {
+      width: min(1280px, 100%); margin: auto; padding: 72px clamp(22px, 5vw, 72px) 78px;
+      position: relative; display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(300px, 0.75fr);
+      gap: 54px; align-items: center;
+    }
+    .crumbs { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 22px; font: 500 13px/1.2 var(--body); color: #9ba7c2; }
+    .crumbs a { text-decoration: none; }
+    .crumbs a:hover { color: var(--amber); }
+    .eyebrow-row { display: flex; flex-wrap: wrap; gap: 14px; margin-bottom: 18px; font: 500 12px/1 var(--mono); text-transform: uppercase; letter-spacing: 0.13em; color: var(--muted); }
+    .eyebrow { color: var(--amber); border-left: 2px solid var(--amber); padding-left: 10px; }
+    .hero h1 { font: 600 clamp(38px, 4.9vw, 64px)/1.05 var(--serif); letter-spacing: -0.04em; margin: 0; }
+    .hero h1 em { display: block; font-style: normal; color: var(--amber); }
+    .hero-sub { margin: 24px 0 28px; max-width: 660px; color: #cbd3e6; font-size: clamp(17.5px, 1.8vw, 20px); line-height: 1.56; }
+    .hero-actions { display: flex; flex-wrap: wrap; gap: 12px; }
+
+    .btn-primary, .btn-secondary {
+      display: inline-flex; align-items: center; gap: 6px; text-decoration: none !important;
+      padding: 12px 17px; border-radius: 8px; font: 600 14px/1.15 var(--body);
+      transition: filter 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+    }
+    .btn-primary { background: var(--violet-2); color: #08101f !important; border: 1px solid rgba(169, 171, 255, 0.45); }
+    .btn-primary:hover { filter: brightness(1.08); }
+    .btn-secondary { border: 1px solid #3a4969; color: #eef2ff !important; background: #101c31; }
+    .btn-secondary:hover { border-color: var(--violet); color: var(--violet) !important; }
+
+    .hero-brief {
+      padding: 22px; border-radius: 14px; border: 1px solid rgba(255, 183, 131, 0.34);
+      background: linear-gradient(145deg, rgba(16, 28, 49, 0.94), rgba(10, 18, 34, 0.88));
+    }
+    .hero-brief small { display: block; font: 500 10.5px/1 var(--mono); letter-spacing: 0.12em; color: var(--amber); margin-bottom: 14px; }
+    .hero-brief ul { list-style: none; padding: 0; margin: 0; display: grid; gap: 10px; }
+    .hero-brief li {
+      display: grid; grid-template-columns: 32px minmax(0, 1fr); gap: 12px; align-items: start;
+      padding: 13px 14px; border: 1px solid #2e3b57; border-radius: 9px; background: #101c31;
+    }
+    .hero-brief .brief-num {
+      display: grid; place-items: center; width: 30px; height: 24px; border-radius: 5px;
+      background: rgba(255, 183, 131, 0.12); border: 1px solid rgba(255, 183, 131, 0.32);
+      font: 500 11px/1 var(--mono); color: var(--amber); margin-top: 1px;
+    }
+    .hero-brief .brief-copy { min-width: 0; display: flex; flex-direction: column; gap: 3px; }
+    .hero-brief .brief-copy strong { font: 600 14.5px/1.3 var(--serif); color: #f2f5ff; }
+    .hero-brief .brief-copy p { margin: 0; font: 400 13.5px/1.48 var(--body); color: #b7c2d9; }
+
+    .page-grid {
+      width: min(1280px, 100%); margin: auto;
+      display: grid; grid-template-columns: 220px minmax(0, 820px) 1fr;
+      gap: 56px; padding: 76px clamp(22px, 5vw, 72px) 110px;
+    }
+    .toc { grid-column: 1; align-self: start; position: sticky; top: 90px; display: flex; flex-direction: column; }
+    .toc > span { font: 500 11px/1 var(--mono); letter-spacing: 0.14em; text-transform: uppercase; color: var(--amber); margin-bottom: 12px; }
+    .toc > a { font-size: 13.5px; line-height: 1.38; color: #919bb5; text-decoration: none; padding: 7px 0; border-bottom: 1px solid rgba(39, 49, 73, 0.55); }
+    .toc > a:hover { color: var(--ink); }
+    .toc-nav { margin-top: 18px; }
+    .toc-nav a {
+      display: block; text-decoration: none; padding: 10px 12px; border-radius: 7px;
+      border: 1px solid #2e3b57; background: #0f1a2d;
+      font: 500 12px/1.3 var(--mono); color: var(--cyan);
+    }
+
+    .article-body { grid-column: 2; min-width: 0; }
+    .article-body section { scroll-margin-top: 90px; }
+    .article-body h2 { font: 600 33px/1.16 var(--serif); letter-spacing: -0.025em; margin: 72px 0 20px; color: #f2f5ff; scroll-margin-top: 90px; }
+    .article-body > section:first-child h2 { margin-top: 0; }
+    .article-body p { color: #b9c1d5; margin: 0 0 20px; }
+    .article-body p.lead { font-size: 20.5px; line-height: 1.56; color: #dce2f5; }
+    .article-body ul { list-style: disc; padding-left: 22px; margin: 0 0 22px; color: #b9c1d5; }
+    .article-body li { margin: 9px 0; }
+    .article-body li::marker { color: var(--amber); }
+    .article-body code { font: 400 0.85em/1.2 var(--mono); color: #c9e7ff; background: #121d32; border: 1px solid #2a3750; border-radius: 4px; padding: 2px 5px; }
+
+    .table-wrap { overflow-x: auto; margin: 28px 0 32px; }
+    .adv-table {
+      width: 100%; border-collapse: collapse; border: 1px solid #2d3a55;
+      background: #0e192d; border-radius: 10px; overflow: hidden; text-align: left;
+    }
+    .adv-table caption { text-align: left; padding-bottom: 10px; font-size: 13.5px; color: #929cb5; }
+    .adv-table th, .adv-table td { padding: 13px 14px; font-size: 14px; line-height: 1.45; border-bottom: 1px solid #273149; vertical-align: top; }
+    .adv-table th { font: 500 11px/1.2 var(--mono); letter-spacing: 0.08em; text-transform: uppercase; color: #98a3bc; background: #111d31; }
+    .adv-table tbody tr:last-child td { border-bottom: 0; }
+    .adv-table strong { color: #eef2ff; }
+
+    .lane-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin: 24px 0 28px; }
+    .lane-card { padding: 18px; border: 1px solid #2d3a55; border-radius: 10px; background: #0e192d; }
+    .lane-card small { display: block; font: 500 10px/1.2 var(--mono); letter-spacing: 0.09em; margin-bottom: 8px; }
+    .lane-card strong { display: block; font: 600 16px/1.3 var(--serif); color: #f2f5ff; margin-bottom: 8px; }
+    .lane-card p { margin: 0 !important; font-size: 13.5px; line-height: 1.5; color: #aab5cd; }
+    .l-violet { border-top: 3px solid var(--violet); }
+    .l-violet small { color: var(--violet); }
+    .l-cyan { border-top: 3px solid var(--cyan); }
+    .l-cyan small { color: var(--cyan); }
+    .l-green { border-top: 3px solid var(--green); }
+    .l-green small { color: var(--green); }
+
+    .diag-list { display: grid; gap: 14px; margin: 24px 0 36px; }
+    .diag-card { padding: 20px 22px; border: 1px solid #2d3a55; border-left: 3px solid var(--cyan); border-radius: 10px; background: #0e192d; }
+    .diag-top { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; margin-bottom: 8px; font: 500 10.5px/1 var(--mono); letter-spacing: 0.1em; }
+    .diag-num { color: var(--amber); }
+    .diag-owner { color: #8f9bb6; }
+    .diag-card h3 { margin: 0 0 8px; font: 600 19px/1.3 var(--serif); color: #f2f5ff; }
+    .diag-card p { margin: 0 0 14px; font-size: 14.5px; color: #b7c2d9; }
+    .diag-links { display: flex; flex-wrap: wrap; gap: 8px; }
+    .diag-links a {
+      text-decoration: none; padding: 6px 10px; border-radius: 6px;
+      border: 1px solid rgba(134, 210, 255, 0.36); background: #111d31;
+      font: 500 12px/1.2 var(--mono); color: var(--cyan);
+    }
+    .diag-links a:hover { border-color: var(--cyan); color: #ffffff; }
+
+    .engage-box {
+      margin-top: 52px; padding: 30px; border-radius: 14px;
+      border: 1px solid rgba(255, 183, 131, 0.42);
+      background: linear-gradient(135deg, rgba(255, 183, 131, 0.12), rgba(124, 128, 255, 0.1));
+    }
+    .engage-box small { display: block; font: 500 10.5px/1 var(--mono); letter-spacing: 0.12em; color: var(--amber); margin-bottom: 10px; }
+    .engage-box h2 { margin: 0 0 12px !important; font-size: 28px !important; }
+    .engage-box p { margin: 0 0 22px; color: #d0d8ec; max-width: 640px; }
+    .engage-actions { display: flex; flex-wrap: wrap; gap: 10px; }
+
+    @media (max-width: 1040px) {
+      .hero-inner { grid-template-columns: 1fr; gap: 36px; }
+      .page-grid { grid-template-columns: 1fr; padding-top: 52px; }
+      .toc { display: none; }
+      .article-body { grid-column: 1; }
+      .lane-grid { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 640px) {
+      .exec-adv { font-size: 16px; }
+      .article-body h2 { font-size: 27px; margin-top: 52px; }
+    }
+  }
+</style>

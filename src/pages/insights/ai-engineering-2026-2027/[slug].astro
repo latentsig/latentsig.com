@@ -1,0 +1,833 @@
+---
+import Layout from '../../../layouts/Layout.astro';
+import ConceptDiagram from '../../../components/ai2027/ConceptDiagram.astro';
+import {
+  CLUSTERS,
+  CONCEPT_GUIDES,
+  getRelatedConcepts,
+  type ClusterMeta,
+  type ConceptGuide,
+} from '../../../data/ai2027/index';
+
+export function getStaticPaths() {
+  return CONCEPT_GUIDES.map((concept, idx) => ({
+    params: { slug: concept.slug },
+    props: {
+      concept,
+      cluster: CLUSTERS[concept.cluster],
+      prev: CONCEPT_GUIDES[(idx - 1 + CONCEPT_GUIDES.length) % CONCEPT_GUIDES.length],
+      next: CONCEPT_GUIDES[(idx + 1) % CONCEPT_GUIDES.length],
+      related: getRelatedConcepts(concept.slug),
+    },
+  }));
+}
+
+interface Props {
+  concept: ConceptGuide;
+  cluster: ClusterMeta;
+  prev: ConceptGuide;
+  next: ConceptGuide;
+  related: ConceptGuide[];
+}
+
+const { concept, cluster, prev, next, related } = Astro.props;
+const pageTitle = `${concept.title}: AI Engineering Guide (${concept.number}/20) · Latentsig AI`;
+const hubHref = '/insights/ai-engineering-2026-2027/';
+const advisoryHref = '/insights/ai-engineering-2026-2027/executive-advisory/';
+---
+
+<Layout title={pageTitle} description={concept.tldr} article>
+  <div class="ai-guide">
+    <div class="reading-progress" aria-hidden="true"><span id="progress-bar"></span></div>
+
+    <header class="hero">
+      <div class="hero-grid"></div>
+      <div class={`hero-glow glow-${cluster.accent}`}></div>
+      <div class="hero-inner">
+        <div class="hero-copy">
+          <div class="crumbs">
+            <a href="/insights/">← Insights</a>
+            <span aria-hidden="true">/</span>
+            <a href={hubHref}>2026 to 2027 Field Report</a>
+          </div>
+          <div class="eyebrow-row">
+            <span class={`eyebrow accent-${cluster.accent}`}>Concept {concept.number} / 20 · {concept.kicker}</span>
+            <span>{concept.readTime} read</span>
+          </div>
+          <h1>{concept.title}</h1>
+          <p class="hero-tldr">{concept.tldr}</p>
+          <div class="meta-pills">
+            <span class={`pill accent-${cluster.accent}`}>{cluster.act}: {cluster.shortLabel}</span>
+            <a href={advisoryHref} class="pill pill-link">CTO / Leader brief →</a>
+          </div>
+        </div>
+
+        <aside class="hero-card" aria-label="Quick reference summary">
+          <div class="card-label">KEY RULES · {concept.number} / 20</div>
+          <ol class="card-rules">
+            {concept.threeRules.map((rule, i) => (
+              <li>
+                <span>0{i + 1}</span>
+                <strong>{rule.title}</strong>
+              </li>
+            ))}
+          </ol>
+          <div class="card-paper">
+            <small>ANCHOR PAPER</small>
+            <a href={concept.primaryPaper.url} target="_blank" rel="noopener noreferrer">{concept.primaryPaper.citation}</a>
+          </div>
+        </aside>
+      </div>
+    </header>
+
+    <section class="signal-strip" aria-label="Three core engineering rules">
+      {concept.threeRules.map((rule, i) => (
+        <div>
+          <span>0{i + 1}</span>
+          <strong>{rule.title}</strong>
+          <small>{rule.body}</small>
+        </div>
+      ))}
+    </section>
+
+    <div class="page-grid">
+      <aside class="toc" aria-label="On this page">
+        <span>On this page</span>
+        <a href="#mental-model">Mental model</a>
+        <a href="#why-now">Why it matters in 2027</a>
+        <a href="#architecture">Architecture diagram</a>
+        {concept.sections.map((sec) => (
+          <a href={`#${sec.id}`}>{sec.heading}</a>
+        ))}
+        <a href="#failure-modes">Failure modes</a>
+        <a href="#checklist">Production checklist</a>
+        <a href="#when-to-skip">When to skip it</a>
+        <a href="#executive-note">For leaders &amp; CTOs</a>
+        <a href="#sources">Sources</a>
+        <div class="toc-nav">
+          <a href={hubHref} class="toc-hub">← All 20 concepts</a>
+          <a href={advisoryHref} class="toc-adv">2027 Advisory Playbook</a>
+        </div>
+      </aside>
+
+      <article class="article-body">
+        <section id="mental-model">
+          <h2>Mental model: {concept.humanAnalogy.heading}</h2>
+          {concept.humanAnalogy.paragraphs.map((p) => (
+            <p>{p}</p>
+          ))}
+        </section>
+
+        <section id="why-now">
+          <h2>Why this matters heading into 2027</h2>
+          {concept.whyNow2027.map((p) => (
+            <p>{p}</p>
+          ))}
+        </section>
+
+        <section id="architecture">
+          <h2>How the system is wired</h2>
+          <ConceptDiagram spec={concept.diagram} />
+        </section>
+
+        {concept.sections.map((sec) => (
+          <section id={sec.id}>
+            <h2>{sec.heading}</h2>
+            {sec.paragraphs.map((p) => (
+              <p>{p}</p>
+            ))}
+            {sec.bullets && (
+              <ul>
+                {sec.bullets.map((b) => (
+                  <li>{b}</li>
+                ))}
+              </ul>
+            )}
+            {sec.code && (
+              <div class="code-card">
+                {sec.codeTitle && <div class="code-head">{sec.codeTitle}</div>}
+                <pre><code>{sec.code}</code></pre>
+              </div>
+            )}
+          </section>
+        ))}
+
+        <section id="failure-modes">
+          <h2>Common production failure modes</h2>
+          <p>These are the three ways teams usually get burned after moving from a clean demo to live traffic.</p>
+          <div class="failure-grid">
+            {concept.failureModes.map((fm) => (
+              <div class="failure-card">
+                <div class="fm-title">{fm.mode}</div>
+                <dl>
+                  <div><dt>Symptom</dt><dd>{fm.symptom}</dd></div>
+                  <div><dt>Root cause</dt><dd>{fm.cause}</dd></div>
+                  <div class="fm-fix"><dt>Fix</dt><dd>{fm.fix}</dd></div>
+                </dl>
+              </div>
+            ))}
+          </div>
+        </section>
+
+        <section id="checklist">
+          <h2>Pre-ship engineering checklist</h2>
+          <ul class="check-list">
+            {concept.checklist.map((item) => (
+              <li><span aria-hidden="true">✓</span><span>{item}</span></li>
+            ))}
+          </ul>
+        </section>
+
+        <section id="when-to-skip">
+          <div class="skip-note">
+            <small>BOUNDARY CONDITION</small>
+            <strong>When not to use {concept.shortTitle}</strong>
+            <p>{concept.whenNotToUse}</p>
+          </div>
+        </section>
+
+        <section id="executive-note">
+          <div class="exec-box">
+            <small>FOR FOUNDERS, CTOS &amp; ENGINEERING LEADERS (TRACK B)</small>
+            <h3>Capital, risk, and org impact</h3>
+            <p>{concept.executiveTakeaway}</p>
+            <a href={advisoryHref} class="exec-cta">Read the 2027 Executive &amp; Architecture Advisory Playbook →</a>
+          </div>
+        </section>
+
+        <section id="sources">
+          <h2>Primary paper &amp; free resources</h2>
+          <div class="resource-list">
+            {concept.resources.map((res) => (
+              <a href={res.url} target="_blank" rel="noopener noreferrer" class="resource-item">
+                <div>
+                  <strong>{res.title}</strong>
+                  <span class="res-source">{res.source}</span>
+                </div>
+                <p>{res.note}</p>
+              </a>
+            ))}
+          </div>
+
+          {concept.latentsigLinks.length > 0 && (
+            <div class="ls-links">
+              <small>RELATED LATENTSIG RESEARCH</small>
+              {concept.latentsigLinks.map((link) => (
+                <a href={link.href} class="ls-item">
+                  <strong>{link.title} →</strong>
+                  <span>{link.note}</span>
+                </a>
+              ))}
+            </div>
+          )}
+
+          <p class="attribution-line">
+            Concept taxonomy originally mapped across the 20-card year-end reference by
+            <a href="https://x.com/Av1dlive/status/2136905265006141468" target="_blank" rel="noopener noreferrer"> @Av1dlive</a>,
+            expanded here with original deep research, failure modes, and production contracts by Latentsig AI.
+          </p>
+        </section>
+      </article>
+    </div>
+
+    <section class="guide-pager" aria-label="Guide navigation">
+      <div class="pager-inner">
+        <a href={`${hubHref}${prev.slug}/`} class="pager-card">
+          <small>← Previous · {prev.number}/20</small>
+          <strong>{prev.title}</strong>
+        </a>
+        <a href={hubHref} class="pager-card pager-hub">
+          <small>Field Report Hub</small>
+          <strong>All 20 Concepts + 2027 Outlook</strong>
+        </a>
+        <a href={`${hubHref}${next.slug}/`} class="pager-card pager-next">
+          <small>Next · {next.number}/20 →</small>
+          <strong>{next.title}</strong>
+        </a>
+      </div>
+
+      {related.length > 0 && (
+        <div class="related-wrap">
+          <div class="related-head">Related deep dives</div>
+          <div class="related-grid">
+            {related.map((r) => (
+              <a href={`${hubHref}${r.slug}/`} class="related-card">
+                <small>{r.number} / 20 · {r.kicker}</small>
+                <strong>{r.title}</strong>
+                <p>{r.oneLiner}</p>
+              </a>
+            ))}
+          </div>
+        </div>
+      )}
+    </section>
+
+    <script>
+      const updateProgress = () => {
+        const article = document.querySelector('.article-body');
+        const bar = document.querySelector<HTMLElement>('#progress-bar');
+        if (!article || !bar) return;
+        const rect = article.getBoundingClientRect();
+        const total = article.scrollHeight - window.innerHeight;
+        const read = Math.min(Math.max(-rect.top, 0), total);
+        bar.style.width = `${total > 0 ? (read / total) * 100 : 0}%`;
+      };
+      updateProgress();
+      addEventListener('scroll', updateProgress, { passive: true });
+    </script>
+  </div>
+</Layout>
+
+<style is:global>
+  .ai-guide {
+    --bg: #08101f;
+    --surface: #0d1729;
+    --surface-2: #121d32;
+    --line: #273149;
+    --ink: #e8edff;
+    --muted: #a6aec5;
+    --violet: #a9abff;
+    --violet-2: #7c80ff;
+    --cyan: #86d2ff;
+    --green: #8ddfc7;
+    --amber: #ffb783;
+    --red: #ff9e9e;
+    --serif: "Hanken Grotesk", sans-serif;
+    --body: "Geist", sans-serif;
+    --mono: "DM Mono", monospace;
+    background: var(--bg);
+    color: var(--ink);
+    font: 17px/1.7 var(--body);
+    text-rendering: optimizeLegibility;
+  }
+
+  @scope (.ai-guide) {
+    a { color: inherit; }
+    ::selection { background: #8083ff; color: #090f20; }
+    .reading-progress { position: fixed; top: 0; left: 0; width: 100%; height: 2px; z-index: 1000; }
+    .reading-progress span { display: block; height: 100%; width: 0; background: linear-gradient(90deg, var(--cyan), var(--violet-2), var(--green)); }
+
+    .hero {
+      position: relative;
+      overflow: hidden;
+      border-bottom: 1px solid var(--line);
+      background: #08101f;
+    }
+    .hero-grid {
+      position: absolute;
+      inset: 0;
+      background-image:
+        linear-gradient(rgba(160, 170, 200, 0.045) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(160, 170, 200, 0.045) 1px, transparent 1px);
+      background-size: 40px 40px;
+      mask-image: linear-gradient(90deg, #000, rgba(0, 0, 0, 0.5), transparent);
+    }
+    .hero-glow {
+      position: absolute;
+      width: 620px;
+      height: 620px;
+      right: -120px;
+      top: -120px;
+      filter: blur(16px);
+      pointer-events: none;
+    }
+    .glow-violet { background: radial-gradient(circle, rgba(124, 128, 255, 0.22), transparent 68%); }
+    .glow-cyan { background: radial-gradient(circle, rgba(134, 210, 255, 0.2), transparent 68%); }
+    .glow-green { background: radial-gradient(circle, rgba(141, 223, 199, 0.18), transparent 68%); }
+    .glow-amber { background: radial-gradient(circle, rgba(255, 183, 131, 0.18), transparent 68%); }
+
+    .hero-inner {
+      width: min(1280px, 100%);
+      margin: auto;
+      padding: 72px clamp(22px, 5vw, 72px) 76px;
+      position: relative;
+      display: grid;
+      grid-template-columns: minmax(0, 1.25fr) minmax(300px, 0.75fr);
+      gap: 56px;
+      align-items: center;
+    }
+    .crumbs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 24px;
+      font: 500 13px/1.2 var(--body);
+      color: #9ba7c2;
+    }
+    .crumbs a { text-decoration: none; }
+    .crumbs a:hover { color: var(--violet); }
+    .eyebrow-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+      margin-bottom: 18px;
+      font: 500 12px/1.2 var(--mono);
+      text-transform: uppercase;
+      letter-spacing: 0.14em;
+      color: var(--muted);
+    }
+    .eyebrow { border-left: 2px solid currentColor; padding-left: 10px; }
+    .accent-violet { color: var(--violet); border-color: var(--violet); }
+    .accent-cyan { color: var(--cyan); border-color: var(--cyan); }
+    .accent-green { color: var(--green); border-color: var(--green); }
+    .accent-amber { color: var(--amber); border-color: var(--amber); }
+
+    .hero h1 {
+      font: 600 clamp(38px, 4.8vw, 62px)/1.06 var(--serif);
+      letter-spacing: -0.04em;
+      margin: 0;
+      text-wrap: balance;
+    }
+    .hero-tldr {
+      margin: 24px 0 26px;
+      max-width: 680px;
+      color: #cbd3e6;
+      font-size: clamp(17.5px, 1.8vw, 20px);
+      line-height: 1.56;
+    }
+    .meta-pills { display: flex; flex-wrap: wrap; gap: 10px; }
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      padding: 7px 12px;
+      border-radius: 999px;
+      border: 1px solid #2e3b57;
+      background: rgba(17, 29, 49, 0.8);
+      font: 500 12px/1 var(--mono);
+      letter-spacing: 0.04em;
+    }
+    .pill-link {
+      text-decoration: none;
+      color: #d8e9ff;
+      border-color: rgba(134, 210, 255, 0.4);
+    }
+    .pill-link:hover { border-color: var(--cyan); color: var(--cyan); }
+
+    .hero-card {
+      padding: 22px;
+      border-radius: 14px;
+      border: 1px solid rgba(134, 210, 255, 0.28);
+      background: linear-gradient(145deg, rgba(15, 27, 47, 0.94), rgba(10, 18, 34, 0.88));
+      box-shadow: 0 28px 80px rgba(0, 0, 0, 0.28);
+    }
+    .card-label {
+      font: 500 11px/1 var(--mono);
+      letter-spacing: 0.14em;
+      color: var(--cyan);
+      margin-bottom: 14px;
+    }
+    .card-rules {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: grid;
+      gap: 10px;
+    }
+    .card-rules li {
+      display: grid;
+      grid-template-columns: 28px 1fr;
+      gap: 8px;
+      align-items: start;
+      padding: 11px 12px;
+      border: 1px solid #2e3b57;
+      border-radius: 8px;
+      background: #101d32;
+    }
+    .card-rules span {
+      font: 500 11.5px/1.4 var(--mono);
+      color: var(--violet);
+    }
+    .card-rules strong {
+      font: 600 14px/1.35 var(--serif);
+      color: #eef2ff;
+    }
+    .card-paper {
+      margin-top: 14px;
+      padding-top: 14px;
+      border-top: 1px solid #273149;
+    }
+    .card-paper small {
+      display: block;
+      font: 500 10px/1 var(--mono);
+      letter-spacing: 0.12em;
+      color: #8290ab;
+      margin-bottom: 6px;
+    }
+    .card-paper a {
+      font: 400 13px/1.45 var(--body);
+      color: var(--cyan);
+      text-decoration: none;
+    }
+    .card-paper a:hover { text-decoration: underline; }
+
+    .signal-strip {
+      width: min(1280px, 100%);
+      margin: auto;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      padding: 0 clamp(22px, 5vw, 72px);
+      border-bottom: 1px solid var(--line);
+    }
+    .signal-strip > div {
+      padding: 30px 28px 32px 0;
+      display: grid;
+      grid-template-columns: 32px 1fr;
+      column-gap: 10px;
+    }
+    .signal-strip > div + div {
+      border-left: 1px solid var(--line);
+      padding-left: 28px;
+    }
+    .signal-strip span { grid-row: 1 / 3; font: 500 12px/1.3 var(--mono); color: var(--violet); }
+    .signal-strip strong { font: 600 15px/1.35 var(--serif); color: #f0f3ff; }
+    .signal-strip small { font-size: 14px; line-height: 1.5; color: var(--muted); margin-top: 5px; }
+
+    .page-grid {
+      width: min(1280px, 100%);
+      margin: auto;
+      display: grid;
+      grid-template-columns: 230px minmax(0, 790px) 1fr;
+      gap: 56px;
+      padding: 78px clamp(22px, 5vw, 72px) 96px;
+    }
+    .toc {
+      grid-column: 1;
+      align-self: start;
+      position: sticky;
+      top: 90px;
+      display: flex;
+      flex-direction: column;
+    }
+    .toc > span {
+      font: 500 11px/1 var(--mono);
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--violet);
+      margin-bottom: 12px;
+    }
+    .toc > a {
+      font-size: 13.5px;
+      line-height: 1.38;
+      color: #919bb5;
+      text-decoration: none;
+      padding: 7px 0;
+      border-bottom: 1px solid rgba(39, 49, 73, 0.55);
+    }
+    .toc > a:hover { color: var(--ink); }
+    .toc-nav {
+      margin-top: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .toc-hub, .toc-adv {
+      text-decoration: none;
+      font: 500 12.5px/1.2 var(--mono);
+      padding: 9px 11px;
+      border-radius: 7px;
+      border: 1px solid #2e3b57;
+      background: #0e192d;
+      color: var(--cyan);
+    }
+    .toc-adv { color: var(--amber); border-color: rgba(255, 183, 131, 0.35); }
+    .toc-hub:hover, .toc-adv:hover { border-color: currentColor; }
+
+    .article-body { grid-column: 2; min-width: 0; }
+    .article-body section { scroll-margin-top: 90px; }
+    .article-body h2 {
+      font: 600 32px/1.18 var(--serif);
+      letter-spacing: -0.025em;
+      margin: 68px 0 20px;
+      color: #f2f5ff;
+      scroll-margin-top: 90px;
+    }
+    .article-body > section:first-child h2 { margin-top: 0; }
+    .article-body p { color: #b9c1d5; margin: 0 0 20px; }
+    .article-body ul { list-style: disc; padding-left: 22px; margin: 0 0 24px; color: #b9c1d5; }
+    .article-body li { margin: 8px 0; padding-left: 4px; }
+    .article-body li::marker { color: var(--violet); }
+    .article-body code {
+      font: 400 0.85em/1.2 var(--mono);
+      color: #c9e7ff;
+      background: #121d32;
+      border: 1px solid #2a3750;
+      border-radius: 4px;
+      padding: 2px 5px;
+    }
+
+    .code-card {
+      margin: 26px 0 30px;
+      border: 1px solid #2e3b57;
+      border-radius: 10px;
+      overflow: hidden;
+      background: #091222;
+    }
+    .code-head {
+      padding: 10px 15px;
+      border-bottom: 1px solid #273149;
+      background: #0f1a2d;
+      font: 500 11.5px/1 var(--mono);
+      letter-spacing: 0.06em;
+      color: var(--cyan);
+    }
+    .code-card pre {
+      margin: 0;
+      padding: 16px 18px;
+      overflow-x: auto;
+      font: 400 13px/1.55 var(--mono);
+      color: #d7e4ff;
+    }
+    .code-card pre code {
+      border: 0;
+      background: transparent;
+      padding: 0;
+      font-size: inherit;
+      color: inherit;
+    }
+
+    .failure-grid {
+      display: grid;
+      gap: 14px;
+      margin: 24px 0 32px;
+    }
+    .failure-card {
+      padding: 20px 22px;
+      border: 1px solid #2d3a55;
+      border-left: 3px solid var(--red);
+      border-radius: 10px;
+      background: #0e192d;
+    }
+    .fm-title {
+      font: 600 17px/1.3 var(--serif);
+      color: #f2f4ff;
+      margin-bottom: 12px;
+    }
+    .failure-card dl { margin: 0; display: grid; gap: 9px; }
+    .failure-card dl > div {
+      display: grid;
+      grid-template-columns: 92px 1fr;
+      gap: 10px;
+      font-size: 14.5px;
+      line-height: 1.5;
+    }
+    .failure-card dt {
+      font: 500 11px/1.7 var(--mono);
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: #8c98b5;
+    }
+    .failure-card dd { margin: 0; color: #c1c9de; }
+    .fm-fix dt { color: var(--green); }
+
+    .check-list {
+      list-style: none !important;
+      padding: 0 !important;
+      display: grid;
+      gap: 10px;
+      margin: 20px 0 30px;
+    }
+    .check-list li {
+      display: grid;
+      grid-template-columns: 24px 1fr;
+      gap: 10px;
+      padding: 13px 16px !important;
+      border: 1px solid #2b3852;
+      border-radius: 8px;
+      background: #0f1a2d;
+      color: #c8d0e5;
+      font-size: 15.5px;
+      line-height: 1.5;
+      margin: 0 !important;
+    }
+    .check-list li > span:first-child {
+      color: var(--green);
+      font-family: var(--mono);
+      font-weight: 600;
+    }
+
+    .skip-note {
+      margin: 40px 0;
+      padding: 22px 24px;
+      border: 1px solid rgba(255, 183, 131, 0.36);
+      border-left: 3px solid var(--amber);
+      border-radius: 10px;
+      background: linear-gradient(135deg, rgba(255, 183, 131, 0.09), rgba(13, 23, 41, 0.85));
+    }
+    .skip-note small {
+      display: block;
+      font: 500 10.5px/1 var(--mono);
+      letter-spacing: 0.12em;
+      color: var(--amber);
+      margin-bottom: 8px;
+    }
+    .skip-note strong {
+      display: block;
+      font: 600 19px/1.3 var(--serif);
+      color: #f3f5ff;
+      margin-bottom: 8px;
+    }
+    .skip-note p { margin: 0 !important; font-size: 15.5px; color: #c7d0e4; }
+
+    .exec-box {
+      margin: 38px 0;
+      padding: 26px 28px;
+      border: 1px solid rgba(169, 171, 255, 0.44);
+      border-left: 3px solid var(--violet-2);
+      border-radius: 12px;
+      background: linear-gradient(135deg, rgba(124, 128, 255, 0.14), rgba(134, 210, 255, 0.06));
+    }
+    .exec-box small {
+      display: block;
+      font: 500 10.5px/1 var(--mono);
+      letter-spacing: 0.12em;
+      color: var(--violet);
+      margin-bottom: 10px;
+    }
+    .exec-box h3 {
+      margin: 0 0 12px;
+      font: 600 22px/1.25 var(--serif);
+      color: #f2f5ff;
+    }
+    .exec-box p { margin: 0 0 18px; color: #c9d2e7; font-size: 15.5px; }
+    .exec-cta {
+      display: inline-block;
+      text-decoration: none;
+      font: 600 14px/1.2 var(--body);
+      color: var(--cyan);
+      border-bottom: 1px solid rgba(134, 210, 255, 0.45);
+      padding-bottom: 3px;
+    }
+    .exec-cta:hover { color: #ffffff; border-color: #ffffff; }
+
+    .resource-list { display: grid; gap: 10px; margin: 18px 0 28px; }
+    .resource-item {
+      display: block;
+      text-decoration: none;
+      padding: 15px 18px;
+      border: 1px solid #2b3852;
+      border-radius: 9px;
+      background: #0e192d;
+      transition: border-color 0.15s ease;
+    }
+    .resource-item:hover { border-color: var(--cyan); }
+    .resource-item > div {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 5px;
+    }
+    .resource-item strong { font: 600 15.5px/1.3 var(--serif); color: var(--cyan); }
+    .res-source { font: 500 11.5px/1.4 var(--mono); color: #8c99b5; }
+    .resource-item p { margin: 0 !important; font-size: 14px; color: #aeb8cf; }
+
+    .ls-links {
+      margin: 26px 0;
+      padding: 18px 20px;
+      border: 1px solid #2d3a55;
+      border-radius: 10px;
+      background: #101b30;
+      display: grid;
+      gap: 10px;
+    }
+    .ls-links > small {
+      font: 500 10.5px/1 var(--mono);
+      letter-spacing: 0.12em;
+      color: var(--green);
+    }
+    .ls-item {
+      text-decoration: none;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      padding-top: 8px;
+      border-top: 1px solid rgba(39, 49, 73, 0.7);
+    }
+    .ls-item strong { font: 600 15px/1.3 var(--serif); color: #e8edff; }
+    .ls-item:hover strong { color: var(--green); }
+    .ls-item span { font-size: 13.5px; color: #9eaac4; }
+
+    .attribution-line {
+      margin-top: 28px !important;
+      padding-top: 18px;
+      border-top: 1px solid var(--line);
+      font-size: 13.5px !important;
+      color: #8f9bb6 !important;
+    }
+    .attribution-line a { color: var(--cyan); text-decoration: none; }
+    .attribution-line a:hover { text-decoration: underline; }
+
+    .guide-pager {
+      border-top: 1px solid var(--line);
+      padding: 56px clamp(22px, 5vw, 72px) 84px;
+      background: #091222;
+    }
+    .pager-inner {
+      width: min(1280px, 100%);
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 14px;
+    }
+    .pager-card {
+      text-decoration: none;
+      padding: 18px 20px;
+      border: 1px solid #2b3852;
+      border-radius: 10px;
+      background: #0e192d;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+    .pager-card:hover { border-color: var(--violet); }
+    .pager-card small { font: 500 11px/1.2 var(--mono); color: #8c98b5; }
+    .pager-card strong { font: 600 16px/1.3 var(--serif); color: #edf1ff; }
+    .pager-hub { border-color: rgba(169, 171, 255, 0.38); text-align: center; }
+    .pager-next { text-align: right; }
+
+    .related-wrap { width: min(1280px, 100%); margin: 42px auto 0; }
+    .related-head {
+      font: 500 11px/1 var(--mono);
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--cyan);
+      margin-bottom: 14px;
+    }
+    .related-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 14px;
+    }
+    .related-card {
+      text-decoration: none;
+      padding: 18px 20px;
+      border: 1px solid #2b3852;
+      border-radius: 10px;
+      background: #0d1729;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+    .related-card:hover { border-color: var(--cyan); }
+    .related-card small { font: 500 10.5px/1.2 var(--mono); color: var(--violet); }
+    .related-card strong { font: 600 16px/1.3 var(--serif); color: #edf1ff; }
+    .related-card p { margin: 0; font-size: 13.5px; line-height: 1.48; color: #9eaac4; }
+
+    @media (max-width: 1040px) {
+      .hero-inner { grid-template-columns: 1fr; gap: 36px; }
+      .page-grid { grid-template-columns: 1fr; padding-top: 52px; }
+      .toc { display: none; }
+      .article-body { grid-column: 1; }
+      .signal-strip { grid-template-columns: 1fr; }
+      .signal-strip > div + div { border-left: 0; border-top: 1px solid var(--line); padding-left: 0; }
+      .pager-inner, .related-grid { grid-template-columns: 1fr; }
+      .pager-hub, .pager-next { text-align: left; }
+    }
+    @media (max-width: 640px) {
+      .ai-guide { font-size: 16px; }
+      .hero-inner { padding-top: 48px; padding-bottom: 52px; }
+      .article-body h2 { font-size: 27px; margin-top: 52px; }
+      .failure-card dl > div { grid-template-columns: 1fr; gap: 2px; }
+    }
+  }
+</style>

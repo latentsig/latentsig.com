@@ -1,5 +1,6 @@
 import { getCollection } from 'astro:content';
 import type { APIRoute } from 'astro';
+import { CONCEPT_SLUGS } from '../data/ai2027/index';
 
 export const prerender = true;
 
@@ -14,7 +15,8 @@ const staticPaths = Object.keys(import.meta.glob('./**/*.{astro,md}'))
 
 export const GET: APIRoute = async () => {
   const posts = await getCollection('blog');
-  const paths = [...new Set([...staticPaths, ...posts.map((post) => '/blog/' + post.slug + '/')])];
+  const conceptPaths = CONCEPT_SLUGS.map((slug) => '/insights/ai-engineering-2026-2027/' + slug + '/');
+  const paths = [...new Set([...staticPaths, ...conceptPaths, ...posts.map((post) => '/blog/' + post.slug + '/')])];
   const entries = paths.map((path) => '  <url><loc>' + SITE_ORIGIN + path + '</loc></url>');
   const xml = [
     '<?xml version="1.0" encoding="UTF-8"?>',

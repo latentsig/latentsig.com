@@ -3,11 +3,57 @@ import Layout from '../layouts/Layout.astro';
 import QuantizationBanner from '../components/QuantizationBanner.astro';
 import GpuHeroAnimation from '../components/gpu/GpuHeroAnimation.astro';
 import WspBanner from '../components/WspBanner.astro';
+import Ai2027Banner from '../components/Ai2027Banner.astro';
+import Vc2027Banner from '../components/Vc2027Banner.astro';
+import Podcasts2026Banner from '../components/Podcasts2026Banner.astro';
 import voiceEvalDraft from '../research/multilingual-voice-agent-evals.md?raw';
 
 const voiceEvalReadTime = Math.max(1, Math.ceil(voiceEvalDraft.replace(/<[^>]+>/g, ' ').split(/\s+/u).filter(Boolean).length / 220));
 
 const posts = [
+  {
+    tag: 'Field Report',
+    tagColor: 'primary',
+    readTime: '18 min + 20 guides',
+    title: '2026 Was the Year AI Grew a Skeleton (And Where to Focus in 2027)',
+    excerpt: 'A plain-English year-end essay on the shift from chat demos to real software factories, linking to 20 self-contained engineering guides across Runtime, Control, Verification, and Economics.',
+    author: 'Latentsig AI Research',
+    href: '/insights/ai-engineering-2026-2027/',
+    image: undefined,
+    visual: 'ai-2027',
+  },
+  {
+    tag: 'Advisory',
+    tagColor: 'secondary',
+    readTime: '12 min',
+    title: '2027 Executive & Architecture Advisory Playbook',
+    excerpt: 'Boardroom guidance for founders, CTOs, and CIOs: unit economics, build vs buy posture, non-human agent identities, Light vs Dark Factories, and a 90-day diagnostic matrix.',
+    author: 'Latentsig AI Advisory',
+    href: '/insights/ai-engineering-2026-2027/executive-advisory/',
+    image: undefined,
+  },
+  {
+    tag: 'Markets',
+    tagColor: 'secondary',
+    readTime: '14 min',
+    title: 'Where Smart Capital Is Betting for 2027: YC, Elad Gil, Sequoia, a16z, Bessemer & Coatue',
+    excerpt: 'What top funders are actually prioritizing for 2027: AI-enabled rollups, the Company Brain, MAD moats, data entropy, 50% to 60% margin reality, and Systems of Action pricing.',
+    author: 'Latentsig AI Advisory',
+    href: '/insights/vc-outlook-2027/',
+    image: undefined,
+    visual: 'vc-2027',
+  },
+  {
+    tag: 'Listening Guide',
+    tagColor: 'tertiary',
+    readTime: '32 min + 60 picks',
+    title: 'The 60 AI Podcasts & Debates Everyone Argued About in 2026',
+    excerpt: 'Plain-English notes, YouTube links, and transcripts from the 60 podcasts, Hacker News threads, and leaked meetings that drove AI debates through Dec 30, 2026.',
+    author: 'Latentsig AI Research',
+    href: '/insights/ai-podcasts-2026/',
+    image: undefined,
+    visual: 'podcasts-2026',
+  },
   {
     tag: 'Benchmark',
     tagColor: 'tertiary',
@@ -175,7 +221,13 @@ const posts = [
               class="col-span-12 md:col-span-4 bg-surface-container-low border border-outline-variant/30 rounded-2xl overflow-hidden hover:border-primary transition-all flex flex-col group"
             >
               <div class={`h-48 relative overflow-hidden bg-gradient-to-br ${p.tagColor === 'primary' ? 'from-primary/20 to-surface-container' : p.tagColor === 'secondary' ? 'from-secondary/20 to-surface-container' : 'from-tertiary/20 to-surface-container'}`}>
-                {p.visual === 'quantization' ? (
+                {p.visual === 'ai-2027' ? (
+                  <Ai2027Banner compact />
+                ) : p.visual === 'vc-2027' ? (
+                  <Vc2027Banner compact />
+                ) : p.visual === 'podcasts-2026' ? (
+                  <Podcasts2026Banner compact />
+                ) : p.visual === 'quantization' ? (
                   <QuantizationBanner compact />
                 ) : p.visual === 'nvidia-gpu' ? (
                   <GpuHeroAnimation compact />

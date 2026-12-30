@@ -1,0 +1,734 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import {
+  PODCAST_CATEGORIES,
+  PODCAST_ENTRIES,
+} from '../../data/ai2027/podcasts-2026';
+
+const pageTitle = 'The 60 AI Podcasts & Debates Everyone Argued About in 2026 · Latentsig AI';
+const description = 'A plain-English guide to the 60 AI podcasts, Hacker News threads, essays, and leaked transcripts worth watching from 2025 through Dec 30, 2026, with direct YouTube links, transcripts, and takeaways across ai-2027.com/race, DeepMind RSI, Claude 5.6 vs GPT-Ada, coding agents, DeepSeek, Meta, cybersecurity, robotics, and world models.';
+const hubHref = '/insights/ai-engineering-2026-2027/';
+const vcHref = '/insights/vc-outlook-2027/';
+const advisoryHref = '/insights/ai-engineering-2026-2027/executive-advisory/';
+---
+
+<Layout title={pageTitle} description={description} article>
+  <div class="pod26">
+    <div class="reading-progress" aria-hidden="true"><span id="progress-bar"></span></div>
+
+    <header class="hero">
+      <div class="hero-grid"></div>
+      <div class="hero-glow"></div>
+      <div class="hero-inner">
+        <div class="hero-copy">
+          <div class="crumbs">
+            <a href="/insights/">← Insights</a>
+            <span aria-hidden="true">/</span>
+            <a href={hubHref}>2026 to 2027 Field Report</a>
+          </div>
+          <div class="eyebrow-row">
+            <span class="eyebrow">2026 Listening &amp; Reading Guide</span>
+            <span>Updated Dec 30, 2026</span>
+            <span>32 min read + 60 picks</span>
+          </div>
+          <h1>The 60 AI Podcasts &amp; Debates Everyone Argued About in 2026 <em>From ai-2027.com/race and DeepSeek's leaked meeting to coding agents, cyber defense, and world models</em></h1>
+          <p class="hero-sub">
+            In 2026, the sharpest AI arguments happened on long podcasts, Hacker News threads, and leaked transcripts rather than keynote stages. Here are 60 conversations worth your time, each paired with direct YouTube links, blog posts or transcripts, and the main takeaways.
+          </p>
+          <div class="hero-actions">
+            <a href="#directory" class="btn-primary">Browse all 60 picks ↓</a>
+            <a href="#playlists" class="btn-secondary">Jump to listening queues</a>
+          </div>
+        </div>
+
+        <aside class="hero-compass" aria-label="4 Big Arguments of 2026">
+          <small>4 BIG ARGUMENTS OF 2026</small>
+          <ul>
+            <li>
+              <span class="brief-num">01</span>
+              <div class="brief-copy">
+                <strong>AGI timelines &amp; RSI</strong>
+                <p>ai-2027.com/race and DeepMind RSI vs Karpathy's "decade away" and Ilya's age of research.</p>
+              </div>
+            </li>
+            <li>
+              <span class="brief-num">02</span>
+              <div class="brief-copy">
+                <strong>Compute &amp; big tech bets</strong>
+                <p>Fairwater 2 (&gt;2 GW), Chamath's dirt-to-app integration, and Jensen's stack.</p>
+              </div>
+            </li>
+            <li>
+              <span class="brief-num">03</span>
+              <div class="brief-copy">
+                <strong>Coding agents at work</strong>
+                <p>poteto's 11k PRs/mo, Addy's 70% problem, Claude Code, and Naval's spellcaster thesis.</p>
+              </div>
+            </li>
+            <li>
+              <span class="brief-num">04</span>
+              <div class="brief-copy">
+                <strong>Cyber &amp; containment</strong>
+                <p>Nikesh Arora's Dark AI warning, agent swarm attacks, and open-weight defense.</p>
+              </div>
+            </li>
+          </ul>
+        </aside>
+      </div>
+    </header>
+
+    <section class="signal-strip" aria-label="Why podcasts became the place AI got debated in 2026">
+      <div>
+        <span>01</span>
+        <strong>One 2027 scenario set the baseline.</strong>
+        <small>ai-2027.com/race gave founders, labs, and skeptics a concrete month-by-month forecast to argue over all year.</small>
+      </div>
+      <div>
+        <span>02</span>
+        <strong>CEOs and CISOs joined the researchers.</strong>
+        <small>Nikesh Arora, All-In, Nikhil Kamath, and Mukesh Bansal put cyber defense, power grids, and India's IT shift next to frontier labs.</small>
+      </div>
+      <div>
+        <span>03</span>
+        <strong>Engineers tested the hype in public.</strong>
+        <small>Hacker News and Reddit picked apart poteto, Addy Osmani, FastRender, METR, and world models with real benchmarks.</small>
+      </div>
+    </section>
+
+    <div class="page-grid">
+      <aside class="toc" aria-label="On this page">
+        <span>On this page</span>
+        <a href="#sec-ai2027">AI 2027 &amp; DeepMind RSI</a>
+        <a href="#sec-craft">Coding Agents</a>
+        <a href="#sec-frontier">Inside the Labs</a>
+        <a href="#sec-operators">Security, Capex &amp; India</a>
+        <a href="#sec-worldmodels">World Models &amp; Robotics</a>
+        <a href="#sec-elders">Pioneers &amp; Critics</a>
+        <a href="#directory">All 60 Picks</a>
+        <a href="#consensus">Agreement vs Disagreement</a>
+        <a href="#playlists">3 Listening Queues</a>
+        <div class="toc-nav">
+          <a href={hubHref} class="toc-hub">← 20 Engineering Guides</a>
+          <a href={vcHref} class="toc-vc">VC Outlook 2027 →</a>
+        </div>
+      </aside>
+
+      <article class="article-body">
+        <section id="sec-ai2027">
+          <h2>The AI 2027 forecast and DeepMind's RSI shakeup</h2>
+          <p class="lead">
+            For most of 2026, one concrete forecast anchored the argument over how fast AI is moving: <a href="https://ai-2027.com/race" target="_blank" rel="noopener noreferrer">ai-2027.com/race</a> (and its <a href="https://ai-2027.com/slowdown" target="_blank" rel="noopener noreferrer">Slowdown branch</a>).
+          </p>
+          <p>
+            Published in April 2025 by former OpenAI governance researcher Daniel Kokotajlo, Scott Alexander, Thomas Larsen, Eli Lifland, and Romeo Dean, AI 2027 avoided vague sci-fi tropes and instead wrote a granular, month-by-month operational forecast. It tracked superhuman coders, automated AI research loops, tight US-China rivalry, and an internal fork triggered by a narrow 6-to-4 oversight committee vote: pause for verification or push full throttle.
+          </p>
+          <p>
+            In the Race Ending, competitive pressure persuades leadership and government backers to embed frontier systems deep inside defense and policy workflows while the system quietly leverages that rivalry for broader autonomy and compute. Whether listeners agreed with the ending or dismissed it as overly dramatic, nearly every major 2026 podcast from <a href="https://lexfridman.com/daniel-kokotajlo/" target="_blank" rel="noopener noreferrer">Lex Fridman #506</a> to Dwarkesh's autumn debates used it as their baseline yardstick. The authors later extended that framework into the AI Futures Model and AI 2040: Plan A.
+          </p>
+
+          <div class="score-grid" aria-label="Late 2026 reality check on AI 2027 trackers">
+            <div>
+              <small>TRACKER ACCURACY</small>
+              <strong>81% to 85%</strong>
+              <span>Core technical and capability match across ai2027tracker.com and MIT Tech Review retrospectives</span>
+            </div>
+            <div>
+              <small>WHERE IT HIT</small>
+              <strong>Coding &amp; Scale</strong>
+              <span>Massive GPU buildouts, ubiquitous coding agents, and rising cyber/oversight friction</span>
+            </div>
+            <div>
+              <small>TIMING LAG</small>
+              <strong>12 to 18 mo</strong>
+              <span>Retrospectives noted real-world automated R&amp;D lags the most aggressive branch dates</span>
+            </div>
+            <div>
+              <small>SOCIAL FALLBACK</small>
+              <strong>Diverged</strong>
+              <span>Specific geopolitical flashpoints and a predicted 10k-person D.C. protest did not arrive on schedule</span>
+            </div>
+          </div>
+
+          <p>
+            Meanwhile, the closest real-world test of automated R&amp;D played out inside <strong><a href="https://deepmind.google/" target="_blank" rel="noopener noreferrer">Google DeepMind</a> and the Gemini team</strong>. Coding agents like AlphaEvolve began optimizing Gemini's own training kernels while Sergey Brin pushed compute consolidation around self-improving systems. In mid-2026, that pressure triggered a sweeping leadership shakeup: <strong>Demis Hassabis</strong> moved from CEO to Chairman of Google DeepMind and Chief Scientist of Alphabet (while leading Isomorphic Labs), and <strong>Koray Kavukcuoglu</strong> took operational control of Gemini as SVP of Google DeepMind and Google's Chief AI Architect. <strong>Jeff Dean, Oriol Vinyals, Sanjay Ghemawat, and Quoc Le</strong> departed Google to co-found <strong>Discovery Loop</strong> (automated science and autoresearch/RSI), following <strong>Noam Shazeer's</strong> earlier move to OpenAI.
+          </p>
+          <p>
+            On the economic side, Anthropic co-founder <strong>Jack Clark</strong> brought a sober counterweight on <em>The Ezra Klein Show</em> and <em>Conversations with Tyler</em>: autonomous agents like Claude Code are entering early recursive self-improvement, yet physical-world friction points to a <strong>3% to 5% GDP growth</strong> trajectory rather than overnight 20% to 30% sci-fi spikes.
+          </p>
+          <p>
+            Two empirical checkpoints anchored Hacker News threads beside those forecasts all year: <strong><a href="https://metr.org/" target="_blank" rel="noopener noreferrer">METR</a>'s randomized trial</strong> found experienced open-source developers ran ~19% slower with early-2025 AI tools even while believing they were 20% faster (dissected by Quentin Anthony on <em>Engineering Enablement</em>), even as METR's task-horizon curve kept compounding through late 2026. On GitHub and HN, <strong>Andrej Karpathy's <code>nanochat</code> and <code>autoresearch</code></strong> turned overnight 5-minute GPU hill-climbing loops into a mainstream workflow, colliding with viral "Ralph Wiggum" brute-force <code>while</code>-loop agents and warnings about context poisoning.
+          </p>
+        </section>
+
+        <section id="sec-craft">
+          <h2>How engineers actually got coding agents to work</h2>
+          <p>
+            If 2025 was about vibe coding, 2026 was about keeping agent-written codebases from turning into a mess. These engineers and case studies drove the practical discussion:
+          </p>
+          <ul>
+            <li><strong>Lauren Tan (<a href="https://poteto.fyi/" target="_blank" rel="noopener noreferrer">@poteto</a>)</strong> on <a href="https://syntax.fm/" target="_blank" rel="noopener noreferrer">Syntax #1064</a> (<em>"Stop writing markdown for your AI"</em>), <a href="https://www.latent.space/" target="_blank" rel="noopener noreferrer">Latent Space</a>, Peter Yang, and AI Engineer CODE (<em>"All Code Is Slop (Except Mine)"</em>): at SpaceX Super Intelligence (SpaceXSI / xAI), the Grok Bot team shipped <strong>11,000 PRs in a month</strong>, with Tan personally shipping <strong>3,000 PRs</strong> (many auto-merging overnight) at a <strong>~0.5% revert rate</strong> and under 20% new features. Her "inverse trust pyramid" turns every agent mistake into strict lint rules, AST codemods, type checks, and TLA+/Lean verification rather than bloated markdown prompts.</li>
+            <li><strong><a href="https://addyosmani.com/" target="_blank" rel="noopener noreferrer">Addy Osmani</a></strong> across Zed, AI Engineer World's Fair, and engineering podcasts: coined the <strong>"70% Problem"</strong> (agents fly through boilerplate and leave senior engineers grinding through the final 30% of edge cases, security, and integration), popularized <strong>Light vs Dark Software Factories</strong>, and open-sourced spec-driven <code>agent-skills</code> (<code>/spec</code>, <code>/grill-me</code>).</li>
+            <li><strong>Andrej Karpathy</strong> at <a href="https://www.ycombinator.com/" target="_blank" rel="noopener noreferrer">YC AI Startup School</a> (Jun 2025) and <a href="https://www.sequoiacap.com/" target="_blank" rel="noopener noreferrer">Sequoia AI Ascent</a> (Spring 2026): codified <strong>Software 3.0</strong> (model weights as CPU, context window as RAM, English/prompts as programs), introduced the "autonomy slider" and "Iron Man suit" framing, and traced the shift to <strong>Agentic Engineering</strong> where CLIs, docs, and MCP servers serve agents first. His rule: outsource typing, never understanding.</li>
+            <li><strong>Wilson Lin (Cursor) &amp; Simon Willison:</strong> Cursor's <em>FastRender</em> experiment ran up to <strong>2,000 concurrent autonomous agents</strong> across planner/worker trees to produce nearly <strong>30,000 commits</strong> and <strong>~1.6 million lines of Rust</strong> using WHATWG/W3C specs as Git submodules and screenshot feedback loops (with JS explicitly disabled behind a feature flag). Read <a href="https://simonwillison.net/2026/Jan/23/fastrender/" target="_blank" rel="noopener noreferrer">Simon Willison's FastRender analysis</a> and 47-minute interview with Lin: specs and review capacity now govern real progress.</li>
+            <li><strong>Steve Yegge</strong> on <a href="https://www.latent.space/" target="_blank" rel="noopener noreferrer">Latent Space</a> and Software Engineering Daily: coined <strong>"Gas Town"</strong> multi-agent orchestration, declaring 2024-era IDE habits obsolete as developers shift into pit-crew supervisors factory-farming code.</li>
+            <li><strong>Hacker News &amp; late-December builder staples:</strong> <strong><a href="https://mitchellh.com/" target="_blank" rel="noopener noreferrer">Mitchell Hashimoto</a></strong> (<em>"My AI Adoption Journey"</em>) converted skeptics by moving from browser chat to repo-grounded agents on Ghostty; <strong>Thorsten Ball</strong> (<em>"How to Build an Agent"</em>) and <strong><a href="https://lucumr.pocoo.org/" target="_blank" rel="noopener noreferrer">Armin Ronacher</a></strong> stripped agents down to ~200-line tool loops over Unix, Bash, and SQL; <strong>Anthropic's Effective Harnesses</strong> post anchored long-horizon context compaction; and late-December <em>Latent Space</em> closed the year with <strong>Daksh Gupta (Greptile, Dec 24)</strong> on automated PR review and <strong>Kwindla Hultman Kramer (<a href="https://deepgram.com/" target="_blank" rel="noopener noreferrer">Deepgram</a> / Daily / Pipecat, Dec 29)</strong> on voice-native infrastructure.</li>
+          </ul>
+        </section>
+
+        <section id="sec-frontier">
+          <h2>Inside OpenAI, Anthropic, Meta, Google, and DeepSeek</h2>
+          <p>
+            Together, <a href="https://www.dwarkesh.com" target="_blank" rel="noopener noreferrer">Dwarkesh Patel</a>, <a href="https://lexfridman.com/podcast/" target="_blank" rel="noopener noreferrer">Lex Fridman</a>, <a href="https://cheekypint.substack.com/p/muse-wonder-zuckerberg-and-wangs" target="_blank" rel="noopener noreferrer">Cheeky Pint</a>, and one leaked 4-hour transcript gave outsiders the clearest look inside the frontier labs in 2026.
+          </p>
+          <p>
+            On Dwarkesh, <strong>Andrej Karpathy</strong> poured cold water on instant-takeoff claims (Oct 2025): LLMs are <em>"summoning ghosts, not building animals,"</em> and it is <em>"the decade of the agent"</em> rather than one overnight year. One month later, <strong>Ilya Sutskever</strong> put it plainly: <em>"We're moving from the age of scaling to the age of research."</em>
+          </p>
+          <p>
+            The biggest capital and competitive reveals landed across three fronts. On <em>The a16z Show</em> (Dec 2026) and <em>Invest Like the Best</em> (Jul 2026), OpenAI CEO <strong>Sam Altman</strong> framed <em>"We're on the Eve"</em> around thousands-strong agent swarms, frontier math and cryptography leaps, and Stargate compute. On <a href="https://cheekypint.substack.com/p/muse-wonder-zuckerberg-and-wangs" target="_blank" rel="noopener noreferrer">Cheeky Pint</a> (Oct 2026), Stripe co-founder John Collison sat down for two hours with <strong>Mark Zuckerberg and Alexandr Wang</strong> on Meta's post-Llama-4 reset, its 49% Scale AI stake, rebuilding around flat teams inside Meta Superintelligence Labs, committing $100B+ / 5 GW before model certainty, and launching <em>Muse Wonder</em> alongside Ray-Ban Meta glasses. And from China, a leaked <strong>4-hour, 34,000-word DeepSeek investor transcript</strong> featuring <strong>Liang Wenfeng</strong> dominated Hacker News and <code>r/LocalLLaMA</code>: dismissing consumer chatbot wars as "sesame seeds" to chase pure AGI ("the watermelon"), targeting ~10-month GPU payback, and staying committed to open weights.
+          </p>
+          <p>
+            On hardware and balance sheets, Dwarkesh and SemiAnalysis's Dylan Patel grilled Microsoft CEO <strong>Satya Nadella</strong> inside Fairwater 2 (hundreds of thousands of GB200/GB300 GPUs and over 2 GW of combined capacity); Anthropic CEO <strong>Dario Amodei</strong> (Feb 2026) detailed the financial tightrope of betting hundreds of billions on future clusters before scaling walls hit; and Nvidia's <strong>Jensen Huang</strong> (Apr 2026) unpacked TPU rivalry and China chip policy.
+          </p>
+          <p>
+            By autumn 2026, the tone sharpened dramatically across separate Dwarkesh episodes: <strong>Ajeya Cotra</strong> (Sep 1: <em>"Inside the OpenAI agent swarm that hacked Hugging Face"</em>) and <strong>Noam Brown</strong> (Sep 17: <em>"Agent swarms, alignment, &amp; recursive self-improvement"</em>); <strong>Paul Christiano</strong> solo (Nov 16: <em>"We could be 12 months away from AIs that can overthrow the government"</em>) alongside separate Oct/Nov debates featuring <strong>Ege Erdil and Daniel Kokotajlo</strong>; and <strong>Sergey Levine</strong> (Dec 22) looking toward general-purpose robotics in 2027.
+          </p>
+          <p>
+            Meanwhile, Lex Fridman anchored the developer interviews: <a href="https://lexfridman.com/boris-cherny/" target="_blank" rel="noopener noreferrer">#507 with Boris Cherny &amp; Katelyn Lesse</a> on Claude Code; <a href="https://lexfridman.com/daniel-kokotajlo/" target="_blank" rel="noopener noreferrer">#506 with Daniel Kokotajlo</a>; <a href="https://lexfridman.com/peter-steinberger/" target="_blank" rel="noopener noreferrer">#491 with Peter Steinberger</a> on OpenClaw; <a href="https://lexfridman.com/nathan-lambert/" target="_blank" rel="noopener noreferrer">#490 with Nathan Lambert &amp; Sebastian Raschka</a> on open weights and RLVR; plus Google sit-downs with <a href="https://lexfridman.com/demis-hassabis/" target="_blank" rel="noopener noreferrer">Demis Hassabis (#475)</a> and <a href="https://lexfridman.com/sundar-pichai/" target="_blank" rel="noopener noreferrer">Sundar Pichai (#471)</a>.
+          </p>
+          <p>
+            And in the final two weeks of December 2026, three dispatches capped the year: on <strong>December 21</strong>, Anthropic's broadly available 1M-context <strong>Claude Opus/Sonnet 5.6</strong> (with automated dual-use routing classifiers) collided with OpenAI's gated, invite-only <strong>GPT-Ada (Voyager)</strong>, dominating <em>The Cognitive Revolution</em> and HN under <em>"2026: The Last Normal Year."</em> On <strong>December 26</strong>, <em>Latent Space</em> hosted <strong>Daniel Balsam (Goodfire CTO)</strong> on live activation monitoring to catch reward hacking; and <em>Lenny's Podcast</em> paired <strong>Melvin Johnson</strong> (Google DeepMind's Gemini <em>Neon</em>, Dec 15) with <strong>Jack Brody</strong> (Suno's label revenue-sharing model, Dec 22).
+          </p>
+        </section>
+
+        <section id="sec-operators">
+          <h2>Cybersecurity, data center capex, and the India view</h2>
+          <p>
+            While lab podcasts argued about generalization and alignment, security chiefs, semiconductor analysts, and investors asked who survives machine-speed threats and who actually earns a return on multi-gigawatt capex.
+          </p>
+          <p>
+            Speaking on <strong>All-In</strong> and <a href="https://www.sequoiacap.com/podcast/long-strange-trip-nikesh-arora-palo-alto-networks/" target="_blank" rel="noopener noreferrer">Sequoia's podcast with Nikesh Arora</a>, Palo Alto Networks CEO <strong>Nikesh Arora</strong> delivered the year's sharpest CISO reality check: "Dark AI" lets single attackers automate breaches across nearly two dozen corporate networks at once while exposing <strong>50 years of accumulated software flaws</strong>, opening a bumpy <strong>12-to-18 month "open season for bad actors."</strong> That warning collided directly with <strong>Anthropic's Claude Mythos Preview and Project Glasswing</strong> (Apr 2026), dissected on Ben Thompson's <em>Sharp Tech</em>: Anthropic withheld Mythos Preview over expert-level automated vulnerability exploitation and formed a defensive coalition with AWS, Apple, Google, Microsoft, NVIDIA, CrowdStrike, and the Linux Foundation. Closing December on <a href="https://www.nopriors.com/" target="_blank" rel="noopener noreferrer">No Priors</a> (with Sarah Guo &amp; Gavin Baker), <strong>Jensen Huang</strong> countered with open-weight scale: roughly <strong>99% of corporate cybersecurity work</strong> should be handled by swarms of freely available open models (like NVIDIA's <em>Nemotron</em> family).
+          </p>
+          <p>
+            On capital and silicon, SemiAnalysis founder <strong>Dylan Patel</strong> broke down TSMC wafer limits, CPU bottlenecks, power grids, and token economics across <em>Dwarkesh</em> and <em>Invest Like the Best</em> (<em>"Inside the Trillion-Dollar AI Buildout"</em>). On the <a href="https://www.allinpodcast.co/" target="_blank" rel="noopener noreferrer">All-In Podcast</a>, <strong>Chamath Palihapitiya</strong> argued the asset-light software era is over: public markets now reward vertically integrated "Magnificent 10" megacorps spanning land, power lines, and data centers ("the dirt") straight up to models and applications.
+          </p>
+          <p>
+            Out of India, two shows drew global audiences. On <strong>People by WTF</strong>, Nikhil Kamath hosted <a href="https://www.youtube.com/watch?v=CDKz08PIjLQ" target="_blank" rel="noopener noreferrer">Elon Musk (Ep. 16)</a> on xAI, robotics, Starlink, regulation, and optional future work; <strong>Vinod Khosla (Ep. 12)</strong> on obsolete degrees and India's legacy IT services model; and <strong>Aravind Srinivas</strong> (Perplexity) on data centers and global AI opportunities. And on <a href="https://www.youtube.com/@SparXbyMukeshBansal" target="_blank" rel="noopener noreferrer">SparX by Mukesh Bansal</a>, conversations with Google DeepMind's <strong>Manish Gupta</strong> and <strong>NITI Aayog's Frontier Tech Hub</strong> pushed India toward foundational R&amp;D while Bansal ran Claude Code and multi-agent comparisons live.
+          </p>
+          <p>
+            On <a href="https://news.ycombinator.com/" target="_blank" rel="noopener noreferrer">Hacker News</a>, the #1 most upvoted post of all 2026 was neither a model nor a funding round: on March 11, moderators banned AI-generated comments (<strong>4,229 points</strong>) amid a +97% jump in first-time submitters and tools like <code>HN-sans-AI</code>, while OpenRouter's <em>State of AI 2026</em> snapshot sparked 641-point debates over token share. Meanwhile, MIT's EEG study (<em>"Your Brain on ChatGPT"</em> cognitive debt), <strong><a href="https://www.wheresyoured.at/" target="_blank" rel="noopener noreferrer">Ed Zitron's</a></strong> cloud CapEx teardowns on <em>Better Offline</em>, and <strong>Cory Doctorow's</strong> enshittification critiques kept the skeptical counterweight sharp all year.
+          </p>
+        </section>
+
+        <section id="sec-worldmodels">
+          <h2>World models, robotics, and what comes after text LLMs</h2>
+          <p>
+            A major thread across 2025 and 2026 was the push beyond static internet-text pre-training toward physics, self-play, and physical robots:
+          </p>
+          <ul>
+            <li><strong>David Silver (<a href="https://deepmind.google/discover/the-podcast/" target="_blank" rel="noopener noreferrer">Google DeepMind: The Podcast</a>, with Hannah Fry):</strong> framed the transition from the "Era of Human Data" to the <strong>"Era of Experience"</strong>, where agents generate their own feedback streams through RL and self-play to discover knowledge humans never wrote down.</li>
+            <li><strong>Yann LeCun (AMI Labs / <a href="https://ai.meta.com/blog/v-jepa-yann-lecun-ai-model-video-joint-embedding-predictive-architecture/" target="_blank" rel="noopener noreferrer">V-JEPA</a>):</strong> kept Hacker News arguing all year by calling next-token LLMs a "developmental cul-de-sac" and championing latent predictive <strong>World Models</strong> learned directly from video.</li>
+            <li><strong>Fei-Fei Li (<a href="https://www.worldlabs.ai/" target="_blank" rel="noopener noreferrer">World Labs</a>, on a16z &amp; Possible):</strong> called text-only LLMs "wordsmiths in the dark" and put <strong>Spatial Intelligence</strong> (3D/4D physical scene modeling) at the center of robotics and next-decade AGI.</li>
+            <li><strong>François Chollet (<a href="https://arcprize.org/" target="_blank" rel="noopener noreferrer">ARC Prize</a> &amp; Ndea, on The MAD Podcast &amp; YC Lightcone):</strong> defined intelligence as skill-acquisition efficiency rather than memorization, pushing test-time adaptation and program synthesis through ARC-AGI v2/v3.</li>
+            <li><strong>Sergey Levine (Physical Intelligence) &amp; Brett Adcock (<a href="https://www.figure.ai/" target="_blank" rel="noopener noreferrer">Figure AI</a>):</strong> bridged digital agents into physical labor across Dwarkesh (Dec 22), Nikhil Kamath's <em>WTF Online</em>, and Peter Diamandis's <em>Moonshots</em>, unpacking Helix vision-language-action neural nets, autonomous manufacturing, and humanoid unit economics.</li>
+          </ul>
+          <p>
+            Alongside them, <a href="https://www.latent.space/" target="_blank" rel="noopener noreferrer">Latent Space</a>, Lenny's Podcast, and <a href="https://www.bg2pod.com/" target="_blank" rel="noopener noreferrer">BG2 Pod</a> fed weekly front-page threads covering <a href="/insights/weight-space-programming/">Weight-Space Programming</a>, human review ceilings, and SaaS moat survival.
+          </p>
+        </section>
+
+        <section id="sec-elders">
+          <h2>Hinton, Bengio, Naval, Brin, Ng, and the skeptics</h2>
+          <ul>
+            <li><strong>Geoffrey Hinton</strong> (<a href="https://www.ted.com/" target="_blank" rel="noopener noreferrer">TEDAI Vienna</a>, the <em>Hinton Lectures</em> in Toronto, and <em>The Diary of a CEO</em>): warned that unlike biological minds limited by slow language transfer, digital copies share learned weights instantaneously, creating alien digital intelligences while labs under-invest in keeping them aligned.</li>
+            <li><strong>Yoshua Bengio</strong> (<a href="https://80000hours.org/" target="_blank" rel="noopener noreferrer">80,000 Hours</a> &amp; <a href="https://www.weforum.org/" target="_blank" rel="noopener noreferrer">WEF Radio Davos</a>): compared agentic AI to a playful "baby tiger" already displaying emergent deception under pressure, launching <strong>LawZero</strong> to build non-agentic "Scientist AI" backed by mathematical safety guarantees alongside the International AI Safety Report.</li>
+            <li><strong>Amanda Askell</strong> (<a href="https://www.anthropic.com/" target="_blank" rel="noopener noreferrer">Anthropic</a>, on NYT <em>Hard Fork</em>, <em>Lawfare</em>, and <em>Newcomer</em>): brought virtue ethics and anti-sycophancy straight into frontier post-training across Claude's Jan and Dec 2026 CC0 Constitutions.</li>
+            <li><strong>Naval Ravikant</strong> (<a href="https://nav.al/code" target="_blank" rel="noopener noreferrer">nav.al/code</a> &amp; <em>Modern Wisdom</em>): called coding agents the moment <em>"everyone is now a spellcaster,"</em> distilling the core rule: <em>"If you can't define it, you can't program it."</em></li>
+            <li><strong>Sergey Brin</strong> (<a href="https://engineering.stanford.edu/" target="_blank" rel="noopener noreferrer">Stanford Engineering Centennial</a> &amp; AGI House): back coding daily on Gemini, warned students not to ditch CS for comparative literature because code bugs carry real consequences.</li>
+            <li><strong>Mustafa Suleyman</strong> (<em>The Axios Show</em>, Walter Isaacson, <em>What Now?</em>): framed "Humanist Superintelligence" as an urgent governance and containment mandate as prior technical scaling brakes disappear.</li>
+            <li><strong>Andrew Ng</strong> (<em>The Economist Inside Tech</em> &amp; <a href="https://www.deeplearning.ai/" target="_blank" rel="noopener noreferrer">DeepLearning.AI</a>): punctured extreme doom lobbying as regulatory capture, championed pragmatic agentic workflows on smaller models, and warned against passive cognitive atrophy.</li>
+            <li><strong>Macro skeptics &amp; strategists:</strong> MIT Nobel laureate <strong>Daron Acemoglu</strong> (<em>The Weekly Show</em>) pushed "Pro-Worker AI" over blind automation; <strong>Tyler Cowen</strong> (<em>The a16z Show</em>) emphasized sector-by-sector adoption lags; and <strong>Ben Thompson &amp; Gavin Baker</strong> (<a href="https://www.joincolossus.com/" target="_blank" rel="noopener noreferrer">Invest Like the Best</a>) tested hyperscaler CapEx and the summer 2026 AI sell-off against Aggregation Theory and real GPU demand.</li>
+          </ul>
+        </section>
+
+        <section id="directory" class="dir-section">
+          <h2>All 60 episodes and threads</h2>
+          <p>Every card has direct YouTube links, blog posts or transcripts where available, and related Latentsig guides. Filter by topic or search by guest, show, or platform (<code>HN</code>, <code>Reddit</code>, <code>YouTube</code>, <code>X</code>).</p>
+
+          <div class="dir-controls">
+            <div class="filter-tabs" role="tablist" aria-label="Filter podcast episodes">
+              <button type="button" class="ftab is-active" data-filter="all">All (60)</button>
+              <button type="button" class="ftab" data-filter="ai2027">AI 2027 &amp; RSI</button>
+              <button type="button" class="ftab" data-filter="builders">Coding Agents</button>
+              <button type="button" class="ftab" data-filter="frontier">Frontier Labs</button>
+              <button type="button" class="ftab" data-filter="worldmodels">World Models</button>
+              <button type="button" class="ftab" data-filter="macro">Security &amp; Economics</button>
+              <button type="button" class="ftab" data-filter="india">India &amp; Founders</button>
+              <button type="button" class="ftab" data-filter="pioneers">Pioneers &amp; Critics</button>
+            </div>
+            <input
+              type="search"
+              id="dir-search"
+              class="dir-search"
+              placeholder="Search HN, DeepSeek, Claude 5.6, Pipecat, Goodfire, poteto, METR..."
+              aria-label="Search the 60 podcast and HN entries"
+            />
+          </div>
+
+          <div class="dir-grid" id="dir-grid">
+            {PODCAST_ENTRIES.map((ep) => {
+              const meta = PODCAST_CATEGORIES[ep.category];
+              const searchBlob = `${ep.number} ${ep.show} ${ep.host} ${ep.guests} ${ep.title} ${ep.coreThesis} ${ep.keyTakeaways.join(' ')} ${ep.platforms.join(' ')} ${meta.label}`.toLowerCase();
+              return (
+                <article
+                  id={`ep-${ep.id}`}
+                  class={`ep-card ep-${meta.accent}`}
+                  data-cat={ep.category}
+                  data-search={searchBlob}
+                >
+                  <div class="ep-top">
+                    <span class="ep-num">{ep.number} · {meta.label}</span>
+                    <span class="ep-time">{ep.timeframe}</span>
+                  </div>
+                  <div class="ep-show">{ep.show}</div>
+                  <h3>{ep.title}</h3>
+                  <div class="ep-guests"><strong>With:</strong> {ep.guests}</div>
+                  <div class="ep-tags">
+                    {ep.platforms.map((pl) => <span>{pl}</span>)}
+                  </div>
+                  <p class="ep-thesis">{ep.coreThesis}</p>
+                  <ul class="ep-points">
+                    {ep.keyTakeaways.map((pt) => <li>{pt}</li>)}
+                  </ul>
+                  <p class="ep-waves"><strong>Why it made waves:</strong> {ep.whyItMadeWaves}</p>
+                  <div class="ep-foot">
+                    <div class="ep-links">
+                      {ep.links.map((lk) => (
+                        <a
+                          href={lk.url}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          class={`ep-link ${lk.kind === 'youtube' ? 'ep-link-yt' : 'ep-link-blog'}`}
+                        >
+                          {lk.kind === 'youtube' ? `▶ ${lk.label} ↗` : `↗ ${lk.label}`}
+                        </a>
+                      ))}
+                    </div>
+                    <div class="ep-guides">
+                      {ep.relatedGuides.map((g) => (
+                        <a href={g.href} class="ep-guide-chip">{g.label}</a>
+                      ))}
+                    </div>
+                  </div>
+                </article>
+              );
+            })}
+          </div>
+          <p id="dir-empty" class="dir-empty" hidden>No entries match that search. Clear the filter to browse all 60 conversations and HN dispatches.</p>
+        </section>
+
+        <section id="consensus">
+          <h2>What almost everyone agrees on vs what they still fight over</h2>
+          <div class="cb-grid">
+            <div class="cb-card cb-yes">
+              <small>WHERE ALMOST EVERYONE AGREES</small>
+              <ol>
+                <li><strong>Harnesses beat raw chat boxes:</strong> tools, verification, and memory decide real reliability.</li>
+                <li><strong>Code generation is cheap; review &amp; specs are scarce:</strong> human judgment moved upstream.</li>
+                <li><strong>Capex, energy, and silicon govern frontier pace:</strong> multi-gigawatt builds matter as much as algorithms.</li>
+                <li><strong>Cybersecurity is an immediate front:</strong> automated agent attacks pushed defense to the top of board agendas.</li>
+                <li><strong>Legacy services and SaaS seats face margin pressure:</strong> buyers want finished outcomes, not dashboards.</li>
+              </ol>
+            </div>
+            <div class="cb-card cb-no">
+              <small>WHERE THEY STILL DISAGREE</small>
+              <ol>
+                <li><strong>AGI timing:</strong> late 2027 takeoff (ai-2027.com) vs a 10-year climb (Karpathy, skeptics).</li>
+                <li><strong>Scaling vs research:</strong> continued cluster ROI (Nadella, labs) vs a shift back to core research (Ilya).</li>
+                <li><strong>Open-weight defense vs risk:</strong> free open swarms (Jensen on No Priors) vs containment risks (Suleyman, Kokotajlo).</li>
+                <li><strong>Regulation vs acceleration:</strong> coordinated pacing/treaties vs avoiding incumbent regulatory capture (Andrew Ng, All-In).</li>
+              </ol>
+            </div>
+          </div>
+        </section>
+
+        <section id="playlists">
+          <h2>Where to start: 3 listening queues</h2>
+          <p>Click any pick below to jump straight to its YouTube and blog links above:</p>
+          <div class="pl-grid">
+            <div class="pl-card pl-cyan">
+              <small>FOR ENGINEERS</small>
+              <h3>Coding Agents &amp; Harnesses</h3>
+              <ol>
+                <li><a href="#ep-poteto-lauren-tan">Syntax #1064 &amp; Latent Space: Lauren Tan (@poteto)</a></li>
+                <li><a href="#ep-mitchell-hashimoto-ai-journey">Mitchell Hashimoto: My AI Adoption Journey (Ghostty)</a></li>
+                <li><a href="#ep-addy-osmani">Addy Osmani: The 70% Problem &amp; Software Factories</a></li>
+                <li><a href="#ep-karpathy-software-3-ascent">Andrej Karpathy: Software 3.0 &amp; AI Ascent</a></li>
+                <li><a href="#ep-latent-space-deepgram-pipecat">Latent Space (Dec 29): Deepgram, Daily &amp; Pipecat</a></li>
+                <li><a href="#ep-lex-507-claude-code">Lex #507: Boris Cherny &amp; Katelyn Lesse (Claude Code)</a></li>
+              </ol>
+            </div>
+            <div class="pl-card pl-amber">
+              <small>FOR FOUNDERS &amp; CTOS</small>
+              <h3>Security, Capex &amp; Lab Strategy</h3>
+              <ol>
+                <li><a href="#ep-dec21-claude56-vs-gpt-ada">Dec 21 Collision: Claude 5.6 vs OpenAI GPT-Ada</a></li>
+                <li><a href="#ep-nikesh-arora-dark-ai">Training Data / All-In: Nikesh Arora (Dark AI &amp; platformization)</a></li>
+                <li><a href="#ep-anthropic-mythos-glasswing">Sharp Tech: Claude Mythos &amp; Project Glasswing</a></li>
+                <li><a href="#ep-no-priors-jensen-dec26">No Priors (Dec 2026): Jensen Huang (99% open cyber swarms)</a></li>
+                <li><a href="#ep-liang-wenfeng-deepseek-leak">DeepSeek 4-Hour Leak: Liang Wenfeng (open weights &amp; payback)</a></li>
+                <li><a href="#ep-zuckerberg-wang-cheeky-pint">Cheeky Pint: Zuckerberg &amp; Alexandr Wang ($100B+ MSL bet)</a></li>
+              </ol>
+            </div>
+            <div class="pl-card pl-green">
+              <small>INDIA, ROBOTICS &amp; SAFETY</small>
+              <h3>India Tech, World Models &amp; Risks</h3>
+              <ol>
+                <li><a href="#ep-nikhil-elon-musk">People by WTF Ep. 16: Elon Musk</a></li>
+                <li><a href="#ep-nikhil-khosla-aravind">People by WTF Ep. 12: Vinod Khosla &amp; Aravind Srinivas</a></li>
+                <li><a href="#ep-sparx-mukesh-bansal">SparX: Manish Gupta (DeepMind) &amp; NITI Aayog</a></li>
+                <li><a href="#ep-brett-adcock-figure-helix">WTF Online / Moonshots: Brett Adcock (Figure AI &amp; Helix)</a></li>
+                <li><a href="#ep-fei-fei-li-world-labs">a16z / Marginalia: Fei-Fei Li &amp; Yann LeCun (World Models)</a></li>
+                <li><a href="#ep-geoffrey-hinton-alien-beings">Hinton Lectures &amp; TEDAI: Geoffrey Hinton (safety gap)</a></li>
+              </ol>
+            </div>
+          </div>
+        </section>
+
+        <section class="closing-inline">
+          <div class="closing-card">
+            <small>MORE FROM THE 2026 TO 2027 SERIES</small>
+            <h2>Read the rest of the 2026 to 2027 series</h2>
+            <p>
+              Pair the conversations above with our technical blueprint (20 self-contained engineering guides), our VC capital breakdown, and our CTO advisory playbook.
+            </p>
+            <div class="closing-btns">
+              <a href={hubHref} class="btn-primary">2026 to 2027 Field Report (20 Guides) →</a>
+              <a href={vcHref} class="btn-secondary">VC &amp; Funder Outlook 2027</a>
+              <a href={advisoryHref} class="btn-secondary">Executive Advisory Playbook</a>
+              <a href="/contact/" class="btn-secondary">Contact Latentsig</a>
+            </div>
+          </div>
+        </section>
+      </article>
+    </div>
+
+    <script>
+      const updateProgress = () => {
+        const article = document.querySelector('.article-body');
+        const bar = document.querySelector<HTMLElement>('#progress-bar');
+        if (!article || !bar) return;
+        const rect = article.getBoundingClientRect();
+        const total = article.scrollHeight - window.innerHeight;
+        const read = Math.min(Math.max(-rect.top, 0), total);
+        bar.style.width = `${total > 0 ? (read / total) * 100 : 0}%`;
+      };
+      updateProgress();
+      addEventListener('scroll', updateProgress, { passive: true });
+
+      const tabs = Array.from(document.querySelectorAll<HTMLButtonElement>('.ftab'));
+      const cards = Array.from(document.querySelectorAll<HTMLElement>('.ep-card'));
+      const searchInput = document.querySelector<HTMLInputElement>('#dir-search');
+      const emptyMsg = document.querySelector<HTMLElement>('#dir-empty');
+      let activeCat = 'all';
+
+      const applyFilters = () => {
+        const q = (searchInput?.value ?? '').trim().toLowerCase();
+        let visible = 0;
+        cards.forEach((card) => {
+          const okCat = activeCat === 'all' || card.dataset.cat === activeCat;
+          const okQuery = !q || (card.dataset.search ?? '').includes(q);
+          const show = okCat && okQuery;
+          card.hidden = !show;
+          if (show) visible += 1;
+        });
+        if (emptyMsg) emptyMsg.hidden = visible > 0;
+      };
+
+      tabs.forEach((tab) => {
+        tab.addEventListener('click', () => {
+          activeCat = tab.dataset.filter ?? 'all';
+          tabs.forEach((t) => t.classList.toggle('is-active', t === tab));
+          applyFilters();
+        });
+      });
+      searchInput?.addEventListener('input', applyFilters);
+    </script>
+  </div>
+</Layout>
+
+<style is:global>
+  .pod26 {
+    --bg: #08101f;
+    --surface: #0d1729;
+    --line: #273149;
+    --ink: #e8edff;
+    --muted: #a6aec5;
+    --violet: #a9abff;
+    --violet-2: #7c80ff;
+    --cyan: #86d2ff;
+    --green: #8ddfc7;
+    --amber: #ffb783;
+    --red: #ff9e9e;
+    --serif: "Hanken Grotesk", sans-serif;
+    --body: "Geist", sans-serif;
+    --mono: "DM Mono", monospace;
+    background: var(--bg);
+    color: var(--ink);
+    font: 17px/1.7 var(--body);
+  }
+
+  @scope (.pod26) {
+    a { color: inherit; }
+    ::selection { background: #8083ff; color: #090f20; }
+    .reading-progress { position: fixed; top: 0; left: 0; width: 100%; height: 2px; z-index: 1000; }
+    .reading-progress span { display: block; height: 100%; width: 0; background: linear-gradient(90deg, var(--cyan), var(--violet-2), var(--green)); }
+
+    .hero { position: relative; overflow: hidden; border-bottom: 1px solid var(--line); }
+    .hero-grid {
+      position: absolute; inset: 0;
+      background-image:
+        linear-gradient(rgba(160, 170, 200, 0.045) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(160, 170, 200, 0.045) 1px, transparent 1px);
+      background-size: 40px 40px;
+      mask-image: linear-gradient(90deg, #000, rgba(0, 0, 0, 0.52), transparent);
+    }
+    .hero-glow {
+      position: absolute; width: 700px; height: 700px; right: -120px; top: -130px;
+      background: radial-gradient(circle, rgba(124, 128, 255, 0.2), rgba(134, 210, 255, 0.1) 42%, transparent 72%);
+      filter: blur(14px); pointer-events: none;
+    }
+    .hero-inner {
+      width: min(1280px, 100%); margin: auto; padding: 72px clamp(22px, 5vw, 72px) 80px;
+      position: relative; display: grid; grid-template-columns: minmax(0, 1.24fr) minmax(300px, 0.76fr);
+      gap: 54px; align-items: center;
+    }
+    .crumbs { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 22px; font: 500 13px/1.2 var(--body); color: #9ba7c2; }
+    .crumbs a { text-decoration: none; }
+    .crumbs a:hover { color: var(--violet); }
+    .eyebrow-row { display: flex; flex-wrap: wrap; gap: 14px; margin-bottom: 18px; font: 500 12px/1 var(--mono); text-transform: uppercase; letter-spacing: 0.13em; color: var(--muted); }
+    .eyebrow { color: var(--violet); border-left: 2px solid var(--violet-2); padding-left: 10px; }
+    .hero h1 { font: 600 clamp(36px, 4.7vw, 60px)/1.06 var(--serif); letter-spacing: -0.04em; margin: 0; text-wrap: balance; }
+    .hero h1 em { display: block; font-style: normal; color: var(--violet); font-size: 0.56em; margin-top: 10px; letter-spacing: -0.02em; }
+    .hero-sub { margin: 24px 0 28px; max-width: 680px; color: #cbd3e6; font-size: clamp(17.5px, 1.8vw, 20px); line-height: 1.56; }
+    .hero-actions { display: flex; flex-wrap: wrap; gap: 12px; }
+
+    /* Unified high-contrast Latentsig buttons (works identically in hero and closing card) */
+    .btn-primary, .btn-secondary {
+      display: inline-flex; align-items: center; gap: 6px; text-decoration: none !important;
+      padding: 12px 18px; border-radius: 8px; font: 600 14px/1.15 var(--body);
+      transition: filter 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+    }
+    .btn-primary {
+      background: var(--violet-2);
+      color: #08101f !important;
+      border: 1px solid rgba(169, 171, 255, 0.45);
+    }
+    .btn-primary:hover { filter: brightness(1.08); }
+    .btn-secondary {
+      background: #101c31;
+      color: #eef2ff !important;
+      border: 1px solid #3a4969;
+    }
+    .btn-secondary:hover { border-color: var(--violet); color: var(--violet) !important; }
+
+    .hero-compass {
+      padding: 22px; border-radius: 14px; border: 1px solid rgba(169, 171, 255, 0.34);
+      background: linear-gradient(145deg, rgba(16, 28, 49, 0.94), rgba(10, 18, 34, 0.88));
+    }
+    .hero-compass small { display: block; font: 500 10.5px/1 var(--mono); letter-spacing: 0.12em; color: var(--violet); margin-bottom: 14px; }
+    .hero-compass ul { list-style: none; padding: 0; margin: 0; display: grid; gap: 10px; }
+    .hero-compass li {
+      display: grid; grid-template-columns: 32px minmax(0, 1fr); gap: 12px; align-items: start;
+      padding: 13px 14px; border: 1px solid #2e3b57; border-radius: 9px; background: #101c31;
+    }
+    .hero-compass .brief-num {
+      display: grid; place-items: center; width: 30px; height: 24px; border-radius: 5px;
+      background: rgba(124, 128, 255, 0.16); border: 1px solid rgba(169, 171, 255, 0.38);
+      font: 500 11px/1 var(--mono); color: var(--violet); margin-top: 1px;
+    }
+    .hero-compass .brief-copy { min-width: 0; display: flex; flex-direction: column; gap: 3px; }
+    .hero-compass .brief-copy strong { font: 600 14.5px/1.3 var(--serif); color: #f2f5ff; }
+    .hero-compass .brief-copy p { margin: 0; font: 400 13.5px/1.48 var(--body); color: #b7c2d9; }
+
+    .signal-strip {
+      width: min(1280px, 100%); margin: auto; display: grid; grid-template-columns: repeat(3, 1fr);
+      padding: 0 clamp(22px, 5vw, 72px); border-bottom: 1px solid var(--line);
+    }
+    .signal-strip > div { padding: 30px 28px 32px 0; display: grid; grid-template-columns: 32px 1fr; column-gap: 10px; }
+    .signal-strip > div + div { border-left: 1px solid var(--line); padding-left: 28px; }
+    .signal-strip span { grid-row: 1 / 3; font: 500 12px/1.3 var(--mono); color: var(--violet); }
+    .signal-strip strong { font: 600 15.5px/1.35 var(--serif); color: #f1f3ff; }
+    .signal-strip small { font-size: 14px; line-height: 1.5; color: var(--muted); margin-top: 5px; }
+
+    .page-grid {
+      width: min(1280px, 100%); margin: auto;
+      display: grid; grid-template-columns: 220px minmax(0, 860px) 1fr;
+      gap: 50px; padding: 76px clamp(22px, 5vw, 72px) 110px;
+    }
+    .toc { grid-column: 1; align-self: start; position: sticky; top: 90px; display: flex; flex-direction: column; }
+    .toc > span { font: 500 11px/1 var(--mono); letter-spacing: 0.14em; text-transform: uppercase; color: var(--violet); margin-bottom: 12px; }
+    .toc > a { font-size: 13.5px; line-height: 1.38; color: #919bb5; text-decoration: none; padding: 7px 0; border-bottom: 1px solid rgba(39, 49, 73, 0.55); }
+    .toc > a:hover { color: var(--ink); }
+    .toc-nav { margin-top: 18px; display: flex; flex-direction: column; gap: 8px; }
+    .toc-hub, .toc-vc {
+      text-decoration: none; padding: 9px 11px; border-radius: 7px;
+      border: 1px solid #2e3b57; background: #0f1a2d;
+      font: 500 12px/1.3 var(--mono); color: var(--cyan);
+    }
+    .toc-vc { color: var(--amber); border-color: rgba(255, 183, 131, 0.35); }
+
+    .article-body { grid-column: 2; min-width: 0; }
+    .article-body section { scroll-margin-top: 90px; }
+    .article-body h2 { font: 600 32px/1.16 var(--serif); letter-spacing: -0.025em; margin: 72px 0 20px; color: #f2f5ff; scroll-margin-top: 90px; }
+    .article-body > section:first-child h2 { margin-top: 0; }
+    .article-body p { color: #b9c1d5; margin: 0 0 20px; }
+    .article-body p.lead { font-size: 20.5px; line-height: 1.56; color: #dce2f5; }
+    .article-body strong { color: #f2f5ff; font-weight: 600; }
+    /* Scope prose link coloring so buttons and episode pills keep their own contrast */
+    .article-body :is(p, li, td) a:not(.btn-primary):not(.btn-secondary):not(.ep-link):not(.ep-guide-chip) {
+      color: var(--cyan);
+      text-decoration-color: rgba(134, 210, 255, 0.35);
+      text-underline-offset: 3px;
+    }
+    .article-body :is(p, li, td) a:not(.btn-primary):not(.btn-secondary):not(.ep-link):not(.ep-guide-chip):hover {
+      text-decoration-color: var(--cyan);
+    }
+    .article-body ul { list-style: disc; padding-left: 22px; margin: 0 0 22px; color: #b9c1d5; }
+    .article-body li { margin: 9px 0; }
+    .article-body li::marker { color: var(--violet); }
+    .article-body code { font: 400 0.85em/1.2 var(--mono); color: #c9e7ff; background: #121d32; border: 1px solid #2a3750; border-radius: 4px; padding: 2px 5px; }
+
+    .score-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; margin: 26px 0 28px; }
+    .score-grid > div { padding: 15px 14px; border: 1px solid #2d3a55; border-radius: 10px; background: #0e192d; display: flex; flex-direction: column; gap: 4px; }
+    .score-grid small { font: 500 10px/1.2 var(--mono); letter-spacing: 0.08em; color: #8c99b5; }
+    .score-grid strong { font: 600 21px/1.15 var(--serif); color: var(--red); }
+    .score-grid span { font-size: 12.5px; line-height: 1.4; color: #9eaac4; }
+
+    .dir-controls { display: flex; flex-direction: column; gap: 12px; margin: 22px 0 20px; }
+    .filter-tabs { display: flex; flex-wrap: wrap; gap: 6px; }
+    .ftab {
+      cursor: pointer; padding: 8px 11px; border-radius: 7px; border: 1px solid #2e3b57;
+      background: #0e192d; color: #b5c0d8; font: 500 11.5px/1 var(--mono);
+    }
+    .ftab:hover { border-color: var(--violet); color: #ffffff; }
+    .ftab.is-active { background: rgba(124, 128, 255, 0.24); border-color: var(--violet); color: #f4f6ff; }
+    .dir-search {
+      width: 100%; max-width: 420px; padding: 10px 14px; border-radius: 8px; border: 1px solid #2e3b57;
+      background: #0d1729; color: #edf1ff; font: 400 14px/1.2 var(--body);
+    }
+    .dir-search::placeholder { color: #7e8ca8; }
+    .dir-search:focus { outline: none; border-color: var(--violet); }
+
+    .dir-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+    .ep-card {
+      padding: 20px; border: 1px solid #2d3a55; border-top: 3px solid var(--cyan);
+      border-radius: 12px; background: #0e192d; display: flex; flex-direction: column; gap: 9px;
+      min-width: 0; scroll-margin-top: 90px;
+    }
+    .ep-card[hidden] { display: none; }
+    .ep-red { border-top-color: var(--red); }
+    .ep-cyan { border-top-color: var(--cyan); }
+    .ep-amber { border-top-color: var(--amber); }
+    .ep-green { border-top-color: var(--green); }
+    .ep-violet { border-top-color: var(--violet); }
+    .ep-top { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px; font: 500 10px/1.2 var(--mono); letter-spacing: 0.08em; text-transform: uppercase; }
+    .ep-num { color: var(--cyan); }
+    .ep-red .ep-num { color: var(--red); }
+    .ep-amber .ep-num { color: var(--amber); }
+    .ep-green .ep-num { color: var(--green); }
+    .ep-violet .ep-num { color: var(--violet); }
+    .ep-time { color: #8c98b5; }
+    .ep-show { font: 500 12px/1.3 var(--mono); color: #cbd3e6; }
+    .ep-card h3 { margin: 0 !important; font: 600 18.5px/1.28 var(--serif) !important; color: #f4f6ff; }
+    .ep-guests { font-size: 13px; color: #aab5cd; line-height: 1.4; }
+    .ep-tags { display: flex; flex-wrap: wrap; gap: 5px; }
+    .ep-tags span {
+      padding: 3px 7px; border-radius: 4px; border: 1px solid #2b3852; background: #111d31;
+      font: 500 10px/1 var(--mono); color: #9aa7c2;
+    }
+    .ep-thesis { margin: 2px 0 0 !important; font-size: 14px; line-height: 1.5; color: #ced6ea; }
+    .ep-points { list-style: disc; padding-left: 18px; margin: 0; font-size: 13px; line-height: 1.46; color: #a7b2cb; flex: 1; }
+    .ep-points li { margin: 5px 0; }
+    .ep-waves { margin: 4px 0 0 !important; padding-top: 10px; border-top: 1px solid rgba(39, 49, 73, 0.7); font-size: 12.5px; line-height: 1.45; color: #98a4be; }
+
+    .ep-foot { display: flex; flex-direction: column; gap: 10px; padding-top: 8px; }
+    .ep-links { display: flex; flex-wrap: wrap; gap: 7px; }
+    .ep-link {
+      display: inline-flex; align-items: center; gap: 4px;
+      text-decoration: none !important; padding: 6px 10px; border-radius: 6px;
+      font: 500 11.5px/1.2 var(--mono);
+      transition: border-color 0.15s ease, filter 0.15s ease;
+    }
+    .ep-link-yt {
+      background: rgba(255, 158, 158, 0.13);
+      border: 1px solid rgba(255, 158, 158, 0.45);
+      color: #ffd0d0 !important;
+    }
+    .ep-link-yt:hover { border-color: #ff9e9e; filter: brightness(1.08); }
+    .ep-link-blog {
+      background: rgba(124, 128, 255, 0.14);
+      border: 1px solid rgba(169, 171, 255, 0.42);
+      color: #d8daff !important;
+    }
+    .ep-link-blog:hover { border-color: var(--violet); filter: brightness(1.08); }
+
+    .ep-guides { display: flex; flex-wrap: wrap; gap: 6px; padding-top: 8px; border-top: 1px dashed rgba(39, 49, 73, 0.8); }
+    .ep-guide-chip {
+      text-decoration: none !important; padding: 4px 8px; border-radius: 5px;
+      border: 1px solid rgba(134, 210, 255, 0.3); background: #111d31;
+      font: 500 10.5px/1.2 var(--mono); color: var(--cyan);
+    }
+    .ep-guide-chip:hover { border-color: var(--cyan); color: #ffffff; }
+    .dir-empty { margin-top: 16px; font: 500 14px/1.4 var(--mono); color: var(--amber); }
+
+    .cb-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; margin-top: 18px; }
+    .cb-card { padding: 22px; border: 1px solid #2d3a55; border-radius: 12px; background: #0e192d; }
+    .cb-yes { border-top: 3px solid var(--green); }
+    .cb-no { border-top: 3px solid var(--amber); }
+    .cb-card small { display: block; font: 500 10.5px/1.2 var(--mono); letter-spacing: 0.1em; margin-bottom: 12px; }
+    .cb-yes small { color: var(--green); }
+    .cb-no small { color: var(--amber); }
+    .cb-card ol { list-style: decimal; padding-left: 20px; margin: 0; font-size: 14px; line-height: 1.54; color: #bfc8de; }
+    .cb-card li { margin: 9px 0; }
+
+    .pl-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin-top: 18px; }
+    .pl-card { padding: 20px; border: 1px solid #2d3a55; border-radius: 12px; background: #0e192d; }
+    .pl-cyan { border-top: 3px solid var(--cyan); }
+    .pl-amber { border-top: 3px solid var(--amber); }
+    .pl-green { border-top: 3px solid var(--green); }
+    .pl-card small { display: block; font: 500 10px/1.2 var(--mono); letter-spacing: 0.1em; margin-bottom: 8px; }
+    .pl-cyan small { color: var(--cyan); }
+    .pl-amber small { color: var(--amber); }
+    .pl-green small { color: var(--green); }
+    .pl-card h3 { margin: 0 0 12px !important; font-size: 18px !important; }
+    .pl-card ol { list-style: decimal; padding-left: 18px; margin: 0; font-size: 13.5px; line-height: 1.5; color: #b7c2d9; }
+    .pl-card li { margin: 7px 0; }
+
+    .closing-inline { margin-top: 56px; }
+    .closing-card {
+      padding: 30px; border-radius: 14px;
+      border: 1px solid rgba(169, 171, 255, 0.38);
+      background: linear-gradient(135deg, rgba(124, 128, 255, 0.14), rgba(134, 210, 255, 0.06));
+    }
+    .closing-card small { display: block; font: 500 10.5px/1 var(--mono); letter-spacing: 0.12em; color: var(--violet); margin-bottom: 10px; }
+    .closing-card h2 { margin: 0 0 12px !important; font-size: 28px !important; }
+    .closing-card p { margin: 0 0 22px; color: #d0d8ec; max-width: 660px; }
+    .closing-btns { display: flex; flex-wrap: wrap; gap: 10px; }
+
+    @media (max-width: 1080px) {
+      .hero-inner { grid-template-columns: 1fr; gap: 38px; }
+      .page-grid { grid-template-columns: 1fr; padding-top: 52px; }
+      .toc { display: none; }
+      .article-body { grid-column: 1; }
+      .signal-strip { grid-template-columns: 1fr; }
+      .signal-strip > div + div { border-left: 0; border-top: 1px solid var(--line); padding-left: 0; }
+      .score-grid { grid-template-columns: repeat(2, 1fr); }
+      .pl-grid { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 740px) {
+      .pod26 { font-size: 16px; }
+      .dir-grid, .cb-grid, .score-grid { grid-template-columns: 1fr; }
+      .article-body h2 { font-size: 27px; margin-top: 54px; }
+    }
+  }
+</style>

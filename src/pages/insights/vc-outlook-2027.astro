@@ -1,0 +1,589 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import { CALENDLY_URL } from '../../consts';
+
+const pageTitle = 'Where Smart Capital Is Betting for 2027: YC, Elad Gil, Sequoia, a16z, Bessemer & Coatue · Latentsig AI';
+const description = 'An analytical synthesis of 2027 AI startup, enterprise pricing, rollup, and gross-margin theses from Y Combinator, Elad Gil, Sequoia, a16z, Bessemer, Coatue, and peers, mapped to concrete engineering priorities.';
+const hubHref = '/insights/ai-engineering-2026-2027/';
+const advisoryHref = '/insights/ai-engineering-2026-2027/executive-advisory/';
+---
+
+<Layout title={pageTitle} description={description} article>
+  <div class="vc27">
+    <div class="reading-progress" aria-hidden="true"><span id="progress-bar"></span></div>
+
+    <header class="hero">
+      <div class="hero-grid"></div>
+      <div class="hero-glow"></div>
+      <div class="hero-inner">
+        <div class="hero-copy">
+          <div class="crumbs">
+            <a href="/insights/">← Insights</a>
+            <span aria-hidden="true">/</span>
+            <a href={hubHref}>2026 to 2027 Field Report</a>
+          </div>
+          <div class="eyebrow-row">
+            <span class="eyebrow">Capital &amp; Market Analysis</span>
+            <span>December 2026</span>
+            <span>14 min read</span>
+          </div>
+          <h1>Where Smart Capital Is Betting for 2027 <em>YC, Elad Gil, Sequoia, a16z, Bessemer &amp; Coatue</em></h1>
+          <p class="hero-sub">
+            Slide decks stopped moving checks this year. Top funders converged on three harder filters: owned workflows that beat generic chat, gross margins that survive real inference bills, and distribution into legacy services that never adopted cloud software cleanly.
+          </p>
+          <div class="hero-actions">
+            <a href="#matrix" class="btn-primary">Compare all 6 theses ↓</a>
+            <a href={hubHref} class="btn-secondary">20 Engineering Guides →</a>
+          </div>
+        </div>
+
+        <aside class="hero-pulse" aria-label="Funder Pulse summary">
+          <small>FUNDER PULSE · 4 SIGNALS INTO 2027</small>
+          <ul>
+            <li>
+              <span class="brief-num">01</span>
+              <div class="brief-copy">
+                <strong>Workflows over wrappers</strong>
+                <p>Capital is moving from passive chat tools into Systems of Action and services rollups.</p>
+              </div>
+            </li>
+            <li>
+              <span class="brief-num">02</span>
+              <div class="brief-copy">
+                <strong>Seats under pressure</strong>
+                <p>Pure per-seat SaaS breaks when agents reduce headcount while raising token bills.</p>
+              </div>
+            </li>
+            <li>
+              <span class="brief-num">03</span>
+              <div class="brief-copy">
+                <strong>50% to 60% margin reality</strong>
+                <p>AI gross margins lag classic SaaS unless caching, routing, and SLMs do the heavy work.</p>
+              </div>
+            </li>
+            <li>
+              <span class="brief-num">04</span>
+              <div class="brief-copy">
+                <strong>The deployment gap</strong>
+                <p>Capability doubles fast; turning capital into verified workflows is where value accrues.</p>
+              </div>
+            </li>
+          </ul>
+        </aside>
+      </div>
+    </header>
+
+    <section class="signal-strip" aria-label="Three investor takeaways">
+      <div>
+        <span>01</span>
+        <strong>YC &amp; Sequoia: delegate jobs, not prompts.</strong>
+        <small>From Garry Tan's reusable skills files to Sequoia's MAD playbook, funders want software that finishes work end-to-end.</small>
+      </div>
+      <div>
+        <span>02</span>
+        <strong>Elad Gil &amp; a16z: attack messy reality.</strong>
+        <small>Legacy services rollups, accumulated cyber debt, multimodal data entropy, and voice frontlines outrun clean API toys.</small>
+      </div>
+      <div>
+        <span>03</span>
+        <strong>Bessemer &amp; Coatue: prove the economics.</strong>
+        <small>High multiples survive only when steep usage growth pairs with improving gross margins and durable retention.</small>
+      </div>
+    </section>
+
+    <div class="page-grid">
+      <aside class="toc" aria-label="On this page">
+        <span>On this page</span>
+        <a href="#capital-map">Reading the 2027 map</a>
+        <a href="#y-combinator">Y Combinator &amp; RFS</a>
+        <a href="#elad-gil">Elad Gil &amp; rollups</a>
+        <a href="#sequoia">Sequoia &amp; MAD</a>
+        <a href="#a16z">a16z Big Ideas</a>
+        <a href="#margins-pricing">Bessemer, Coatue &amp; peers</a>
+        <a href="#matrix">Funder comparison matrix</a>
+        <a href="#tensions">Three real tensions</a>
+        <a href="#action">Turning theses into action</a>
+        <a href="#sources">Primary sources</a>
+        <div class="toc-nav">
+          <a href={hubHref} class="toc-hub">← 20 Engineering Guides</a>
+          <a href={advisoryHref} class="toc-adv">2027 Advisory Playbook →</a>
+          <a href="/insights/ai-podcasts-2026/" class="toc-hub" style="color:#8ddfc7;border-color:rgba(141,223,199,0.35);">2026 Podcast Canon →</a>
+        </div>
+      </aside>
+
+      <article class="article-body">
+        <section id="capital-map">
+          <h2>Reading the 2027 capital map</h2>
+          <p class="lead">
+            If you want to know what builders actually believe will pay off next year, ignore conference keynotes and read what check-writers ask founders to prove in partner meetings.
+          </p>
+          <p>
+            Between 2023 and 2025, showing a clever prompt wrapped around a frontier model API could raise a seed round in a weekend. By late 2026, that window slammed shut. Investors spent the past two years watching the same pattern repeat: model prices fall, open weights catch up closer to closed leaders, and thin UI skins get absorbed by the next model release.
+          </p>
+          <p>
+            So top venture firms quietly converged on a much blunter lens heading into 2027. Follow the profit pool, measure the real cost of delivering a verified outcome, and find workflows messy enough that a raw API call cannot replace them. Here is what Y Combinator, Elad Gil, Sequoia, Andreessen Horowitz, Bessemer, Coatue, and their enterprise peers are actually betting on.
+          </p>
+        </section>
+
+        <section id="y-combinator">
+          <h2>Y Combinator: Personal AGI, the Company Brain, and software for agents</h2>
+          <p>
+            Nobody sees early-stage builder behavior faster than Y Combinator. Under Garry Tan, YC's recent <a href="https://www.ycombinator.com/requests-for-startups" target="_blank" rel="noopener noreferrer">Requests for Startups (RFS)</a> and partner dispatches push one unmistakable idea: the default software customer is shifting from a human clicking menus to an agent executing a job.
+          </p>
+          <p>
+            Tan has been blunt about his own habits, publicly describing roughly $100,000 to $200,000 a year in personal token spend ("tokenmaxxing") to run high-context agents across his emails, notes, and code. The practical takeaway is simpler than the dollar headline: once an agent succeeds at a repeatable workflow, you "skillify" it into a reusable Markdown playbook that acts like a portable digital procedure. That matches our engineering breakdown of <a href={`${hubHref}agent-skills-skill-md/`}>#16 Agent Skills (SKILL.md)</a>.
+          </p>
+          <ul>
+            <li><strong>The "Company Brain":</strong> Highlighted by YC partners including Tom Blomfield, startups are pulling scattered internal context (Slack, wikis, emails, warehouses) into a structured, living skills layer that lets autonomous agents act with institutional knowledge rather than guessing.</li>
+            <li><strong>Software built for agents:</strong> YC explicitly calls for infrastructure whose primary user is another agent: machine-readable docs, specialized inference chips, payment rails, and network-layer least-privilege access controls. See <a href={`${hubHref}agent-sandboxes/`}>#07 Agent Sandboxes</a>.</li>
+            <li><strong>Tiny teams eclipsing SaaS:</strong> Vertical AI agents sell finished work instead of another seat dashboard, letting solo founders or five-person teams ship output that previously required 30-person engineering and ops orgs. See <a href={`${hubHref}software-factories/`}>#12 Software Factories</a>.</li>
+          </ul>
+        </section>
+
+        <section id="elad-gil">
+          <h2>Elad Gil: AI 10X acceleration, the deployment gap, and AI-enabled rollups</h2>
+          <p>
+            In <a href="https://blog.eladgil.com/p/ai-10x-in-2027" target="_blank" rel="noopener noreferrer">AI 10X in 2027</a> and his <a href="https://blog.eladgil.com/p/ai-market-clarity" target="_blank" rel="noopener noreferrer">AI Market Clarity</a> framework, solo capitalist and operator Elad Gil lays out a sharp structural diagnosis: AI capabilities compound exponentially (driven by coding agents, reasoning loops, and early self-improvement), while human comprehension and enterprise rollouts move linearly.
+          </p>
+          <p>
+            That mismatch splits the market across two widening chasms. The <strong>Understanding Gap</strong> separates frontier labs and AI-native builders from mainstream executives. The <strong>Deployment Gap</strong> separates the 99 percent still pasting text into chat boxes from the top 1 percent and 0.0001 percent running parallel agent swarms that turn capital directly into software labor.
+          </p>
+          <p>
+            Where Gil's thesis gets especially sharp is how to monetize that gap: <strong>AI-enabled rollups</strong>. Traditional private equity buys fragmented services firms and tries to squeeze 3 percent out of back-office admin. An AI-enabled rollup buys mature, people-heavy businesses in accounting, tax, legal services, compliance, or BPOs, re-engineers the drafting, reading, and data-entry pipeline with agents while keeping licensed experts on final sign-off, expands margins aggressively, and uses the resulting cash flow to acquire the next firm.
+          </p>
+          <p>
+            Gil also flags two sobering realities for 2027. First, early "soup" markets are crystallizing rapidly around clear vertical leaders (legal, tax/accounting, outbound sales agents). Second, exploding code output is colliding straight into decades of accumulated <strong>"cyber debt"</strong>, making agentic security one of the largest structural bottlenecks of the next two years. Explore the technical stack behind those themes in <a href={`${hubHref}agent-swarms/`}>#01 Agent Swarms</a>, <a href={`${hubHref}persistent-agents/`}>#02 Persistent Agents</a>, and <a href={`${hubHref}computer-use-agents/`}>#05 Computer Use Agents</a>.
+          </p>
+        </section>
+
+        <section id="sequoia">
+          <h2>Sequoia Capital: a revolution in computation and the MAD framework</h2>
+          <p>
+            At <a href="https://www.sequoiacap.com/perspective/ai-ascent-2026/" target="_blank" rel="noopener noreferrer">AI Ascent 2026</a>, Sequoia partners Pat Grady, Sonya Huang, and Konstantine Buhler framed AI differently from every prior tech wave. Internet, mobile, and cloud were communication revolutions that made distributing information cheap. AI is a <strong>revolution in computation</strong> that makes processing and cognitive labor cheap, targeting both traditional software and the vastly larger global services market ($5T to $50T in long-term profit pool).
+          </p>
+          <p>
+            Sonya Huang called 2026 the year models, tools, and harnesses finally converged into practical delegation: long-horizon agents that plan, recover from failures, keep memory, and persist until a job finishes look functionally indistinguishable from AGI for everyday business work. Konstantine Buhler drew the direct historical parallel to the Industrial Revolution: machines mechanized muscle; agents mechanize repeatable cognitive work.
+          </p>
+          <p>
+            For application builders competing against giant labs, Pat Grady distilled Sequoia's advice into the <strong>MAD playbook</strong>:
+          </p>
+          <div class="mad-grid">
+            <div class="mad-card">
+              <small>M · MOATS</small>
+              <strong>Build from the customer back</strong>
+              <p>Base models converge quickly. Defensibility comes from proprietary workflows, embedded data loops, and hard-won customer trust.</p>
+            </div>
+            <div class="mad-card">
+              <small>A · AFFORDANCES</small>
+              <strong>Design for delegation</strong>
+              <p>Stop shipping point-and-click forms with a chatbot tacked to the corner. Build interfaces for scoping, inspecting, and approving autonomous work.</p>
+            </div>
+            <div class="mad-card">
+              <small>D · DIFFUSION GAP</small>
+              <strong>Sell into lagging industries</strong>
+              <p>Deploy proven frontier capabilities inside Fortune 500 and traditional enterprises faster than incumbents can reorganize.</p>
+            </div>
+          </div>
+          <p>
+            Under the hood, Sequoia's emphasis on harnesses and long-horizon persistence maps straight to <a href={`${hubHref}harness-engineering/`}>#13 Harness Engineering</a> and <a href={`${hubHref}long-horizon-reliability/`}>#18 Long-Horizon Reliability</a>.
+          </p>
+        </section>
+
+        <section id="a16z">
+          <h2>Andreessen Horowitz (a16z): data entropy, voice stacks, and machine-legible apps</h2>
+          <p>
+            Across its <a href="https://a16z.com/tag/big-ideas/" target="_blank" rel="noopener noreferrer">Big Ideas</a> dispatches heading into 2027, a16z focuses sharply on what breaks when AI moves out of neat developer sandboxes and into chaotic enterprise reality.
+          </p>
+          <ul>
+            <li><strong>The death of the prompt box:</strong> Reactive chat boxes give way to proactive multi-step execution and "machine-legible" software built to be read, called, and audited by agents directly.</li>
+            <li><strong>Taming data entropy:</strong> Most corporate knowledge is trapped inside messy PDFs, call recordings, Slack threads, internal logs, and screenshots. Startups building continuous pipelines to clean, structure, govern, and serve multimodal context hold a primary infrastructure chokepoint. See <a href={`${hubHref}context-engineering-compaction/`}>#19 Context Engineering &amp; Compaction</a>.</li>
+            <li><strong>Production voice and frontline edge loops:</strong> Low-latency voice agents are crossing from novelty demos into healthcare intake, finance operations, recruiting, and support queues, while wearable audio/vision captures physical frontline work. Compare real field data in our <a href="/insights/multilingual-voice-agent-evals/">multilingual voice agent eval guide</a> and <a href="/insights/english-kannada-stt-benchmark/">English and Kannada STT benchmark</a>.</li>
+            <li><strong>AI-native defensive security:</strong> Because multi-agent workflows widen the attack surface, a16z backs autonomous defensive systems that continuously probe, red-team, and guard enterprise loops.</li>
+          </ul>
+        </section>
+
+        <section id="margins-pricing">
+          <h2>Bessemer, Coatue, Greylock, Benchmark &amp; Khosla: margins, multiples, and Systems of Action</h2>
+          <p>
+            If early-stage seed investors tell you where the wave starts, growth-stage firms and public-market crossover funds tell you what survives the CFO's spreadsheet.
+          </p>
+          <h3>Bessemer: Supernovas vs Shooting Stars and the margin ceiling</h3>
+          <p>
+            Classic B2B SaaS spoiled investors with 80 to 90 percent gross margins because serving one extra user cost almost nothing. AI software carries real marginal compute on every call. Benchmarks tracked by <a href="https://www.bvp.com/atlas" target="_blank" rel="noopener noreferrer">Bessemer Venture Partners</a> show AI-native businesses clustering in a <strong>50 to 60 percent gross-margin band</strong>, splitting sharply into two archetypes: <strong>Supernovas</strong> (breakout hyper-growth startups sometimes running near 25 percent gross margins early to seize market share) and <strong>Shooting Stars</strong> (durable, capital-efficient companies tracking closer to 60 percent margins via caching, routing, and smaller specialized models).
+          </p>
+          <h3>Coatue: growth durability pays for multiples</h3>
+          <p>
+            From the crossover lens, <a href="https://www.coatue.com/" target="_blank" rel="noopener noreferrer">Coatue</a> stresses a simple math check on private valuations: elevated revenue multiples compress quickly into reasonable territory <em>only</em> when steep compounding usage curves (70 to 100 percent+ annual expansion) pair with steadily improving gross margins and real workflow lock-in. Usage spikes driven by subsidized token burn do not qualify.
+          </p>
+          <h3>Greylock, Benchmark, Khosla &amp; Lightspeed: Systems of Action and outcome pricing</h3>
+          <p>
+            Across enterprise venture portfolios, one phrase dominates 2027 positioning: moving from passive <strong>Systems of Record</strong> (databases where humans type status updates) to <strong>Systems of Action</strong> (vertical agents that update ERPs, resolve tickets, reconcile ledgers, and trigger code). That shift breaks classic per-seat licensing. If your agent helps a customer cut 10 seats, charging per seat shrinks your revenue while inflating your inference bill.
+          </p>
+          <p>
+            In practice, pricing is settling into two realistic tiers: pure <strong>outcome-based pricing</strong> works cleanly where completion is unambiguous (resolved support tickets, processed invoices, verified leads), while messy multi-system enterprise suites adopt <strong>hybrid platform + action-credit models</strong> because auditing disputed outcomes slows down procurement.
+          </p>
+          <p>
+            Beyond pure software, institutional 2027 outlooks point heavily toward <strong>physical AI, robotics, and world models</strong> for spatial simulation, materials, synthetic biology, and energy R&amp;D, alongside consolidation pressure across secondary neocloud GPU providers. On the software side, the margin fixes behind every Bessemer Shooting Star sit directly in <a href={`${hubHref}model-and-token-routing/`}>#20 Model &amp; Token Routing</a>, <a href={`${hubHref}test-time-compute-scaling/`}>#08 Test-Time Compute Scaling</a>, and <a href={`${hubHref}agent-evals-trajectory-grading/`}>#09 Agent Evals &amp; Trajectory Grading</a>.
+          </p>
+        </section>
+
+        <section id="matrix">
+          <h2>Side-by-side funder comparison matrix</h2>
+          <div class="table-wrap">
+            <table class="vc-table">
+              <caption>Core 2027 investment theses, moat assumptions, and linked engineering guides</caption>
+              <thead>
+                <tr>
+                  <th>Funder / Voice</th>
+                  <th>Core 2027 Bet</th>
+                  <th>Where Moats Live</th>
+                  <th>Economic / Margin Lens</th>
+                  <th>Biggest Risk Flagged</th>
+                  <th>Relevant Guides</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><strong>Y Combinator</strong></td>
+                  <td>Company Brain, software for agents, vertical agent startups</td>
+                  <td>Reusable workflow skills and agent-native distribution</td>
+                  <td>High founder leverage via heavy token spend ("tokenmaxxing")</td>
+                  <td>Thin wrappers erased by next model release</td>
+                  <td><a href={`${hubHref}agent-skills-skill-md/`}>#16</a>, <a href={`${hubHref}agent-sandboxes/`}>#07</a>, <a href={`${hubHref}software-factories/`}>#12</a></td>
+                </tr>
+                <tr>
+                  <td><strong>Elad Gil</strong></td>
+                  <td>AI-enabled rollups in services + AI-native cyber defense</td>
+                  <td>Cash-flowing operations re-engineered with agent swarms</td>
+                  <td>Expand legacy services margins and roll cash into M&amp;A</td>
+                  <td>Deployment gap &amp; decades of legacy cyber debt</td>
+                  <td><a href={`${hubHref}agent-swarms/`}>#01</a>, <a href={`${hubHref}persistent-agents/`}>#02</a>, <a href={`${hubHref}computer-use-agents/`}>#05</a></td>
+                </tr>
+                <tr>
+                  <td><strong>Sequoia</strong></td>
+                  <td>Long-horizon agents across $5T to $50T software + services</td>
+                  <td>MAD: customer-back moats, delegation UX, diffusion speed</td>
+                  <td>Pricing completed cognitive work, not human seat counts</td>
+                  <td>Point-and-click UX bolted around a chat box</td>
+                  <td><a href={`${hubHref}harness-engineering/`}>#13</a>, <a href={`${hubHref}long-horizon-reliability/`}>#18</a></td>
+                </tr>
+                <tr>
+                  <td><strong>a16z</strong></td>
+                  <td>Multimodal enterprise orchestration, voice, frontline edge</td>
+                  <td>Taming messy data entropy + defensive agent security</td>
+                  <td>Production reliability in regulated ops (health, finance)</td>
+                  <td>Unstructured data chaos and adversarial agent attacks</td>
+                  <td><a href={`${hubHref}context-engineering-compaction/`}>#19</a>, <a href="/insights/multilingual-voice-agent-evals/">Voice Evals</a></td>
+                </tr>
+                <tr>
+                  <td><strong>Bessemer</strong></td>
+                  <td>Durable AI-native businesses moving toward 60% margins</td>
+                  <td>Caching, routing, SLMs, and deep workflow stickiness</td>
+                  <td>Supernovas (~25% GM) vs Shooting Stars (~60% GM)</td>
+                  <td>Compute ceiling eroding SaaS-style unit economics</td>
+                  <td><a href={`${hubHref}model-and-token-routing/`}>#20</a>, <a href={`${hubHref}test-time-compute-scaling/`}>#08</a></td>
+                </tr>
+                <tr>
+                  <td><strong>Coatue &amp; Enterprise Peers</strong></td>
+                  <td>Systems of Action, physical AI, world models, neocloud shakeout</td>
+                  <td>Verified outcomes tied to core ERP / operational graphs</td>
+                  <td>Sustained 70% to 100%+ growth + rising gross margins</td>
+                  <td>Contract disputes on outcome pricing &amp; capex strain</td>
+                  <td><a href={`${hubHref}agent-evals-trajectory-grading/`}>#09</a>, <a href={`${hubHref}formal-verification-lean4-tla-z3/`}>#03</a></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <section id="tensions">
+          <h2>Three real tensions where top funders disagree</h2>
+          <p>
+            Reading funder letters side by side is useful precisely because smart investors do not agree on everything. Three unresolved tensions define strategic bets in 2027:
+          </p>
+          <div class="tension-grid">
+            <div class="tension-card">
+              <small>TENSION 01 · SPEND VS MARGIN</small>
+              <h3>Tokenmaxxing vs gross-margin discipline</h3>
+              <p>
+                Garry Tan's $100k to $200k/year personal token habit makes complete sense for a high-leverage founder or executive turning dollars into speed. It breaks fast when copied carelessly into a multi-tenant product facing Bessemer's 50 to 60 percent gross-margin reality. The reconciliation: maximize tokens during R&amp;D and executive leverage, then route and cache relentlessly inside production customer traffic.
+              </p>
+            </div>
+            <div class="tension-card">
+              <small>TENSION 02 · PRICING MODELS</small>
+              <h3>Pure outcome pricing vs task-credit hybrids</h3>
+              <p>
+                Everyone loves the story of paying strictly per resolved outcome. In legal negotiations with enterprise procurement, teams quickly hit disputes over partial credit, bad upstream data, and attribution. Expect bounded workflows (support resolution, invoice extraction) to ship outcome pricing first, while broader platforms stay on base-fee plus action-credit hybrids through 2027.
+              </p>
+            </div>
+            <div class="tension-card">
+              <small>TENSION 03 · GO-TO-MARKET</small>
+              <h3>Greenfield startups vs AI-enabled rollups</h3>
+              <p>
+                Building a pure vertical AI software startup keeps balance sheets light and margins high, at the cost of long enterprise sales cycles. Acquiring mature services firms (Elad Gil's rollup model) hands you instant distribution and proprietary workflow data on day one, at the cost of operational debt, licensing rules, and cultural change management.
+              </p>
+            </div>
+          </div>
+        </section>
+
+        <section id="action">
+          <h2>Translating funder theses into concrete 2027 work</h2>
+          <p>
+            Capital narratives only matter if they change what your team builds on Monday morning. Pick the lane matching your role:
+          </p>
+          <div class="bridge-grid">
+            <div class="bridge-card b-cyan">
+              <small>FOR ENGINEERS &amp; BUILDERS (TRACK A)</small>
+              <h3>Learn the technical skeleton</h3>
+              <p>
+                Every VC thesis above assumes underlying engineering discipline: harnesses, microVM sandboxes, portable skills, trajectory evals, and model routing. Read our year-end essay and all 20 self-contained technical guides.
+              </p>
+              <a href={hubHref} class="bridge-link">Open the 2026 to 2027 Field Report (20 guides) →</a>
+            </div>
+            <div class="bridge-card b-amber">
+              <small>FOR FOUNDERS, CTOS &amp; CIOS (TRACK B)</small>
+              <h3>Align budget, pricing &amp; governance</h3>
+              <p>
+                Translate margin discipline, build-vs-buy posture, non-human agent identities, and Light vs Dark Factory org design into a 90-day plan mapped straight to your team owners.
+              </p>
+              <a href={advisoryHref} class="bridge-link">Open the 2027 Executive Advisory Playbook →</a>
+            </div>
+          </div>
+          <div class="cta-strip">
+            <div>
+              <strong>Evaluating your 2027 roadmap or AI unit economics?</strong>
+              <span>Talk directly with Latentsig engineers and advisors in Bengaluru or remotely.</span>
+            </div>
+            <div class="cta-btns">
+              <a href={CALENDLY_URL} target="_blank" rel="noopener" class="btn-primary">Book advisory call →</a>
+              <a href="/rd-advisory/" class="btn-secondary">R&amp;D Advisory</a>
+              <a href="/contact/" class="btn-secondary">Contact</a>
+            </div>
+          </div>
+        </section>
+
+        <section id="sources">
+          <h2>Primary sources</h2>
+          <ul class="source-list">
+            <li><a href="https://www.ycombinator.com/requests-for-startups" target="_blank" rel="noopener noreferrer">Y Combinator: Requests for Startups (RFS)</a></li>
+            <li><a href="https://blog.eladgil.com/p/ai-10x-in-2027" target="_blank" rel="noopener noreferrer">Elad Gil: AI 10X in 2027</a></li>
+            <li><a href="https://blog.eladgil.com/p/ai-market-clarity" target="_blank" rel="noopener noreferrer">Elad Gil: AI Market Clarity (incl. AI Roll Ups)</a></li>
+            <li><a href="https://www.sequoiacap.com/perspective/ai-ascent-2026/" target="_blank" rel="noopener noreferrer">Sequoia Capital: AI Ascent 2026 Overview &amp; Perspectives</a></li>
+            <li><a href="https://a16z.com/tag/big-ideas/" target="_blank" rel="noopener noreferrer">Andreessen Horowitz (a16z): Big Ideas</a></li>
+            <li><a href="https://www.bvp.com/atlas" target="_blank" rel="noopener noreferrer">Bessemer Venture Partners: Atlas &amp; State of AI Benchmarks</a></li>
+            <li><a href="https://www.coatue.com/" target="_blank" rel="noopener noreferrer">Coatue Management: Public &amp; Private Market Research</a></li>
+          </ul>
+          <p class="source-note">
+            Note: Market percentages, margin bands (for example, Bessemer's ~25% Supernova vs ~60% Shooting Star tiers), and profit-pool estimates reflect publicly shared investor frameworks and benchmarks as of late 2026 rather than audited guarantees for any single company.
+          </p>
+        </section>
+      </article>
+    </div>
+
+    <script>
+      const updateProgress = () => {
+        const article = document.querySelector('.article-body');
+        const bar = document.querySelector<HTMLElement>('#progress-bar');
+        if (!article || !bar) return;
+        const rect = article.getBoundingClientRect();
+        const total = article.scrollHeight - window.innerHeight;
+        const read = Math.min(Math.max(-rect.top, 0), total);
+        bar.style.width = `${total > 0 ? (read / total) * 100 : 0}%`;
+      };
+      updateProgress();
+      addEventListener('scroll', updateProgress, { passive: true });
+    </script>
+  </div>
+</Layout>
+
+<style is:global>
+  .vc27 {
+    --bg: #08101f;
+    --surface: #0d1729;
+    --line: #273149;
+    --ink: #e8edff;
+    --muted: #a6aec5;
+    --violet: #a9abff;
+    --violet-2: #7c80ff;
+    --cyan: #86d2ff;
+    --green: #8ddfc7;
+    --amber: #ffb783;
+    --red: #ff9e9e;
+    --serif: "Hanken Grotesk", sans-serif;
+    --body: "Geist", sans-serif;
+    --mono: "DM Mono", monospace;
+    background: var(--bg);
+    color: var(--ink);
+    font: 17px/1.7 var(--body);
+  }
+
+  @scope (.vc27) {
+    a { color: inherit; }
+    ::selection { background: #8083ff; color: #090f20; }
+    .reading-progress { position: fixed; top: 0; left: 0; width: 100%; height: 2px; z-index: 1000; }
+    .reading-progress span { display: block; height: 100%; width: 0; background: linear-gradient(90deg, var(--amber), var(--cyan), var(--violet-2)); }
+
+    .hero { position: relative; overflow: hidden; border-bottom: 1px solid var(--line); }
+    .hero-grid {
+      position: absolute; inset: 0;
+      background-image:
+        linear-gradient(rgba(160, 170, 200, 0.045) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(160, 170, 200, 0.045) 1px, transparent 1px);
+      background-size: 40px 40px;
+      mask-image: linear-gradient(90deg, #000, rgba(0, 0, 0, 0.52), transparent);
+    }
+    .hero-glow {
+      position: absolute; width: 680px; height: 680px; right: -120px; top: -120px;
+      background: radial-gradient(circle, rgba(255, 183, 131, 0.16), rgba(134, 210, 255, 0.1) 45%, transparent 72%);
+      filter: blur(14px); pointer-events: none;
+    }
+    .hero-inner {
+      width: min(1280px, 100%); margin: auto; padding: 72px clamp(22px, 5vw, 72px) 80px;
+      position: relative; display: grid; grid-template-columns: minmax(0, 1.24fr) minmax(300px, 0.76fr);
+      gap: 54px; align-items: center;
+    }
+    .crumbs { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 22px; font: 500 13px/1.2 var(--body); color: #9ba7c2; }
+    .crumbs a { text-decoration: none; }
+    .crumbs a:hover { color: var(--amber); }
+    .eyebrow-row { display: flex; flex-wrap: wrap; gap: 14px; margin-bottom: 18px; font: 500 12px/1 var(--mono); text-transform: uppercase; letter-spacing: 0.13em; color: var(--muted); }
+    .eyebrow { color: var(--amber); border-left: 2px solid var(--amber); padding-left: 10px; }
+    .hero h1 { font: 600 clamp(36px, 4.7vw, 60px)/1.06 var(--serif); letter-spacing: -0.04em; margin: 0; text-wrap: balance; }
+    .hero h1 em { display: block; font-style: normal; color: var(--cyan); font-size: 0.56em; margin-top: 10px; letter-spacing: -0.02em; }
+    .hero-sub { margin: 24px 0 28px; max-width: 670px; color: #cbd3e6; font-size: clamp(17.5px, 1.8vw, 20px); line-height: 1.56; }
+    .hero-actions { display: flex; flex-wrap: wrap; gap: 12px; }
+
+    .btn-primary, .btn-secondary {
+      display: inline-flex; align-items: center; gap: 6px; text-decoration: none !important;
+      padding: 12px 17px; border-radius: 8px; font: 600 14px/1.15 var(--body);
+      transition: filter 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+    }
+    .btn-primary { background: var(--violet-2); color: #08101f !important; border: 1px solid rgba(169, 171, 255, 0.45); }
+    .btn-primary:hover { filter: brightness(1.08); }
+    .btn-secondary { border: 1px solid #3a4969; color: #eef2ff !important; background: #101c31; }
+    .btn-secondary:hover { border-color: var(--violet); color: var(--violet) !important; }
+
+    .hero-pulse {
+      padding: 22px; border-radius: 14px; border: 1px solid rgba(255, 183, 131, 0.34);
+      background: linear-gradient(145deg, rgba(16, 28, 49, 0.94), rgba(10, 18, 34, 0.88));
+    }
+    .hero-pulse small { display: block; font: 500 10.5px/1 var(--mono); letter-spacing: 0.12em; color: var(--amber); margin-bottom: 14px; }
+    .hero-pulse ul { list-style: none; padding: 0; margin: 0; display: grid; gap: 10px; }
+    .hero-pulse li {
+      display: grid; grid-template-columns: 32px minmax(0, 1fr); gap: 12px; align-items: start;
+      padding: 13px 14px; border: 1px solid #2e3b57; border-radius: 9px; background: #101c31;
+    }
+    .hero-pulse .brief-num {
+      display: grid; place-items: center; width: 30px; height: 24px; border-radius: 5px;
+      background: rgba(255, 183, 131, 0.12); border: 1px solid rgba(255, 183, 131, 0.32);
+      font: 500 11px/1 var(--mono); color: var(--amber); margin-top: 1px;
+    }
+    .hero-pulse .brief-copy { min-width: 0; display: flex; flex-direction: column; gap: 3px; }
+    .hero-pulse .brief-copy strong { font: 600 14.5px/1.3 var(--serif); color: #f2f5ff; }
+    .hero-pulse .brief-copy p { margin: 0; font: 400 13.5px/1.48 var(--body); color: #b7c2d9; }
+
+    .signal-strip {
+      width: min(1280px, 100%); margin: auto; display: grid; grid-template-columns: repeat(3, 1fr);
+      padding: 0 clamp(22px, 5vw, 72px); border-bottom: 1px solid var(--line);
+    }
+    .signal-strip > div { padding: 30px 28px 32px 0; display: grid; grid-template-columns: 32px 1fr; column-gap: 10px; }
+    .signal-strip > div + div { border-left: 1px solid var(--line); padding-left: 28px; }
+    .signal-strip span { grid-row: 1 / 3; font: 500 12px/1.3 var(--mono); color: var(--amber); }
+    .signal-strip strong { font: 600 15.5px/1.35 var(--serif); color: #f1f3ff; }
+    .signal-strip small { font-size: 14px; line-height: 1.5; color: var(--muted); margin-top: 5px; }
+
+    .page-grid {
+      width: min(1280px, 100%); margin: auto;
+      display: grid; grid-template-columns: 220px minmax(0, 820px) 1fr;
+      gap: 56px; padding: 76px clamp(22px, 5vw, 72px) 110px;
+    }
+    .toc { grid-column: 1; align-self: start; position: sticky; top: 90px; display: flex; flex-direction: column; }
+    .toc > span { font: 500 11px/1 var(--mono); letter-spacing: 0.14em; text-transform: uppercase; color: var(--amber); margin-bottom: 12px; }
+    .toc > a { font-size: 13.5px; line-height: 1.38; color: #919bb5; text-decoration: none; padding: 7px 0; border-bottom: 1px solid rgba(39, 49, 73, 0.55); }
+    .toc > a:hover { color: var(--ink); }
+    .toc-nav { margin-top: 18px; display: flex; flex-direction: column; gap: 8px; }
+    .toc-hub, .toc-adv {
+      text-decoration: none; padding: 9px 11px; border-radius: 7px;
+      border: 1px solid #2e3b57; background: #0f1a2d;
+      font: 500 12px/1.3 var(--mono); color: var(--cyan);
+    }
+    .toc-adv { color: var(--amber); border-color: rgba(255, 183, 131, 0.35); }
+
+    .article-body { grid-column: 2; min-width: 0; }
+    .article-body section { scroll-margin-top: 90px; }
+    .article-body h2 { font: 600 33px/1.16 var(--serif); letter-spacing: -0.025em; margin: 72px 0 20px; color: #f2f5ff; scroll-margin-top: 90px; }
+    .article-body > section:first-child h2 { margin-top: 0; }
+    .article-body h3 { font: 600 21px/1.28 var(--serif); margin: 34px 0 10px; color: #eef2ff; }
+    .article-body p { color: #b9c1d5; margin: 0 0 20px; }
+    .article-body p.lead { font-size: 20.5px; line-height: 1.56; color: #dce2f5; }
+    .article-body strong { color: #f2f5ff; font-weight: 600; }
+    .article-body :is(p, li, td) a:not(.btn-primary):not(.btn-secondary):not(.bridge-link) { color: var(--cyan); text-decoration-color: rgba(134, 210, 255, 0.35); text-underline-offset: 3px; }
+    .article-body :is(p, li, td) a:not(.btn-primary):not(.btn-secondary):not(.bridge-link):hover { text-decoration-color: var(--cyan); }
+    .article-body ul { list-style: disc; padding-left: 22px; margin: 0 0 22px; color: #b9c1d5; }
+    .article-body li { margin: 9px 0; }
+    .article-body li::marker { color: var(--amber); }
+
+    .mad-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin: 22px 0 24px; }
+    .mad-card { padding: 18px; border: 1px solid #2d3a55; border-top: 3px solid var(--cyan); border-radius: 10px; background: #0e192d; }
+    .mad-card small { display: block; font: 500 10px/1.2 var(--mono); letter-spacing: 0.1em; color: var(--cyan); margin-bottom: 8px; }
+    .mad-card strong { display: block; font: 600 16px/1.3 var(--serif); color: #f2f5ff; margin-bottom: 7px; }
+    .mad-card p { margin: 0 !important; font-size: 13.5px; line-height: 1.5; color: #aab5cd; }
+
+    .table-wrap { overflow-x: auto; margin: 22px 0 28px; }
+    .vc-table {
+      width: 100%; border-collapse: collapse; border: 1px solid #2d3a55;
+      background: #0e192d; border-radius: 10px; overflow: hidden; text-align: left;
+      min-width: 720px;
+    }
+    .vc-table caption { text-align: left; padding-bottom: 10px; font-size: 13.5px; color: #929cb5; }
+    .vc-table th, .vc-table td { padding: 13px 12px; font-size: 13.5px; line-height: 1.45; border-bottom: 1px solid #273149; vertical-align: top; }
+    .vc-table th { font: 500 10.5px/1.2 var(--mono); letter-spacing: 0.08em; text-transform: uppercase; color: #98a3bc; background: #111d31; }
+    .vc-table tbody tr:last-child td { border-bottom: 0; }
+    .vc-table strong { color: #f1f4ff; }
+
+    .tension-grid { display: grid; gap: 14px; margin: 20px 0 26px; }
+    .tension-card { padding: 20px 22px; border: 1px solid #2d3a55; border-left: 3px solid var(--amber); border-radius: 10px; background: #0e192d; }
+    .tension-card small { display: block; font: 500 10.5px/1 var(--mono); letter-spacing: 0.11em; color: var(--amber); margin-bottom: 8px; }
+    .tension-card h3 { margin: 0 0 8px !important; font-size: 19px !important; }
+    .tension-card p { margin: 0 !important; font-size: 14.5px; line-height: 1.56; color: #b9c3d9; }
+
+    .bridge-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; margin: 22px 0; }
+    .bridge-card { padding: 22px; border: 1px solid #2d3a55; border-radius: 12px; background: #0e192d; display: flex; flex-direction: column; }
+    .b-cyan { border-top: 3px solid var(--cyan); }
+    .b-amber { border-top: 3px solid var(--amber); }
+    .bridge-card small { display: block; font: 500 10.5px/1.2 var(--mono); letter-spacing: 0.1em; margin-bottom: 8px; }
+    .b-cyan small { color: var(--cyan); }
+    .b-amber small { color: var(--amber); }
+    .bridge-card h3 { margin: 0 0 10px !important; font-size: 20px !important; }
+    .bridge-card p { font-size: 14.5px; line-height: 1.52; color: #b7c2d9; flex: 1; }
+    .bridge-link { font: 600 13.5px/1.3 var(--body); text-decoration: none !important; color: var(--cyan); padding-top: 6px; }
+    .b-amber .bridge-link { color: var(--amber); }
+
+    .cta-strip {
+      margin-top: 22px; padding: 22px 24px; border-radius: 12px;
+      border: 1px solid rgba(255, 183, 131, 0.38);
+      background: linear-gradient(135deg, rgba(255, 183, 131, 0.11), rgba(124, 128, 255, 0.08));
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 16px;
+    }
+    .cta-strip > div:first-child { display: flex; flex-direction: column; gap: 4px; }
+    .cta-strip strong { font: 600 17px/1.3 var(--serif); color: #f4f6ff; }
+    .cta-strip span { font-size: 14px; color: #b7c2d9; }
+    .cta-btns { display: flex; flex-wrap: wrap; gap: 8px; }
+
+    .source-list { list-style: disc; padding-left: 22px; color: #b5c0d8; font-size: 14.5px; line-height: 1.65; }
+    .source-note { margin-top: 16px !important; font-size: 13.5px !important; color: #8f9bb6 !important; }
+
+    @media (max-width: 1060px) {
+      .hero-inner { grid-template-columns: 1fr; gap: 38px; }
+      .page-grid { grid-template-columns: 1fr; padding-top: 52px; }
+      .toc { display: none; }
+      .article-body { grid-column: 1; }
+      .signal-strip { grid-template-columns: 1fr; }
+      .signal-strip > div + div { border-left: 0; border-top: 1px solid var(--line); padding-left: 0; }
+      .mad-grid, .bridge-grid { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 640px) {
+      .vc27 { font-size: 16px; }
+      .article-body h2 { font-size: 27px; margin-top: 54px; }
+    }
+  }
+</style>

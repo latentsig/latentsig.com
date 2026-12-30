@@ -1,0 +1,107 @@
+---
+interface Props {
+  compact?: boolean;
+}
+const { compact = false } = Astro.props;
+---
+
+<div class={`ai27-banner ${compact ? 'is-compact' : ''}`} role="img" aria-label="2026 to 2027 AI Engineering Field Report: 20 self-contained guides across Runtime, Control, Verification, and Economics plus Executive Advisory">
+  <div class="ai27-grid"></div>
+  <div class="ai27-inner">
+    <div class="ai27-head">
+      <span>FIELD REPORT · 2026 TO 2027</span>
+      <b>20 GUIDES</b>
+    </div>
+    <div class="ai27-title">AI Grew a Skeleton</div>
+    <div class="ai27-pillars">
+      <div class="p-violet"><small>ACT I</small><strong>Runtime</strong><span>01, 02, 05, 06, 07</span></div>
+      <div class="p-cyan"><small>ACT II</small><strong>Control</strong><span>12, 13, 14, 15, 18</span></div>
+      <div class="p-green"><small>ACT III</small><strong>Verify</strong><span>03, 04, 09, 10, 11</span></div>
+      <div class="p-amber"><small>ACT IV</small><strong>Economics</strong><span>08, 16, 17, 19, 20</span></div>
+    </div>
+  </div>
+</div>
+
+<style>
+  .ai27-banner {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    min-height: 192px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    background:
+      radial-gradient(circle at 20% 20%, rgba(124, 128, 255, 0.2), transparent 46%),
+      radial-gradient(circle at 82% 78%, rgba(134, 210, 255, 0.16), transparent 48%),
+      linear-gradient(145deg, #0d1729, #08101f);
+    font-family: "DM Mono", monospace;
+  }
+  .ai27-grid {
+    position: absolute;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(160, 170, 200, 0.06) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(160, 170, 200, 0.06) 1px, transparent 1px);
+    background-size: 22px 22px;
+  }
+  .ai27-inner {
+    position: relative;
+    width: calc(100% - 28px);
+    max-width: 350px;
+    padding: 13px 15px;
+    border: 1px solid rgba(169, 171, 255, 0.36);
+    border-radius: 10px;
+    background: rgba(11, 21, 39, 0.9);
+    box-shadow: 0 14px 36px rgba(0, 0, 0, 0.38);
+  }
+  .ai27-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 9.5px;
+    letter-spacing: 0.09em;
+    color: #86d2ff;
+    margin-bottom: 8px;
+  }
+  .ai27-head b {
+    font-weight: 500;
+    color: #8ddfc7;
+    padding: 2px 6px;
+    border-radius: 4px;
+    background: rgba(141, 223, 199, 0.12);
+    border: 1px solid rgba(141, 223, 199, 0.32);
+  }
+  .ai27-title {
+    font: 700 16px/1.2 "Hanken Grotesk", sans-serif;
+    letter-spacing: -0.02em;
+    color: #f0f3ff;
+    margin-bottom: 10px;
+  }
+  .ai27-pillars {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 6px;
+  }
+  .ai27-pillars > div {
+    padding: 6px 8px;
+    border-radius: 6px;
+    border: 1px solid #2b3852;
+    background: #0e192d;
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
+  }
+  .ai27-pillars small { font-size: 8.5px; letter-spacing: 0.09em; color: #8492ad; }
+  .ai27-pillars strong { font: 600 11.5px/1.2 "Hanken Grotesk", sans-serif; color: #edf1ff; }
+  .ai27-pillars span { font-size: 8.5px; color: #9aa7c2; }
+  .p-violet { border-color: rgba(169, 171, 255, 0.42) !important; }
+  .p-violet small { color: #a9abff !important; }
+  .p-cyan { border-color: rgba(134, 210, 255, 0.4) !important; }
+  .p-cyan small { color: #86d2ff !important; }
+  .p-green { border-color: rgba(141, 223, 199, 0.42) !important; }
+  .p-green small { color: #8ddfc7 !important; }
+  .p-amber { border-color: rgba(255, 183, 131, 0.42) !important; }
+  .p-amber small { color: #ffb783 !important; }
+</style>

@@ -1,0 +1,122 @@
+---
+interface Props {
+  compact?: boolean;
+}
+const { compact = false } = Astro.props;
+---
+
+<div class={`vc27-banner ${compact ? 'is-compact' : ''}`} role="img" aria-label="2027 VC and Industry Capital Trends covering Y Combinator, Elad Gil, Sequoia, a16z, Bessemer, and Coatue">
+  <div class="vc27-grid"></div>
+  <div class="vc27-inner">
+    <div class="vc27-head">
+      <span>CAPITAL &amp; MARKETS · 2027</span>
+      <b>6 FUNDERS</b>
+    </div>
+    <div class="vc27-title">Where Smart Capital Is Betting</div>
+    <div class="vc27-pills">
+      <div class="v-violet"><strong>YC</strong><span>RFS &amp; Skills</span></div>
+      <div class="v-amber"><strong>Elad Gil</strong><span>Rollups</span></div>
+      <div class="v-cyan"><strong>Sequoia</strong><span>MAD</span></div>
+      <div class="v-green"><strong>a16z</strong><span>Data Entropy</span></div>
+      <div class="v-violet"><strong>Bessemer</strong><span>Margins</span></div>
+      <div class="v-amber"><strong>Coatue &amp; Peers</strong><span>Action</span></div>
+    </div>
+  </div>
+</div>
+
+<style>
+  .vc27-banner {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    min-height: 192px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    background:
+      radial-gradient(circle at 22% 18%, rgba(255, 183, 131, 0.18), transparent 46%),
+      radial-gradient(circle at 80% 80%, rgba(134, 210, 255, 0.16), transparent 48%),
+      linear-gradient(145deg, #0d1729, #08101f);
+    font-family: "DM Mono", monospace;
+  }
+  .vc27-grid {
+    position: absolute;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(160, 170, 200, 0.06) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(160, 170, 200, 0.06) 1px, transparent 1px);
+    background-size: 22px 22px;
+  }
+  .vc27-inner {
+    position: relative;
+    width: calc(100% - 28px);
+    max-width: 356px;
+    padding: 13px 15px;
+    border: 1px solid rgba(255, 183, 131, 0.36);
+    border-radius: 10px;
+    background: rgba(11, 21, 39, 0.9);
+    box-shadow: 0 14px 36px rgba(0, 0, 0, 0.38);
+  }
+  .vc27-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 9.5px;
+    letter-spacing: 0.09em;
+    color: #ffb783;
+    margin-bottom: 8px;
+  }
+  .vc27-head b {
+    font-weight: 500;
+    color: #86d2ff;
+    padding: 2px 6px;
+    border-radius: 4px;
+    background: rgba(134, 210, 255, 0.12);
+    border: 1px solid rgba(134, 210, 255, 0.32);
+  }
+  .vc27-title {
+    font: 700 15.5px/1.2 "Hanken Grotesk", sans-serif;
+    letter-spacing: -0.02em;
+    color: #f0f3ff;
+    margin-bottom: 10px;
+  }
+  .vc27-pills {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 5px;
+  }
+  .vc27-pills > div {
+    padding: 6px 6px;
+    border-radius: 6px;
+    border: 1px solid #2b3852;
+    background: #0e192d;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+  }
+  .vc27-pills strong {
+    font: 600 10px/1.15 "Hanken Grotesk", sans-serif;
+    color: #edf1ff;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .vc27-pills span {
+    font-size: 8px;
+    line-height: 1.15;
+    color: #9aa7c2;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .v-violet { border-color: rgba(169, 171, 255, 0.4) !important; }
+  .v-violet strong { color: #c7c9ff !important; }
+  .v-cyan { border-color: rgba(134, 210, 255, 0.4) !important; }
+  .v-cyan strong { color: #86d2ff !important; }
+  .v-green { border-color: rgba(141, 223, 199, 0.4) !important; }
+  .v-green strong { color: #8ddfc7 !important; }
+  .v-amber { border-color: rgba(255, 183, 131, 0.42) !important; }
+  .v-amber strong { color: #ffb783 !important; }
+</style>

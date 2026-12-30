@@ -1,0 +1,687 @@
+---
+import Layout from '../../../layouts/Layout.astro';
+import {
+  CLUSTERS,
+  CLUSTER_ORDER,
+  CONCEPT_GUIDES,
+  getConceptsByCluster,
+} from '../../../data/ai2027/index';
+
+const pageTitle = '2026 Was the Year AI Grew a Skeleton (And Where to Focus in 2027) · Latentsig AI';
+const description = 'A plain-English year-end essay on how AI moved from clever chat demos to real software factories, with 20 self-contained engineering guides and a 2027 executive advisory playbook.';
+const hubHref = '/insights/ai-engineering-2026-2027/';
+const advisoryHref = '/insights/ai-engineering-2026-2027/executive-advisory/';
+---
+
+<Layout title={pageTitle} description={description} article>
+  <div class="ye26">
+    <div class="reading-progress" aria-hidden="true"><span id="progress-bar"></span></div>
+
+    <header class="hero">
+      <div class="hero-grid"></div>
+      <div class="hero-glow"></div>
+      <div class="hero-inner">
+        <div class="hero-copy">
+          <a href="/insights/" class="back-link"><span aria-hidden="true">←</span> Insights &amp; Research</a>
+          <div class="eyebrow-row">
+            <span class="eyebrow">Year-End Field Report</span>
+            <span>December 2026</span>
+            <span>18 min essay + 20 guides</span>
+          </div>
+          <h1>2026 Was the Year AI Grew a Skeleton <em>(And Where to Focus in 2027)</em></h1>
+          <p class="hero-sub">
+            Smart models stopped being the scarce ingredient. Scaffolding, proofs, unit economics, and security fences took over. Here is the whole shift in plain English, 20 self-contained technical guides for builders, and a strategy playbook for leaders allocating 2027 budgets.
+          </p>
+          <div class="hero-actions">
+            <a href="#atlas" class="btn-primary">Browse all 20 guides ↓</a>
+            <a href={advisoryHref} class="btn-secondary">2027 Advisory Playbook (CTOs) →</a>
+            <a href="/insights/vc-outlook-2027/" class="btn-secondary">VC &amp; Funder Outlook →</a>
+            <a href="/insights/ai-podcasts-2026/" class="btn-secondary">2026 Podcast Canon →</a>
+          </div>
+          <p class="hero-credit">
+            The 20-concept backbone builds on <a href="https://x.com/Av1dlive/status/2136905265006141468" target="_blank" rel="noopener noreferrer">@Av1dlive's year-end field map</a>, expanded with deep research, primary papers, failure modes, and executive strategy by Latentsig AI.
+          </p>
+        </div>
+
+        <aside class="hero-map" aria-label="Field Report Architecture">
+          <div class="map-head">
+            <span>COMPLETE 2026 TO 2027 MAP</span>
+            <b>22 PAGES</b>
+          </div>
+          <div class="map-layers">
+            {CLUSTER_ORDER.map((cid) => {
+              const meta = CLUSTERS[cid];
+              const items = getConceptsByCluster(cid);
+              return (
+                <a href={`#act-${cid}`} class={`map-row map-${meta.accent}`}>
+                  <div class="map-top">
+                    <small>{meta.act}</small>
+                    <span>{items.map((c) => c.number).join(', ')}</span>
+                  </div>
+                  <strong>{meta.label}</strong>
+                </a>
+              );
+            })}
+          </div>
+          <a href={advisoryHref} class="map-adv">
+            <small>TRACK B · LEADERS &amp; FOUNDERS</small>
+            <strong>Executive &amp; Architecture Advisory →</strong>
+          </a>
+        </aside>
+      </div>
+    </header>
+
+    <section class="signal-strip" aria-label="Three lenses shaping this report">
+      <div>
+        <span>01</span>
+        <strong>First principles: taste beat typing.</strong>
+        <small>When writing boilerplate drops near zero cost, knowing what to build and specifying exact invariants becomes the real leverage.</small>
+      </div>
+      <div>
+        <span>02</span>
+        <strong>Unit economics: refrigeration vs Coca-Cola.</strong>
+        <small>Foundation models are turning into cheap utility cooling. Durable margins accrue to workflows measured by cost per solved task.</small>
+      </div>
+      <div>
+        <span>03</span>
+        <strong>Enterprise reality: speed breaks point tools.</strong>
+        <small>Autonomous agents running at machine speed punish scattered scripts. Platforms, microVM sandboxes, and non-human identity decide who survives.</small>
+      </div>
+    </section>
+
+    <div class="page-grid">
+      <aside class="toc" aria-label="On this page">
+        <span>On this page</span>
+        <a href="#what-changed">What actually changed</a>
+        <a href="#refrigeration">Refrigeration vs Coca-Cola</a>
+        <a href="#enterprise-reality">Enterprise reality</a>
+        <a href="#four-acts">The 20 concepts in 4 acts</a>
+        <a href="#atlas">Interactive 20-guide atlas</a>
+        <a href="#beyond-20">Beyond the 20: 2027+</a>
+        <a href="#where-to-focus">Where to focus in 2027</a>
+        <a href="#sources">Sources &amp; attribution</a>
+        <div class="toc-cta">
+          <a href={advisoryHref}>Executive Advisory Playbook →</a>
+        </div>
+      </aside>
+
+      <article class="article-body">
+        <section id="what-changed">
+          <h2>What actually changed in 2026</h2>
+          <p class="lead">
+            A funny thing happens whenever a new technology becomes cheap enough to take seriously. In the first phase, everyone stares at the miracle engine. In the second phase, engineers quietly realize the engine is the easy part, and spend the whole year building brakes, guardrails, gauges, and assembly lines around it.
+          </p>
+          <p>
+            That is what happened to AI in 2026. If 2024 was about teaching models to talk and 2025 was about giving them tools, 2026 was the year AI grew a skeleton. People stopped asking whether a model could pass a clever parlor-trick prompt and started asking a much more boring, much more profitable question: can this thing finish a four-hour job on Tuesday night without corrupting our database or spending $400 on retries?
+          </p>
+          <p>
+            You can see that shift clearly in the benchmark numbers. On METR's task-completion horizon study, frontier models roughly doubled the human-calibrated length of tasks they could solve with 50 percent success every seven months between 2019 and 2025. Follow-up evaluations across 2024 to 2026 showed that doubling time tightening toward roughly 3.5 to 4 months. At the same time, old static coding benchmarks ran out of headroom: SWE-bench Verified climbed into the 96 to 97 percent range among top setups, while harder contamination-resistant suites like SWE-bench Pro held near 60 percent, and OSWorld 2.0 multi-app desktop workflows dropped leading rollouts into the 72 to 82 percent range.
+          </p>
+          <p>
+            Notice what that gap is telling us. A raw smart model can look invincible on a clean demo and still fall apart when handed a messy real repository, an unexpected popup, or a 40-step workflow where a tiny 2 percent error per step compounds exponentially. Remember the brutal math: 0.98 raised to the 50th power is 0.36. Without structure around the model, smart mistakes just happen faster.
+          </p>
+          <p>
+            Small teams got the memo first. Stripping away scutwork (boilerplate, repetitive test harnesses, brittle glue code) stopped being a dream and became Tuesday afternoon. What separated the teams shipping real products from the teams drowning in half-finished prototypes was simple: clear thinking, crisp writing, and boring engineering discipline wrapped around every model call.
+          </p>
+        </section>
+
+        <section id="refrigeration">
+          <h2>Follow the money: refrigeration vs Coca-Cola</h2>
+          <p>
+            Zoom out and look at where the cash actually goes. Think about refrigeration. When industrial cooling got reliable and cheap, you could certainly invest in the compressor makers, though capital intensity was brutal and prices kept dropping. The absurdly durable, high-margin empires were built by companies like Coca-Cola that used cheap refrigeration as an input to own distribution, habit, and brand.
+          </p>
+          <p>
+            Frontier language models are becoming refrigeration. Every six months, weights get stronger, open-weight models catch up closer to closed leaders, and price-per-million-tokens drops another notch. That is wonderful news if you are building on top of them, and a sobering reality check if your product is just a thin prompt skin sitting on somebody else's API.
+          </p>
+          <p>
+            Yet enterprise AI budgets still blew up in 2026 for a completely avoidable reason: <strong>token maxing</strong>. Teams hooked autonomous loops and maxed-out reasoning models directly onto routine tasks. A workflow that looked cheap in a single-turn demo quietly burned through an annual API budget in six weeks because every agent loop re-read massive files, spawned unbudgeted sub-workers, or asked a neurosurgeon-priced frontier model to parse a simple JSON ticket.
+          </p>
+
+          <div class="stat-grid" aria-label="2026 unit economics reality check">
+            <div>
+              <small>METR TIME HORIZON</small>
+              <strong>~3.5 to 4 mo</strong>
+              <span>Recent doubling pace on software tasks (down from ~7 mo baseline)</span>
+            </div>
+            <div>
+              <small>PASS^K REALITY</small>
+              <strong>0.75^4 = 31.6%</strong>
+              <span>Why a 75% single-run demo fails most multi-run user journeys</span>
+            </div>
+            <div>
+              <small>BENCHMARK GAP</small>
+              <strong>96% vs ~60%</strong>
+              <span>SWE-bench Verified saturation vs SWE-bench Pro real repos</span>
+            </div>
+            <div>
+              <small>PRICE SPREAD</small>
+              <strong>30x to 100x</strong>
+              <span>Gap between fast small models (SLMs) and frontier reasoning tiers</span>
+            </div>
+          </div>
+
+          <p>
+            The scoreboard that actually decides gross margin in 2027 is simple: <strong>cost per verified successful task</strong>. Never cost per token. A cheap model that retries six times and fails half the time costs more than a frontier model that nails it on try one. Conversely, paying frontier prices for 70 percent of your repetitive extraction and routing calls is lighting gross margin on fire. The winners pair prefix caching, small calibrated models, and difficulty-based routing with real verification so they pay top dollar only for the hard 15 to 20 percent of decisions that actually require judgment.
+          </p>
+        </section>
+
+        <section id="enterprise-reality">
+          <h2>Why enterprise reality hits differently</h2>
+          <p>
+            Now step inside a real bank, hospital, airline, or Fortune 500 security team. A founder can ship a weekend prototype and celebrate 90 percent accuracy. A CISO or operations chief wakes up in a cold sweat thinking about the other 10 percent, because autonomous agents do not fail gently: they fail at machine speed across every API they can touch.
+          </p>
+          <p>
+            Look at the security reality Nikesh Arora and enterprise defenders have been hammering on all year. First, fragmentation is lethal. Bolting 14 disconnected point-tool agents onto legacy systems creates blind cracks nobody owns, where credentials sprawl and logs never connect. Consolidating onto unified platforms with strict boundaries ("platformization") matters twice as much when software can act on its own.
+          </p>
+          <p>
+            Second, defense now runs against "Dark AI". Attackers automate reconnaissance, phishing, and multi-step exploitation at machine speed too. You cannot defend machine-speed threats with a spreadsheet review every Thursday; you need "Customer Zero" discipline, running your own automated verification, continuous red-teaming, and scoped sandboxes before trusting an agent with customer data.
+          </p>
+          <p>
+            Third, every autonomous agent is a non-human identity. It needs its own least-privilege scope, hardware-isolated microVM sandbox, egress allowlist, idempotency key, and immutable audit trail. Treat an agent the way a sharp CFO treats a new corporate card: give it a real job, cap its daily limit, require a receipt for every transaction, and lock out the vault until it proves itself over months.
+          </p>
+        </section>
+
+        <section id="four-acts">
+          <h2>The 20 concepts every builder should know before 2027</h2>
+          <p>
+            Late this month, builder <a href="https://x.com/Av1dlive/status/2136905265006141468" target="_blank" rel="noopener noreferrer">@Av1dlive</a> posted a crisp 20-card map of the AI engineering concepts worth learning before 2027. What struck us immediately is that those 20 ideas are not random buzzwords. Put them in the right order and they form one complete machine: the skeleton of production AI.
+          </p>
+          <p>
+            Below is the human-language walkthrough across four acts. Every concept links straight to a self-contained guide with an architecture diagram, real code or contract templates, three production failure modes, a pre-ship checklist, and primary papers.
+          </p>
+
+          <div class="act-block act-violet" id="act-runtime">
+            <div class="act-head">
+              <span>ACT I · RUNTIME &amp; ISOLATION</span>
+              <h3>Giving agents hands, schedules, and fences</h3>
+            </div>
+            <p>
+              Before an agent can be useful, it needs to run somewhere safe and handle work that lasts longer than one browser tab. When a job splits cleanly into independent pieces (auditing 12 files, searching 6 sources), <a href={`${hubHref}agent-swarms/`}>01 Agent Swarms</a> fan work out across parallel workers coordinated by a strict shared task board, then arbitrate conflicts before merging. When work stretches across hours or waits on webhooks and human approvals, <a href={`${hubHref}persistent-agents/`}>02 Persistent Agents</a> move state out of fragile RAM into durable checkpoints with idempotency keys so a crash never double-charges a customer.
+            </p>
+            <p>
+              When no API exists behind a legacy ERP or portal, <a href={`${hubHref}computer-use-agents/`}>05 Computer Use Agents (CUA)</a> read pixels and accessibility trees to operate the screen directly, always checking whether the screen actually changed before clicking again. Across laptops, cloud runners, and separate companies, <a href={`${hubHref}cross-session-a2a-coordination/`}>06 Cross-Session &amp; A2A Coordination</a> pairs durable handoff boards with the Linux Foundation's Agent2Agent (A2A v1.0) protocol so opaque agents delegate cleanly while MCP handles local tools. And underneath anything that runs generated code sits <a href={`${hubHref}agent-sandboxes/`}>07 Agent Sandboxes</a>: ephemeral Firecracker microVMs with egress allowlists, brokered credentials, and millisecond snapshot rollbacks.
+            </p>
+          </div>
+
+          <div class="act-block act-cyan" id="act-control">
+            <div class="act-head">
+              <span>ACT II · SPECS, SCAFFOLDING &amp; CONTROL FLOW</span>
+              <h3>Turning loose prompts into factories</h3>
+            </div>
+            <p>
+              Once agents have hands and fences, the next mistake is steering them with napkin sketches. <a href={`${hubHref}spec-driven-brief-engineering/`}>14 Spec-Driven / Brief Engineering</a> replaces vague one-liners with executable contracts: goal, inputs, explicit must-nots, and hidden holdout checks the agent cannot read or game. Wrap that around <a href={`${hubHref}harness-engineering/`}>13 Harness Engineering</a> (clean tool ergonomics, concise typed errors, explicit state machines, and hard retry caps) and the exact same unchanged base model jumps 15 to 35 points in reliability.
+            </p>
+            <p>
+              To keep control understandable, <a href={`${hubHref}graph-and-loop-engineering/`}>15 Graph &amp; Loop Engineering</a> puts deterministic code on every routing and permission edge while bounding every retry cycle so stuck runs escalate instead of spinning. Over multi-hour jobs where 2 percent errors compound silently, <a href={`${hubHref}long-horizon-reliability/`}>18 Long-Horizon Reliability</a> inserts ground-truth milestone checks that read actual files, tests, and DB rows instead of trusting an agent's cheerful self-report. Put all four together and you get <a href={`${hubHref}software-factories/`}>12 Software Factories (Dark Factories)</a>: continuous spec-to-PR pipelines where humans design briefs, holdouts, and architecture while verified code rolls off the floor.
+            </p>
+          </div>
+
+          <div class="act-block act-green" id="act-verification">
+            <div class="act-head">
+              <span>ACT III · VERIFICATION, EVALS &amp; POST-TRAINING</span>
+              <h3>Proof over vibes</h3>
+            </div>
+            <p>
+              Fast code generation without trustworthy checking just manufactures bugs faster. At the highest-stakes layer (IAM policies, distributed locks, crypto, ledger math), <a href={`${hubHref}formal-verification-lean4-tla-z3/`}>03 Formal Verification (Lean 4, TLA+, Z3)</a> lets models propose implementations and proofs while a tiny deterministic kernel rejects every logical flaw. Everywhere else, <a href={`${hubHref}graders-and-meta-verification/`}>04 Graders &amp; Meta-Verification</a> forces you to exhaust machine-runnable checks before calling an LLM judge, and then test the judge itself for position bias, verbosity inflation, and blind spots.
+            </p>
+            <p>
+              At the workflow level, <a href={`${hubHref}agent-evals-trajectory-grading/`}>09 Agent Evals &amp; Trajectory Grading</a> inspects the entire path (not just the final string) and swaps flattering <code>pass@k</code> demo numbers for repeatable <code>pass^k</code> consistency over a frozen golden set. Those exact deterministic verifiers also power training: <a href={`${hubHref}rlvr-grpo-process-reward-models/`}>10 RLVR, GRPO &amp; Process Reward Models</a> ditch subjective preference proxies and memory-hungry PPO critics to teach models genuine reasoning against compilers, tests, and proof checkers. Finally, after launch, <a href={`${hubHref}continual-learning/`}>11 Continual Learning</a> keeps agents sharp without catastrophic forgetting by pushing fast updates into skills and memory first and retesting every older skill on every release.
+            </p>
+          </div>
+
+          <div class="act-block act-amber" id="act-economics">
+            <div class="act-head">
+              <span>ACT IV · MEMORY, CONTEXT &amp; INFERENCE ECONOMICS</span>
+              <h3>Running the machine like a CFO who ships</h3>
+            </div>
+            <p>
+              Smart systems die quickly if their token bills eat your gross margin. <a href={`${hubHref}context-engineering-compaction/`}>19 Context Engineering &amp; Compaction</a> treats the context window like scarce RAM: pin and cache the stable prefix (often 75 to 90 percent off input cost), spill bulky tool logs to disk pointers, and carry hard constraints verbatim across every summary. <a href={`${hubHref}agent-skills-skill-md/`}>16 Agent Skills (SKILL.md)</a> eliminates bloated system prompts by keeping only short trigger indexes resident and opening full procedural playbooks (plus helper scripts) on demand.
+            </p>
+            <p>
+              Instead of hoarding raw chat history, <a href={`${hubHref}self-improving-memory-distillation/`}>17 Self-Improving Memory &amp; Distillation</a> mines execution traces offline for repeated failures and distills short rules verified against the frozen golden set. On compute allocation, <a href={`${hubHref}test-time-compute-scaling/`}>08 Test-Time Compute Scaling</a> saves heavy thinking tokens and verifier-backed parallel search strictly for hard problems. And <a href={`${hubHref}model-and-token-routing/`}>20 Model &amp; Token Routing</a> ties the budget together, pushing high-volume easy calls to fast small models, escalating hard or high-risk calls to frontier models, and reporting cost per successful task in OpenTelemetry.
+            </p>
+          </div>
+        </section>
+
+        <section id="atlas" class="atlas-section">
+          <h2>Interactive 20-guide atlas</h2>
+          <p>Filter by architectural layer or search by keyword. Each card opens a standalone engineering guide with diagrams, contracts, failure modes, and checklists.</p>
+
+          <div class="atlas-controls">
+            <div class="filter-tabs" role="tablist" aria-label="Filter concepts by layer">
+              <button type="button" class="ftab is-active" data-filter="all">All 20</button>
+              <button type="button" class="ftab" data-filter="runtime">Runtime (5)</button>
+              <button type="button" class="ftab" data-filter="control">Control (5)</button>
+              <button type="button" class="ftab" data-filter="verification">Verification (5)</button>
+              <button type="button" class="ftab" data-filter="economics">Economics (5)</button>
+            </div>
+            <input
+              type="search"
+              id="atlas-search"
+              class="atlas-search"
+              placeholder="Search e.g. Lean 4, sandbox, pass^k, SKILL.md..."
+              aria-label="Search the 20 concept guides"
+            />
+          </div>
+
+          <div class="atlas-grid" id="atlas-grid">
+            {CONCEPT_GUIDES.map((c) => {
+              const meta = CLUSTERS[c.cluster];
+              return (
+                <a
+                  href={`${hubHref}${c.slug}/`}
+                  class={`atlas-card card-${meta.accent}`}
+                  data-cluster={c.cluster}
+                  data-search={`${c.number} ${c.title} ${c.kicker} ${c.oneLiner} ${meta.label}`.toLowerCase()}
+                >
+                  <div class="ac-top">
+                    <span class="ac-num">{c.number} / 20</span>
+                    <span class="ac-kicker">{c.kicker}</span>
+                  </div>
+                  <h3>{c.title}</h3>
+                  <p>{c.oneLiner}</p>
+                  <div class="ac-foot">
+                    <span>{meta.act} · {c.readTime}</span>
+                    <b>Open guide →</b>
+                  </div>
+                </a>
+              );
+            })}
+          </div>
+          <p id="atlas-empty" class="atlas-empty" hidden>No guides match that filter. Clear the search box to see all 20 concepts.</p>
+        </section>
+
+        <section id="beyond-20">
+          <h2>Beyond the 20: what comes next in 2027 and beyond</h2>
+          <p>
+            Those 20 concepts explain how strong engineering teams operate right now. Looking out across 2027 and into 2028, five deeper shifts are already gathering speed outside most checklist threads.
+          </p>
+
+          <h3>1. Small specialized models and fast decoding win the margin war</h3>
+          <p>
+            Agent workflows make dozens of rapid tool, classification, and formatting calls per user task. Running a giant frontier model for all of them does not pencil out. Expect specialized 1B to 32B models, calibrated encoders, aggressive quantization, and parallel draft decoding to absorb 75 to 85 percent of daily inference volume, leaving frontier models as escalation engines. Dive deeper in our engineering notes on <a href="/insights/laya-rlcd-system-one/">Laya and RLCD fast decisions</a>, <a href="/insights/dflash-muse-spark-1-2/">DFlash block-diffusion drafting</a>, and <a href="/blog/quantization-without-tears/">INT8 post-training quantization</a>.
+          </p>
+
+          <h3>2. Comprehension debt becomes the #1 engineering crisis</h3>
+          <p>
+            Everyone celebrates shipping 10x more pull requests in Q1. By Q4, the organizations that neglected specifications, clean module boundaries, and human-owned architecture diagrams will wake up owning million-line systems nobody understands when something breaks at 3 a.m. In 2027, the best senior engineers will be paid for taste, system simplification, and knowing what code to <em>delete</em>, not how fast they merge agent output.
+          </p>
+
+          <h3>3. Native speech reasoning and world models leave the text box</h3>
+          <p>
+            Text-only chat is saturated. Voice agents are shifting from stitched STT-LLM-TTS pipelines toward native speech reasoning models that handle interruption, tone, and noisy multilingual audio directly, while physics-aware world models let robotics and simulation systems predict spatial-temporal outcomes before acting in the physical world. See our measured field data in <a href="/insights/multilingual-voice-agent-evals/">evaluating multilingual voice agents</a> and our <a href="/insights/english-kannada-stt-benchmark/">497-evaluation English and Kannada STT benchmark</a>.
+          </p>
+
+          <h3>4. The agentic economy and AXO (Agent Experience Optimization)</h3>
+          <p>
+            A fast-growing share of web requests, API reads, and purchasing workflows now originates from software agents acting on behalf of people. Just as websites spent 20 years optimizing for SEO, product teams in 2027 will optimize for AXO: clean semantic schemas, documented MCP servers, signed A2A v1.0 Agent Cards, deterministic error messages, and transparent machine-readable pricing. Software that frustrates agents will lose distribution quietly.
+          </p>
+
+          <h3>5. Sovereign compute, zero-trust agent security, and weight observability</h3>
+          <p>
+            Regulated industries (healthcare, finance, defense, telecom) will not send sensitive core telemetry across open SaaS prompts forever. Private inference clusters, hardware-isolated execution, non-human identity governance, and white-box diagnostics inside model weights and activations will move from lab curiosities into enterprise runbooks. Read our systems analyses on <a href="/insights/nvidia-gpu-architecture-private-ai/">NVIDIA GPUs for private AI infrastructure</a>, <a href="/insights/weight-space-programming/">Weight-Space Programming</a>, and <a href="/insights/latent-signals-activation-probing/">activation probing</a>.
+          </p>
+        </section>
+
+        <section id="where-to-focus">
+          <h2>Where to focus in 2027</h2>
+          <p>Advice splits cleanly depending on whether you build the systems yourself or fund and lead the teams building them.</p>
+
+          <div class="focus-split">
+            <div class="focus-col focus-a">
+              <div class="focus-badge">TRACK A · PRACTICING ENGINEERS &amp; BUILDERS</div>
+              <h3>5 concrete bets for your craft</h3>
+              <ol>
+                <li><strong>Master harnesses before prompt hacks.</strong> Build clean tool schemas, typed errors, and bounded state machines (<a href={`${hubHref}harness-engineering/`}>#13</a>, <a href={`${hubHref}graph-and-loop-engineering/`}>#15</a>).</li>
+                <li><strong>Get dangerously good at writing specs and evals.</strong> Learn property-based testing, hidden holdouts, trajectory grading, and <code>pass^k</code> (<a href={`${hubHref}spec-driven-brief-engineering/`}>#14</a>, <a href={`${hubHref}agent-evals-trajectory-grading/`}>#09</a>, <a href={`${hubHref}graders-and-meta-verification/`}>#04</a>).</li>
+                <li><strong>Pick up one formal tool.</strong> Spending a weekend with Z3 or TLA+ immediately separates you from 95 percent of developers writing unverified glue (<a href={`${hubHref}formal-verification-lean4-tla-z3/`}>#03</a>).</li>
+                <li><strong>Own unit economics and context hygiene.</strong> Prefix cache discipline, <code>SKILL.md</code> progressive disclosure, and SLM routing are senior-level superpowers (<a href={`${hubHref}context-engineering-compaction/`}>#19</a>, <a href={`${hubHref}agent-skills-skill-md/`}>#16</a>, <a href={`${hubHref}model-and-token-routing/`}>#20</a>).</li>
+                <li><strong>Build one verified end-to-end agent in a sandbox.</strong> Wire durable state, idempotency, microVM isolation, and trace mining on a real problem (<a href={`${hubHref}persistent-agents/`}>#02</a>, <a href={`${hubHref}agent-sandboxes/`}>#07</a>, <a href={`${hubHref}self-improving-memory-distillation/`}>#17</a>).</li>
+              </ol>
+            </div>
+
+            <div class="focus-col focus-b">
+              <div class="focus-badge">TRACK B · FOUNDERS, CTOS &amp; ENGINEERING LEADERS</div>
+              <h3>5 capital &amp; org bets for 2027</h3>
+              <ol>
+                <li><strong>Fund workflows with verifiers, not open-ended demos.</strong> Start where success is objective (billing reconciliation, triage, CI fixes, policy checks).</li>
+                <li><strong>Mandate cost per solved task on every AI review.</strong> Kill unrouted "token maxing" early and track cache hit rates alongside <code>pass^k</code>.</li>
+                <li><strong>Consolidate onto one secure agent platform.</strong> Standardize MCP for tools, A2A for boundaries, microVM sandboxes, and non-human identities before shadow agents sprawl.</li>
+                <li><strong>Run a 3-lane roadmap.</strong> Keep R&amp;D experiments, harness integration, and eval/security operations on separate clocks and budgets.</li>
+                <li><strong>Guard against comprehension debt.</strong> Start with Light Factories, keep specs and ADRs human-reviewed, and treat senior engineering taste as your scarcest asset.</li>
+              </ol>
+              <a href={advisoryHref} class="adv-card-cta">Open the full 2027 Executive &amp; Architecture Advisory Playbook →</a>
+            </div>
+          </div>
+        </section>
+
+        <section id="sources">
+          <h2>Primary sources &amp; attribution</h2>
+          <p class="attr-note">
+            This field report's 20-concept structure builds directly on <a href="https://x.com/Av1dlive/status/2136905265006141468" target="_blank" rel="noopener noreferrer">@Av1dlive's December 2026 thread</a> ("i am begging you to learn these 20 ai engineering concepts before 2027"), paired with independent research from primary papers and engineering reports listed below.
+          </p>
+          <ul class="source-list">
+            <li><a href="https://arxiv.org/abs/2503.14499" target="_blank" rel="noopener noreferrer">Measuring AI Ability to Complete Long Tasks (METR, 2025)</a> and <a href="https://metr.org/blog/2025-03-19-measuring-ai-ability-to-complete-long-tasks/" target="_blank" rel="noopener noreferrer">METR horizon tracker</a></li>
+            <li><a href="https://www.anthropic.com/engineering/effective-harnesses-for-long-running-agents" target="_blank" rel="noopener noreferrer">Effective harnesses for long-running agents (Anthropic Engineering)</a></li>
+            <li><a href="https://www.anthropic.com/engineering/effective-context-engineering-for-ai-agents" target="_blank" rel="noopener noreferrer">Effective context engineering for AI agents (Anthropic Engineering)</a></li>
+            <li><a href="https://www.anthropic.com/engineering/how-we-built-our-multi-agent-research-system" target="_blank" rel="noopener noreferrer">How we built our multi-agent research system (Anthropic Engineering)</a></li>
+            <li><a href="https://www.anthropic.com/research/demystifying-evals-for-ai-agents" target="_blank" rel="noopener noreferrer">Demystifying evals for AI agents (Anthropic Research)</a></li>
+            <li><a href="https://www.anthropic.com/engineering/equipping-agents-for-the-real-world-with-agent-skills" target="_blank" rel="noopener noreferrer">Equipping agents for the real world with Agent Skills (Anthropic Engineering)</a></li>
+            <li><a href="https://a2a-protocol.org/" target="_blank" rel="noopener noreferrer">Agent2Agent (A2A) Protocol Specification (Linux Foundation)</a></li>
+            <li><a href="https://arxiv.org/abs/2406.12045" target="_blank" rel="noopener noreferrer">tau-bench: Tool-Agent-User Interaction (Yao et al., 2024)</a></li>
+            <li><a href="https://arxiv.org/abs/2404.07972" target="_blank" rel="noopener noreferrer">OSWorld: Real Computer Environments (Xie et al., 2024)</a></li>
+            <li><a href="https://arxiv.org/abs/2310.06770" target="_blank" rel="noopener noreferrer">SWE-bench: Real-World GitHub Issues (Jimenez et al., 2024)</a></li>
+            <li><a href="https://arxiv.org/abs/2405.15793" target="_blank" rel="noopener noreferrer">SWE-agent: Agent-Computer Interfaces (Yang et al., 2024)</a></li>
+            <li><a href="https://arxiv.org/abs/2501.12948" target="_blank" rel="noopener noreferrer">DeepSeek-R1 &amp; GRPO (DeepSeek-AI, 2025)</a></li>
+            <li><a href="https://arxiv.org/abs/2408.03314" target="_blank" rel="noopener noreferrer">Scaling LLM Test-Time Compute Optimally (Snell et al., 2024)</a></li>
+            <li><a href="https://arxiv.org/abs/2406.18665" target="_blank" rel="noopener noreferrer">RouteLLM: Learning to Route LLMs (Ong et al., 2024)</a></li>
+            <li><a href="https://arxiv.org/abs/2404.12272" target="_blank" rel="noopener noreferrer">Who Validates the Validators? (Shankar et al., 2024)</a></li>
+            <li><a href="https://lean-lang.org/theorem_proving_in_lean4/" target="_blank" rel="noopener noreferrer">Theorem Proving in Lean 4 (Lean FRO)</a></li>
+            <li><a href="https://firecracker-microvm.github.io/" target="_blank" rel="noopener noreferrer">Firecracker MicroVM Design (AWS Open Source)</a></li>
+            <li><a href="https://opentelemetry.io/docs/specs/semconv/gen-ai/" target="_blank" rel="noopener noreferrer">OpenTelemetry Semantic Conventions for GenAI</a></li>
+          </ul>
+        </section>
+      </article>
+    </div>
+
+    <section class="closing">
+      <span>Latentsig AI · Bengaluru &amp; Global</span>
+      <h2>Turn the 2027 shift into shipped systems, not another slide deck.</h2>
+      <p>We work alongside engineering teams and CTOs on agent harnesses, eval suites, small-model routing, and private AI architecture.</p>
+      <div class="closing-actions">
+        <a href={advisoryHref} class="btn-primary">Read Executive Advisory Playbook →</a>
+        <a href="/contact/" class="btn-secondary">Talk with our engineers</a>
+      </div>
+    </section>
+
+    <script>
+      const updateProgress = () => {
+        const article = document.querySelector('.article-body');
+        const bar = document.querySelector<HTMLElement>('#progress-bar');
+        if (!article || !bar) return;
+        const rect = article.getBoundingClientRect();
+        const total = article.scrollHeight - window.innerHeight;
+        const read = Math.min(Math.max(-rect.top, 0), total);
+        bar.style.width = `${total > 0 ? (read / total) * 100 : 0}%`;
+      };
+      updateProgress();
+      addEventListener('scroll', updateProgress, { passive: true });
+
+      const tabs = Array.from(document.querySelectorAll<HTMLButtonElement>('.ftab'));
+      const cards = Array.from(document.querySelectorAll<HTMLAnchorElement>('.atlas-card'));
+      const searchInput = document.querySelector<HTMLInputElement>('#atlas-search');
+      const emptyMsg = document.querySelector<HTMLElement>('#atlas-empty');
+      let activeCluster = 'all';
+
+      const applyFilters = () => {
+        const q = (searchInput?.value ?? '').trim().toLowerCase();
+        let visible = 0;
+        cards.forEach((card) => {
+          const matchesCluster = activeCluster === 'all' || card.dataset.cluster === activeCluster;
+          const matchesSearch = !q || (card.dataset.search ?? '').includes(q);
+          const show = matchesCluster && matchesSearch;
+          card.hidden = !show;
+          if (show) visible += 1;
+        });
+        if (emptyMsg) emptyMsg.hidden = visible > 0;
+      };
+
+      tabs.forEach((tab) => {
+        tab.addEventListener('click', () => {
+          activeCluster = tab.dataset.filter ?? 'all';
+          tabs.forEach((t) => t.classList.toggle('is-active', t === tab));
+          applyFilters();
+        });
+      });
+      searchInput?.addEventListener('input', applyFilters);
+    </script>
+  </div>
+</Layout>
+
+<style is:global>
+  .ye26 {
+    --bg: #08101f;
+    --surface: #0d1729;
+    --surface-2: #121d32;
+    --line: #273149;
+    --ink: #e8edff;
+    --muted: #a6aec5;
+    --violet: #a9abff;
+    --violet-2: #7c80ff;
+    --cyan: #86d2ff;
+    --green: #8ddfc7;
+    --amber: #ffb783;
+    --red: #ff9e9e;
+    --serif: "Hanken Grotesk", sans-serif;
+    --body: "Geist", sans-serif;
+    --mono: "DM Mono", monospace;
+    background: var(--bg);
+    color: var(--ink);
+    font: 17px/1.72 var(--body);
+    text-rendering: optimizeLegibility;
+  }
+
+  @scope (.ye26) {
+    a { color: inherit; }
+    ::selection { background: #8083ff; color: #090f20; }
+    .reading-progress { position: fixed; top: 0; left: 0; width: 100%; height: 2px; z-index: 1000; }
+    .reading-progress span { display: block; height: 100%; width: 0; background: linear-gradient(90deg, var(--cyan), var(--violet-2), var(--green)); }
+
+    .hero { position: relative; overflow: hidden; border-bottom: 1px solid var(--line); background: #08101f; }
+    .hero-grid {
+      position: absolute; inset: 0;
+      background-image:
+        linear-gradient(rgba(160, 170, 200, 0.045) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(160, 170, 200, 0.045) 1px, transparent 1px);
+      background-size: 40px 40px;
+      mask-image: linear-gradient(90deg, #000, rgba(0, 0, 0, 0.55), transparent);
+    }
+    .hero-glow {
+      position: absolute; width: 700px; height: 700px; right: -100px; top: -140px;
+      background: radial-gradient(circle, rgba(124, 128, 255, 0.22), rgba(134, 210, 255, 0.08) 42%, transparent 72%);
+      filter: blur(12px); pointer-events: none;
+    }
+    .hero-inner {
+      width: min(1280px, 100%); margin: auto;
+      padding: 74px clamp(22px, 5vw, 72px) 84px;
+      position: relative;
+      display: grid; grid-template-columns: minmax(0, 1.24fr) minmax(320px, 0.76fr);
+      gap: 60px; align-items: center;
+    }
+    .back-link { display: inline-flex; gap: 8px; margin-bottom: 24px; color: #bac3d8; text-decoration: none; font: 500 13px/1 var(--body); }
+    .back-link:hover { color: var(--violet); }
+    .eyebrow-row { display: flex; flex-wrap: wrap; gap: 16px; margin-bottom: 20px; font: 500 12px/1 var(--mono); text-transform: uppercase; letter-spacing: 0.14em; color: var(--muted); }
+    .eyebrow { color: var(--violet); border-left: 2px solid var(--violet-2); padding-left: 10px; }
+    .hero h1 { font: 600 clamp(38px, 4.9vw, 66px)/1.04 var(--serif); letter-spacing: -0.045em; margin: 0; text-wrap: balance; }
+    .hero h1 em { display: block; font-style: normal; color: var(--violet); margin-top: 6px; font-size: 0.72em; }
+    .hero-sub { max-width: 680px; margin: 24px 0 30px; color: #c8d0e4; font-size: clamp(17.5px, 1.85vw, 20.5px); line-height: 1.56; }
+    .hero-actions { display: flex; flex-wrap: wrap; gap: 12px; }
+    .btn-primary, .btn-secondary {
+      display: inline-flex; align-items: center; gap: 8px; text-decoration: none;
+      padding: 13px 18px; border-radius: 8px; font: 600 14px/1.1 var(--body);
+    }
+    .btn-primary { background: var(--violet-2); color: #08101f; }
+    .btn-primary:hover { filter: brightness(1.08); }
+    .btn-secondary { border: 1px solid #394867; color: #e2e8fa; background: rgba(16, 28, 49, 0.7); }
+    .btn-secondary:hover { border-color: var(--cyan); color: var(--cyan); }
+    .hero-credit { margin: 22px 0 0; font-size: 13px; color: #919db8; max-width: 600px; }
+    .hero-credit a { color: var(--cyan); text-decoration: none; }
+    .hero-credit a:hover { text-decoration: underline; }
+
+    .hero-map {
+      padding: 22px; border: 1px solid rgba(134, 210, 255, 0.28); border-radius: 14px;
+      background: linear-gradient(145deg, rgba(15, 27, 47, 0.94), rgba(10, 18, 34, 0.88));
+      box-shadow: 0 30px 90px rgba(0, 0, 0, 0.3);
+    }
+    .map-head { display: flex; justify-content: space-between; align-items: center; font: 500 11px/1 var(--mono); letter-spacing: 0.12em; color: var(--cyan); margin-bottom: 14px; }
+    .map-head b { color: var(--green); padding: 3px 7px; border-radius: 4px; background: rgba(141, 223, 199, 0.12); border: 1px solid rgba(141, 223, 199, 0.3); }
+    .map-layers { display: grid; gap: 9px; }
+    .map-row {
+      display: block; text-decoration: none; padding: 11px 13px; border-radius: 8px;
+      border: 1px solid #2e3b57; background: #101c31;
+      transition: border-color 0.15s ease;
+    }
+    .map-row:hover { border-color: var(--cyan); }
+    .map-top { display: flex; justify-content: space-between; font: 500 10.5px/1 var(--mono); letter-spacing: 0.09em; margin-bottom: 5px; }
+    .map-top span { color: #8c98b5; }
+    .map-row strong { font: 600 14.5px/1.25 var(--serif); color: #eef2ff; }
+    .map-violet .map-top small { color: var(--violet); }
+    .map-cyan .map-top small { color: var(--cyan); }
+    .map-green .map-top small { color: var(--green); }
+    .map-amber .map-top small { color: var(--amber); }
+    .map-adv {
+      display: block; margin-top: 12px; padding: 12px 14px; border-radius: 8px; text-decoration: none;
+      border: 1px solid rgba(255, 183, 131, 0.42);
+      background: linear-gradient(135deg, rgba(255, 183, 131, 0.12), #101c31);
+    }
+    .map-adv small { display: block; font: 500 10px/1 var(--mono); letter-spacing: 0.1em; color: var(--amber); margin-bottom: 5px; }
+    .map-adv strong { font: 600 14px/1.25 var(--serif); color: #f6efe9; }
+
+    .signal-strip {
+      width: min(1280px, 100%); margin: auto; display: grid; grid-template-columns: repeat(3, 1fr);
+      padding: 0 clamp(22px, 5vw, 72px); border-bottom: 1px solid var(--line);
+    }
+    .signal-strip > div { padding: 32px 28px 34px 0; display: grid; grid-template-columns: 32px 1fr; column-gap: 10px; }
+    .signal-strip > div + div { border-left: 1px solid var(--line); padding-left: 28px; }
+    .signal-strip span { grid-row: 1 / 3; font: 500 12px/1.3 var(--mono); color: var(--violet); }
+    .signal-strip strong { font: 600 15.5px/1.35 var(--serif); color: #f1f3ff; }
+    .signal-strip small { font-size: 14px; line-height: 1.5; color: var(--muted); margin-top: 5px; }
+
+    .page-grid {
+      width: min(1280px, 100%); margin: auto;
+      display: grid; grid-template-columns: 220px minmax(0, 820px) 1fr;
+      gap: 56px; padding: 80px clamp(22px, 5vw, 72px) 110px;
+    }
+    .toc { grid-column: 1; align-self: start; position: sticky; top: 90px; display: flex; flex-direction: column; }
+    .toc > span { font: 500 11px/1 var(--mono); letter-spacing: 0.14em; text-transform: uppercase; color: var(--violet); margin-bottom: 12px; }
+    .toc > a { font-size: 13.5px; line-height: 1.38; color: #919bb5; text-decoration: none; padding: 7px 0; border-bottom: 1px solid rgba(39, 49, 73, 0.55); }
+    .toc > a:hover { color: var(--ink); }
+    .toc-cta { margin-top: 18px; }
+    .toc-cta a {
+      display: block; text-decoration: none; padding: 10px 12px; border-radius: 7px;
+      border: 1px solid rgba(255, 183, 131, 0.4); background: #0f1a2d;
+      font: 500 12px/1.35 var(--mono); color: var(--amber);
+    }
+
+    .article-body { grid-column: 2; min-width: 0; }
+    .article-body section { scroll-margin-top: 90px; }
+    .article-body h2 { font: 600 35px/1.15 var(--serif); letter-spacing: -0.025em; margin: 78px 0 22px; color: #f2f5ff; scroll-margin-top: 90px; }
+    .article-body > section:first-child h2 { margin-top: 0; }
+    .article-body h3 { font: 600 22px/1.28 var(--serif); margin: 38px 0 12px; color: #edf1ff; }
+    .article-body p { color: #b9c1d5; margin: 0 0 22px; }
+    .article-body p.lead { font-size: 21px; line-height: 1.56; color: #dce2f5; }
+    .article-body strong { color: #f2f5ff; font-weight: 600; }
+    .article-body a { color: var(--cyan); text-decoration-color: rgba(134, 210, 255, 0.35); text-underline-offset: 3px; }
+    .article-body a:hover { text-decoration-color: var(--cyan); }
+    .article-body code { font: 400 0.85em/1.2 var(--mono); color: #c9e7ff; background: #121d32; border: 1px solid #2a3750; border-radius: 4px; padding: 2px 5px; }
+
+    .stat-grid {
+      margin: 34px 0 38px; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px;
+    }
+    .stat-grid > div {
+      padding: 16px 14px; border: 1px solid #2d3a55; border-radius: 10px; background: #0e192d;
+      display: flex; flex-direction: column; gap: 5px;
+    }
+    .stat-grid small { font: 500 10px/1.2 var(--mono); letter-spacing: 0.08em; color: #8c99b5; }
+    .stat-grid strong { font: 600 22px/1.1 var(--serif); color: var(--cyan); letter-spacing: -0.02em; }
+    .stat-grid span { font-size: 12.5px; line-height: 1.4; color: #9eaac4; }
+
+    .act-block {
+      margin: 26px 0; padding: 24px 26px; border: 1px solid #2d3a55; border-left: 3px solid var(--violet);
+      border-radius: 12px; background: #0e192d; scroll-margin-top: 90px;
+    }
+    .act-block p:last-child { margin-bottom: 0; }
+    .act-head span { display: block; font: 500 10.5px/1 var(--mono); letter-spacing: 0.12em; margin-bottom: 8px; }
+    .act-head h3 { margin: 0 0 14px !important; font-size: 23px !important; }
+    .act-violet { border-left-color: var(--violet); }
+    .act-violet .act-head span { color: var(--violet); }
+    .act-cyan { border-left-color: var(--cyan); }
+    .act-cyan .act-head span { color: var(--cyan); }
+    .act-green { border-left-color: var(--green); }
+    .act-green .act-head span { color: var(--green); }
+    .act-amber { border-left-color: var(--amber); }
+    .act-amber .act-head span { color: var(--amber); }
+
+    .atlas-controls { display: flex; flex-wrap: wrap; gap: 12px; justify-content: space-between; align-items: center; margin: 22px 0 20px; }
+    .filter-tabs { display: flex; flex-wrap: wrap; gap: 6px; }
+    .ftab {
+      cursor: pointer; padding: 8px 12px; border-radius: 7px; border: 1px solid #2e3b57;
+      background: #0e192d; color: #b5c0d8; font: 500 12px/1 var(--mono);
+    }
+    .ftab:hover { border-color: var(--cyan); color: #ffffff; }
+    .ftab.is-active { background: rgba(124, 128, 255, 0.22); border-color: var(--violet); color: #f4f6ff; }
+    .atlas-search {
+      flex: 1; min-width: 220px; max-width: 300px;
+      padding: 9px 13px; border-radius: 7px; border: 1px solid #2e3b57;
+      background: #0d1729; color: #edf1ff; font: 400 13.5px/1.2 var(--body);
+    }
+    .atlas-search::placeholder { color: #7e8ca8; }
+    .atlas-search:focus { outline: none; border-color: var(--cyan); }
+
+    .atlas-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+    .atlas-card {
+      text-decoration: none !important; padding: 18px 20px; border: 1px solid #2b3852;
+      border-radius: 10px; background: #0e192d; display: flex; flex-direction: column; gap: 8px;
+      transition: border-color 0.15s ease, transform 0.15s ease;
+    }
+    .atlas-card:hover { border-color: var(--cyan); transform: translateY(-2px); }
+    .atlas-card[hidden] { display: none; }
+    .ac-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; font: 500 10.5px/1 var(--mono); letter-spacing: 0.09em; }
+    .ac-num { color: #e2e8fa; }
+    .card-violet .ac-kicker { color: var(--violet); }
+    .card-cyan .ac-kicker { color: var(--cyan); }
+    .card-green .ac-kicker { color: var(--green); }
+    .card-amber .ac-kicker { color: var(--amber); }
+    .atlas-card h3 { margin: 0 !important; font: 600 18px/1.28 var(--serif) !important; color: #f2f5ff; }
+    .atlas-card p { margin: 0 !important; font-size: 13.5px; line-height: 1.48; color: #a7b2cb; flex: 1; }
+    .ac-foot { display: flex; justify-content: space-between; align-items: center; padding-top: 10px; border-top: 1px solid rgba(39, 49, 73, 0.7); font: 500 11.5px/1 var(--mono); color: #8c98b5; }
+    .ac-foot b { color: var(--cyan); font-weight: 500; }
+    .atlas-empty { margin-top: 18px; color: var(--amber); font: 500 14px/1.4 var(--mono); }
+
+    .focus-split { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; margin-top: 24px; }
+    .focus-col { padding: 24px; border: 1px solid #2d3a55; border-radius: 12px; background: #0e192d; display: flex; flex-direction: column; }
+    .focus-a { border-top: 3px solid var(--cyan); }
+    .focus-b { border-top: 3px solid var(--amber); }
+    .focus-badge { font: 500 10.5px/1.2 var(--mono); letter-spacing: 0.1em; color: #8c98b5; margin-bottom: 10px; }
+    .focus-a .focus-badge { color: var(--cyan); }
+    .focus-b .focus-badge { color: var(--amber); }
+    .focus-col h3 { margin: 0 0 16px !important; font-size: 21px !important; }
+    .focus-col ol { list-style: decimal; padding-left: 20px; margin: 0; color: #bfc8de; font-size: 14.5px; line-height: 1.55; flex: 1; }
+    .focus-col li { margin: 11px 0; }
+    .adv-card-cta {
+      display: inline-block; margin-top: 20px; padding: 12px 14px; border-radius: 8px;
+      text-decoration: none !important; background: rgba(255, 183, 131, 0.14);
+      border: 1px solid rgba(255, 183, 131, 0.45); color: var(--amber) !important;
+      font: 600 13.5px/1.3 var(--body); text-align: center;
+    }
+    .adv-card-cta:hover { background: rgba(255, 183, 131, 0.22); }
+
+    .attr-note { padding: 16px 18px; border-radius: 9px; border: 1px solid #2b3852; background: #0e192d; font-size: 14.5px; }
+    .source-list { list-style: disc; padding-left: 20px; color: #b2bcd3; font-size: 14.5px; line-height: 1.65; }
+    .source-list li { margin: 6px 0; }
+
+    .closing {
+      border-top: 1px solid var(--line); padding: 86px clamp(22px, 5vw, 72px); text-align: center;
+      background: radial-gradient(circle at 50% 0, rgba(128, 131, 255, 0.14), transparent 55%);
+    }
+    .closing > span { font: 500 11px/1 var(--mono); letter-spacing: 0.14em; text-transform: uppercase; color: var(--violet); }
+    .closing h2 { font: 600 clamp(30px, 4.4vw, 50px)/1.1 var(--serif); letter-spacing: -0.03em; max-width: 780px; margin: 18px auto; }
+    .closing p { max-width: 600px; margin: 0 auto 30px; color: var(--muted); }
+    .closing-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; }
+
+    @media (max-width: 1060px) {
+      .hero-inner { grid-template-columns: 1fr; gap: 40px; }
+      .page-grid { grid-template-columns: 1fr; padding-top: 56px; }
+      .toc { display: none; }
+      .article-body { grid-column: 1; }
+      .signal-strip { grid-template-columns: 1fr; }
+      .signal-strip > div + div { border-left: 0; border-top: 1px solid var(--line); padding-left: 0; }
+      .stat-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+    @media (max-width: 720px) {
+      .ye26 { font-size: 16px; }
+      .atlas-grid, .focus-split, .stat-grid { grid-template-columns: 1fr; }
+      .article-body h2 { font-size: 28px; margin-top: 58px; }
+    }
+  }
+</style>

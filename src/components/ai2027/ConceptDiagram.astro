@@ -1,0 +1,268 @@
+---
+import type { DiagramSpec } from '../../data/ai2027/types';
+
+interface Props {
+  spec: DiagramSpec;
+}
+
+const { spec } = Astro.props;
+---
+
+<figure class="cd-figure" aria-label={spec.title}>
+  <div class="cd-head">
+    <span class="cd-fig">{spec.figureNumber}</span>
+    <div class="cd-titles">
+      <strong>{spec.title}</strong>
+      <small>{spec.subtitle}</small>
+    </div>
+  </div>
+
+  <div class="cd-canvas">
+    <div class="cd-stages">
+      {spec.stages.map((stage, sIdx) => (
+        <div class="cd-stage-wrap">
+          {sIdx > 0 && <div class="cd-connector" aria-hidden="true">↓</div>}
+          <div class="cd-stage">
+            {stage.label && <div class="cd-stage-label">{stage.label}</div>}
+            <div class={`cd-nodes cd-layout-${stage.layout ?? 'stack'}`}>
+              {stage.nodes.map((node) => (
+                <div class={`cd-node cd-tone-${node.tone ?? 'default'}`}>
+                  <span class="cd-node-tag">{node.tag}</span>
+                  <strong>{node.title}</strong>
+                  <p>{node.detail}</p>
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+      ))}
+    </div>
+
+    {spec.feedbackLoop && (
+      <div class="cd-loop">
+        <span class="cd-loop-badge">LOOP / INVARIANT</span>
+        <p>{spec.feedbackLoop}</p>
+      </div>
+    )}
+
+    {spec.metrics && spec.metrics.length > 0 && (
+      <div class="cd-metrics">
+        {spec.metrics.map((m) => (
+          <div class={`cd-metric cd-m-${m.tone ?? 'default'}`}>
+            <small>{m.label}</small>
+            <b>{m.value}</b>
+          </div>
+        ))}
+      </div>
+    )}
+  </div>
+
+  <figcaption class="cd-caption">{spec.caption}</figcaption>
+</figure>
+
+<style>
+  .cd-figure {
+    margin: 44px 0 54px;
+    border: 1px solid #273149;
+    background: #0b1527;
+    border-radius: 14px;
+    overflow: hidden;
+    font-family: "Geist", ui-sans-serif, system-ui, sans-serif;
+  }
+  .cd-head {
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+    padding: 18px 22px;
+    border-bottom: 1px solid #273149;
+    background: linear-gradient(135deg, rgba(124, 128, 255, 0.08), rgba(134, 210, 255, 0.03));
+  }
+  .cd-fig {
+    flex-shrink: 0;
+    font: 600 11px/1 "DM Mono", monospace;
+    letter-spacing: 0.12em;
+    color: #090f20;
+    background: #a9abff;
+    padding: 6px 9px;
+    border-radius: 5px;
+    margin-top: 2px;
+  }
+  .cd-titles {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    min-width: 0;
+  }
+  .cd-titles strong {
+    font: 600 15px/1.3 "Hanken Grotesk", sans-serif;
+    color: #edf1ff;
+  }
+  .cd-titles small {
+    font: 400 13px/1.45 "Geist", sans-serif;
+    color: #96a2bd;
+  }
+  .cd-canvas {
+    padding: 22px;
+    background-image:
+      linear-gradient(rgba(160, 170, 200, 0.04) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(160, 170, 200, 0.04) 1px, transparent 1px);
+    background-size: 28px 28px;
+  }
+  .cd-stages {
+    display: flex;
+    flex-direction: column;
+  }
+  .cd-connector {
+    text-align: center;
+    color: #7c80ff;
+    font: 600 15px/1 "DM Mono", monospace;
+    padding: 8px 0;
+  }
+  .cd-stage {
+    border: 1px dashed #2e3b57;
+    border-radius: 10px;
+    padding: 14px;
+    background: rgba(13, 23, 41, 0.72);
+  }
+  .cd-stage-label {
+    font: 500 11px/1 "DM Mono", monospace;
+    letter-spacing: 0.11em;
+    text-transform: uppercase;
+    color: #8f9bb6;
+    margin-bottom: 12px;
+  }
+  .cd-nodes {
+    display: grid;
+    gap: 10px;
+  }
+  .cd-layout-stack {
+    grid-template-columns: 1fr;
+  }
+  .cd-layout-row {
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  }
+  .cd-layout-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .cd-node {
+    border: 1px solid #303d5a;
+    border-radius: 8px;
+    background: #111d31;
+    padding: 12px 14px;
+    min-width: 0;
+  }
+  .cd-node-tag {
+    display: inline-block;
+    font: 500 10px/1 "DM Mono", monospace;
+    letter-spacing: 0.1em;
+    color: #8a97b2;
+    margin-bottom: 7px;
+  }
+  .cd-node strong {
+    display: block;
+    font: 600 14px/1.3 "Hanken Grotesk", sans-serif;
+    color: #eef2ff;
+    margin-bottom: 4px;
+  }
+  .cd-node p {
+    margin: 0 !important;
+    font: 400 12px/1.45 "Geist", sans-serif !important;
+    color: #9ba7c2 !important;
+  }
+  .cd-tone-primary {
+    border-color: rgba(169, 171, 255, 0.55);
+    background: linear-gradient(135deg, rgba(124, 128, 255, 0.16), #111d31);
+  }
+  .cd-tone-primary .cd-node-tag { color: #c7c9ff; }
+  .cd-tone-accent {
+    border-color: rgba(134, 210, 255, 0.5);
+    background: linear-gradient(135deg, rgba(134, 210, 255, 0.12), #111d31);
+  }
+  .cd-tone-accent .cd-node-tag { color: #86d2ff; }
+  .cd-tone-success {
+    border-color: rgba(141, 223, 199, 0.52);
+    background: linear-gradient(135deg, rgba(141, 223, 199, 0.12), #111d31);
+  }
+  .cd-tone-success .cd-node-tag { color: #8ddfc7; }
+  .cd-tone-warn {
+    border-color: rgba(255, 183, 131, 0.52);
+    background: linear-gradient(135deg, rgba(255, 183, 131, 0.11), #111d31);
+  }
+  .cd-tone-warn .cd-node-tag { color: #ffb783; }
+  .cd-tone-danger {
+    border-color: rgba(255, 158, 158, 0.5);
+    background: linear-gradient(135deg, rgba(255, 158, 158, 0.11), #111d31);
+  }
+  .cd-tone-danger .cd-node-tag { color: #ff9e9e; }
+
+  .cd-loop {
+    margin-top: 14px;
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    padding: 12px 14px;
+    border: 1px solid rgba(134, 210, 255, 0.34);
+    border-left: 3px solid #86d2ff;
+    border-radius: 8px;
+    background: rgba(15, 29, 52, 0.9);
+  }
+  .cd-loop-badge {
+    flex-shrink: 0;
+    font: 600 10px/1.2 "DM Mono", monospace;
+    letter-spacing: 0.08em;
+    color: #86d2ff;
+    padding: 3px 6px;
+    border-radius: 4px;
+    background: rgba(134, 210, 255, 0.12);
+  }
+  .cd-loop p {
+    margin: 0 !important;
+    font: 400 13px/1.45 "Geist", sans-serif !important;
+    color: #c5d0e8 !important;
+  }
+
+  .cd-metrics {
+    margin-top: 14px;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 10px;
+  }
+  .cd-metric {
+    padding: 10px 12px;
+    border-radius: 8px;
+    border: 1px solid #2b3852;
+    background: #0e192d;
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+  }
+  .cd-metric small {
+    font: 500 10px/1.2 "DM Mono", monospace;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: #8290ab;
+  }
+  .cd-metric b {
+    font: 600 12.5px/1.3 "DM Mono", monospace;
+    color: #e8edff;
+  }
+  .cd-m-accent b { color: #86d2ff; }
+  .cd-m-success b { color: #8ddfc7; }
+  .cd-m-warn b { color: #ffb783; }
+  .cd-m-danger b { color: #ff9e9e; }
+
+  .cd-caption {
+    padding: 14px 22px 16px;
+    border-top: 1px solid #273149;
+    font: 400 13.5px/1.55 "Geist", sans-serif;
+    color: #96a2bd;
+    background: #091222;
+  }
+
+  @media (max-width: 720px) {
+    .cd-canvas { padding: 14px; }
+    .cd-layout-grid,
+    .cd-metrics { grid-template-columns: 1fr; }
+    .cd-loop { flex-direction: column; gap: 6px; }
+  }
+</style>
