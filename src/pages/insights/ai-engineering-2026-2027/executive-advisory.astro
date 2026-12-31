@@ -1,5 +1,7 @@
 ---
 import Layout from '../../../layouts/Layout.astro';
+import GuideLink from '../../../components/ai2027/GuideLink.astro';
+import { splitNumberedLabel } from '../../../data/ai2027/format-guide-label';
 import { CALENDLY_URL } from '../../../consts';
 
 const pageTitle = '2027 Executive & Architecture Advisory Playbook · Latentsig AI';
@@ -282,9 +284,10 @@ const diagnosticRows = [
                 <h3>{row.signal}</h3>
                 <p><strong>Likely root cause:</strong> {row.rootCause}</p>
                 <div class="diag-links">
-                  {row.guides.map((g) => (
-                    <a href={g.href}>{g.label} →</a>
-                  ))}
+                  {row.guides.map((g) => {
+                    const parsed = splitNumberedLabel(g.label);
+                    return <GuideLink href={g.href} label={parsed.text} num={parsed.num} suffix="→" />;
+                  })}
                 </div>
               </div>
             ))}

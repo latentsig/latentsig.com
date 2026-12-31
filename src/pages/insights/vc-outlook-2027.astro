@@ -1,5 +1,6 @@
 ---
 import Layout from '../../layouts/Layout.astro';
+import GuideLink from '../../components/ai2027/GuideLink.astro';
 import { CALENDLY_URL } from '../../consts';
 
 const pageTitle = 'Where Smart Capital Is Betting for 2027: YC, Elad Gil, Sequoia, a16z, Bessemer & Coatue · Latentsig AI';
@@ -131,12 +132,12 @@ const advisoryHref = '/insights/ai-engineering-2026-2027/executive-advisory/';
             Nobody sees early-stage builder behavior faster than Y Combinator. Under Garry Tan, YC's recent <a href="https://www.ycombinator.com/requests-for-startups" target="_blank" rel="noopener noreferrer">Requests for Startups (RFS)</a> and partner dispatches push one unmistakable idea: the default software customer is shifting from a human clicking menus to an agent executing a job.
           </p>
           <p>
-            Tan has been blunt about his own habits, publicly describing roughly $100,000 to $200,000 a year in personal token spend ("tokenmaxxing") to run high-context agents across his emails, notes, and code. The practical takeaway is simpler than the dollar headline: once an agent succeeds at a repeatable workflow, you "skillify" it into a reusable Markdown playbook that acts like a portable digital procedure. That matches our engineering breakdown of <a href={`${hubHref}agent-skills-skill-md/`}>#16 Agent Skills (SKILL.md)</a>.
+            Tan has been blunt about his own habits, publicly describing roughly $100,000 to $200,000 a year in personal token spend ("tokenmaxxing") to run high-context agents across his emails, notes, and code. The practical takeaway is simpler than the dollar headline: once an agent succeeds at a repeatable workflow, you "skillify" it into a reusable Markdown playbook that acts like a portable digital procedure. That matches our engineering breakdown of <GuideLink slug="agent-skills-skill-md" />.
           </p>
           <ul>
             <li><strong>The "Company Brain":</strong> Highlighted by YC partners including Tom Blomfield, startups are pulling scattered internal context (Slack, wikis, emails, warehouses) into a structured, living skills layer that lets autonomous agents act with institutional knowledge rather than guessing.</li>
-            <li><strong>Software built for agents:</strong> YC explicitly calls for infrastructure whose primary user is another agent: machine-readable docs, specialized inference chips, payment rails, and network-layer least-privilege access controls. See <a href={`${hubHref}agent-sandboxes/`}>#07 Agent Sandboxes</a>.</li>
-            <li><strong>Tiny teams eclipsing SaaS:</strong> Vertical AI agents sell finished work instead of another seat dashboard, letting solo founders or five-person teams ship output that previously required 30-person engineering and ops orgs. See <a href={`${hubHref}software-factories/`}>#12 Software Factories</a>.</li>
+            <li><strong>Software built for agents:</strong> YC explicitly calls for infrastructure whose primary user is another agent: machine-readable docs, specialized inference chips, payment rails, and network-layer least-privilege access controls. See <GuideLink slug="agent-sandboxes" />.</li>
+            <li><strong>Tiny teams eclipsing SaaS:</strong> Vertical AI agents sell finished work instead of another seat dashboard, letting solo founders or five-person teams ship output that previously required 30-person engineering and ops orgs. See <GuideLink slug="software-factories" label="Software Factories" />.</li>
           </ul>
         </section>
 
@@ -152,7 +153,7 @@ const advisoryHref = '/insights/ai-engineering-2026-2027/executive-advisory/';
             Where Gil's thesis gets especially sharp is how to monetize that gap: <strong>AI-enabled rollups</strong>. Traditional private equity buys fragmented services firms and tries to squeeze 3 percent out of back-office admin. An AI-enabled rollup buys mature, people-heavy businesses in accounting, tax, legal services, compliance, or BPOs, re-engineers the drafting, reading, and data-entry pipeline with agents while keeping licensed experts on final sign-off, expands margins aggressively, and uses the resulting cash flow to acquire the next firm.
           </p>
           <p>
-            Gil also flags two sobering realities for 2027. First, early "soup" markets are crystallizing rapidly around clear vertical leaders (legal, tax/accounting, outbound sales agents). Second, exploding code output is colliding straight into decades of accumulated <strong>"cyber debt"</strong>, making agentic security one of the largest structural bottlenecks of the next two years. Explore the technical stack behind those themes in <a href={`${hubHref}agent-swarms/`}>#01 Agent Swarms</a>, <a href={`${hubHref}persistent-agents/`}>#02 Persistent Agents</a>, and <a href={`${hubHref}computer-use-agents/`}>#05 Computer Use Agents</a>.
+            Gil also flags two sobering realities for 2027. First, early "soup" markets are crystallizing rapidly around clear vertical leaders (legal, tax/accounting, outbound sales agents). Second, exploding code output is colliding straight into decades of accumulated <strong>"cyber debt"</strong>, making agentic security one of the largest structural bottlenecks of the next two years. Explore the technical stack behind those themes in <GuideLink slug="agent-swarms" />, <GuideLink slug="persistent-agents" />, and <GuideLink slug="computer-use-agents" label="Computer Use Agents" />.
           </p>
         </section>
 
@@ -185,7 +186,7 @@ const advisoryHref = '/insights/ai-engineering-2026-2027/executive-advisory/';
             </div>
           </div>
           <p>
-            Under the hood, Sequoia's emphasis on harnesses and long-horizon persistence maps straight to <a href={`${hubHref}harness-engineering/`}>#13 Harness Engineering</a> and <a href={`${hubHref}long-horizon-reliability/`}>#18 Long-Horizon Reliability</a>.
+            Under the hood, Sequoia's emphasis on harnesses and long-horizon persistence maps straight to <GuideLink slug="harness-engineering" /> and <GuideLink slug="long-horizon-reliability" />.
           </p>
         </section>
 
@@ -196,7 +197,7 @@ const advisoryHref = '/insights/ai-engineering-2026-2027/executive-advisory/';
           </p>
           <ul>
             <li><strong>The death of the prompt box:</strong> Reactive chat boxes give way to proactive multi-step execution and "machine-legible" software built to be read, called, and audited by agents directly.</li>
-            <li><strong>Taming data entropy:</strong> Most corporate knowledge is trapped inside messy PDFs, call recordings, Slack threads, internal logs, and screenshots. Startups building continuous pipelines to clean, structure, govern, and serve multimodal context hold a primary infrastructure chokepoint. See <a href={`${hubHref}context-engineering-compaction/`}>#19 Context Engineering &amp; Compaction</a>.</li>
+            <li><strong>Taming data entropy:</strong> Most corporate knowledge is trapped inside messy PDFs, call recordings, Slack threads, internal logs, and screenshots. Startups building continuous pipelines to clean, structure, govern, and serve multimodal context hold a primary infrastructure chokepoint. See <GuideLink slug="context-engineering-compaction" />.</li>
             <li><strong>Production voice and frontline edge loops:</strong> Low-latency voice agents are crossing from novelty demos into healthcare intake, finance operations, recruiting, and support queues, while wearable audio/vision captures physical frontline work. Compare real field data in our <a href="/insights/multilingual-voice-agent-evals/">multilingual voice agent eval guide</a> and <a href="/insights/english-kannada-stt-benchmark/">English and Kannada STT benchmark</a>.</li>
             <li><strong>AI-native defensive security:</strong> Because multi-agent workflows widen the attack surface, a16z backs autonomous defensive systems that continuously probe, red-team, and guard enterprise loops.</li>
           </ul>
@@ -223,7 +224,7 @@ const advisoryHref = '/insights/ai-engineering-2026-2027/executive-advisory/';
             In practice, pricing is settling into two realistic tiers: pure <strong>outcome-based pricing</strong> works cleanly where completion is unambiguous (resolved support tickets, processed invoices, verified leads), while messy multi-system enterprise suites adopt <strong>hybrid platform + action-credit models</strong> because auditing disputed outcomes slows down procurement.
           </p>
           <p>
-            Beyond pure software, institutional 2027 outlooks point heavily toward <strong>physical AI, robotics, and world models</strong> for spatial simulation, materials, synthetic biology, and energy R&amp;D, alongside consolidation pressure across secondary neocloud GPU providers. On the software side, the margin fixes behind every Bessemer Shooting Star sit directly in <a href={`${hubHref}model-and-token-routing/`}>#20 Model &amp; Token Routing</a>, <a href={`${hubHref}test-time-compute-scaling/`}>#08 Test-Time Compute Scaling</a>, and <a href={`${hubHref}agent-evals-trajectory-grading/`}>#09 Agent Evals &amp; Trajectory Grading</a>.
+            Beyond pure software, institutional 2027 outlooks point heavily toward <strong>physical AI, robotics, and world models</strong> for spatial simulation, materials, synthetic biology, and energy R&amp;D, alongside consolidation pressure across secondary neocloud GPU providers. On the software side, the margin fixes behind every Bessemer Shooting Star sit directly in <GuideLink slug="model-and-token-routing" />, <GuideLink slug="test-time-compute-scaling" />, and <GuideLink slug="agent-evals-trajectory-grading" />.
           </p>
         </section>
 
@@ -249,7 +250,7 @@ const advisoryHref = '/insights/ai-engineering-2026-2027/executive-advisory/';
                   <td>Reusable workflow skills and agent-native distribution</td>
                   <td>High founder leverage via heavy token spend ("tokenmaxxing")</td>
                   <td>Thin wrappers erased by next model release</td>
-                  <td><a href={`${hubHref}agent-skills-skill-md/`}>#16</a>, <a href={`${hubHref}agent-sandboxes/`}>#07</a>, <a href={`${hubHref}software-factories/`}>#12</a></td>
+                  <td><GuideLink slug="agent-skills-skill-md" label="Agent Skills" />, <GuideLink slug="agent-sandboxes" label="Sandboxes" />, <GuideLink slug="software-factories" label="Software Factories" /></td>
                 </tr>
                 <tr>
                   <td><strong>Elad Gil</strong></td>
@@ -257,7 +258,7 @@ const advisoryHref = '/insights/ai-engineering-2026-2027/executive-advisory/';
                   <td>Cash-flowing operations re-engineered with agent swarms</td>
                   <td>Expand legacy services margins and roll cash into M&amp;A</td>
                   <td>Deployment gap &amp; decades of legacy cyber debt</td>
-                  <td><a href={`${hubHref}agent-swarms/`}>#01</a>, <a href={`${hubHref}persistent-agents/`}>#02</a>, <a href={`${hubHref}computer-use-agents/`}>#05</a></td>
+                  <td><GuideLink slug="agent-swarms" label="Swarms" />, <GuideLink slug="persistent-agents" label="Persistent" />, <GuideLink slug="computer-use-agents" label="CUA" /></td>
                 </tr>
                 <tr>
                   <td><strong>Sequoia</strong></td>
@@ -265,7 +266,7 @@ const advisoryHref = '/insights/ai-engineering-2026-2027/executive-advisory/';
                   <td>MAD: customer-back moats, delegation UX, diffusion speed</td>
                   <td>Pricing completed cognitive work, not human seat counts</td>
                   <td>Point-and-click UX bolted around a chat box</td>
-                  <td><a href={`${hubHref}harness-engineering/`}>#13</a>, <a href={`${hubHref}long-horizon-reliability/`}>#18</a></td>
+                  <td><GuideLink slug="harness-engineering" label="Harnesses" />, <GuideLink slug="long-horizon-reliability" label="Long-Horizon" /></td>
                 </tr>
                 <tr>
                   <td><strong>a16z</strong></td>
@@ -273,7 +274,7 @@ const advisoryHref = '/insights/ai-engineering-2026-2027/executive-advisory/';
                   <td>Taming messy data entropy + defensive agent security</td>
                   <td>Production reliability in regulated ops (health, finance)</td>
                   <td>Unstructured data chaos and adversarial agent attacks</td>
-                  <td><a href={`${hubHref}context-engineering-compaction/`}>#19</a>, <a href="/insights/multilingual-voice-agent-evals/">Voice Evals</a></td>
+                  <td><GuideLink slug="context-engineering-compaction" label="Context" />, <a href="/insights/multilingual-voice-agent-evals/">Voice Evals</a></td>
                 </tr>
                 <tr>
                   <td><strong>Bessemer</strong></td>
@@ -281,7 +282,7 @@ const advisoryHref = '/insights/ai-engineering-2026-2027/executive-advisory/';
                   <td>Caching, routing, SLMs, and deep workflow stickiness</td>
                   <td>Supernovas (~25% GM) vs Shooting Stars (~60% GM)</td>
                   <td>Compute ceiling eroding SaaS-style unit economics</td>
-                  <td><a href={`${hubHref}model-and-token-routing/`}>#20</a>, <a href={`${hubHref}test-time-compute-scaling/`}>#08</a></td>
+                  <td><GuideLink slug="model-and-token-routing" label="Routing" />, <GuideLink slug="test-time-compute-scaling" label="Test-Time Compute" /></td>
                 </tr>
                 <tr>
                   <td><strong>Coatue &amp; Enterprise Peers</strong></td>
@@ -289,7 +290,7 @@ const advisoryHref = '/insights/ai-engineering-2026-2027/executive-advisory/';
                   <td>Verified outcomes tied to core ERP / operational graphs</td>
                   <td>Sustained 70% to 100%+ growth + rising gross margins</td>
                   <td>Contract disputes on outcome pricing &amp; capex strain</td>
-                  <td><a href={`${hubHref}agent-evals-trajectory-grading/`}>#09</a>, <a href={`${hubHref}formal-verification-lean4-tla-z3/`}>#03</a></td>
+                  <td><GuideLink slug="agent-evals-trajectory-grading" label="Evals" />, <GuideLink slug="formal-verification-lean4-tla-z3" label="Formal Verification" /></td>
                 </tr>
               </tbody>
             </table>

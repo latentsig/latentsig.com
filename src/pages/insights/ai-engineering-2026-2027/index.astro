@@ -1,5 +1,6 @@
 ---
 import Layout from '../../../layouts/Layout.astro';
+import GuideLink from '../../../components/ai2027/GuideLink.astro';
 import {
   CLUSTERS,
   CLUSTER_ORDER,
@@ -8,7 +9,7 @@ import {
 } from '../../../data/ai2027/index';
 
 const pageTitle = '2026 Was the Year AI Grew a Skeleton (And Where to Focus in 2027) · Latentsig AI';
-const description = 'A plain-English year-end essay on how AI moved from clever chat demos to real software factories, with 20 self-contained engineering guides and a 2027 executive advisory playbook.';
+const description = 'An essay on what flipped in AI engineering in 2026, when generating code became cheaper than checking it, with 20 standalone engineering guides and a 2027 playbook for leaders.';
 const hubHref = '/insights/ai-engineering-2026-2027/';
 const advisoryHref = '/insights/ai-engineering-2026-2027/executive-advisory/';
 ---
@@ -30,7 +31,7 @@ const advisoryHref = '/insights/ai-engineering-2026-2027/executive-advisory/';
           </div>
           <h1>2026 Was the Year AI Grew a Skeleton <em>(And Where to Focus in 2027)</em></h1>
           <p class="hero-sub">
-            Smart models stopped being the scarce ingredient. Scaffolding, proofs, unit economics, and security fences took over. Here is the whole shift in plain English, 20 self-contained technical guides for builders, and a strategy playbook for leaders allocating 2027 budgets.
+            Smart models stopped being the hard part. Once generating code and running multi-step work got cheap, checking the output, containing mistakes, and paying the token bill took over. Here is why that happened, 20 standalone guides for builders, and a playbook for anyone setting 2027 budgets.
           </p>
           <div class="hero-actions">
             <a href="#atlas" class="btn-primary">Browse all 20 guides ↓</a>
@@ -38,9 +39,6 @@ const advisoryHref = '/insights/ai-engineering-2026-2027/executive-advisory/';
             <a href="/insights/vc-outlook-2027/" class="btn-secondary">VC &amp; Funder Outlook →</a>
             <a href="/insights/ai-podcasts-2026/" class="btn-secondary">2026 Podcast Canon →</a>
           </div>
-          <p class="hero-credit">
-            The 20-concept backbone builds on <a href="https://x.com/Av1dlive/status/2136905265006141468" target="_blank" rel="noopener noreferrer">@Av1dlive's year-end field map</a>, expanded with deep research, primary papers, failure modes, and executive strategy by Latentsig AI.
-          </p>
         </div>
 
         <aside class="hero-map" aria-label="Field Report Architecture">
@@ -74,18 +72,18 @@ const advisoryHref = '/insights/ai-engineering-2026-2027/executive-advisory/';
     <section class="signal-strip" aria-label="Three lenses shaping this report">
       <div>
         <span>01</span>
-        <strong>First principles: taste beat typing.</strong>
-        <small>When writing boilerplate drops near zero cost, knowing what to build and specifying exact invariants becomes the real leverage.</small>
+        <strong>Generation got cheaper than checking.</strong>
+        <small>When typing out boilerplate costs almost nothing, writing clear specs and knowing whether the output is right become the real bottleneck.</small>
       </div>
       <div>
         <span>02</span>
-        <strong>Unit economics: refrigeration vs Coca-Cola.</strong>
-        <small>Foundation models are turning into cheap utility cooling. Durable margins accrue to workflows measured by cost per solved task.</small>
+        <strong>Models are turning into refrigeration.</strong>
+        <small>Cheap weights behave like commodity cooling. Lasting margins go to teams that own distribution and verified workflow loops.</small>
       </div>
       <div>
         <span>03</span>
-        <strong>Enterprise reality: speed breaks point tools.</strong>
-        <small>Autonomous agents running at machine speed punish scattered scripts. Platforms, microVM sandboxes, and non-human identity decide who survives.</small>
+        <strong>Speed magnifies sloppy ops.</strong>
+        <small>Agents fail at machine speed across every API they can reach. Sandboxes, scoped identities, and shared platforms keep small mistakes small.</small>
       </div>
     </section>
 
@@ -109,49 +107,52 @@ const advisoryHref = '/insights/ai-engineering-2026-2027/executive-advisory/';
         <section id="what-changed">
           <h2>What actually changed in 2026</h2>
           <p class="lead">
-            A funny thing happens whenever a new technology becomes cheap enough to take seriously. In the first phase, everyone stares at the miracle engine. In the second phase, engineers quietly realize the engine is the easy part, and spend the whole year building brakes, guardrails, gauges, and assembly lines around it.
+            For the first fifty years of software engineering, writing code was slow enough that checking it happened almost for free. If you had to type out a function by hand, wait for it to compile, and trace through edge cases, you usually understood what you built by the time it worked.
           </p>
           <p>
-            That is what happened to AI in 2026. If 2024 was about teaching models to talk and 2025 was about giving them tools, 2026 was the year AI grew a skeleton. People stopped asking whether a model could pass a clever parlor-trick prompt and started asking a much more boring, much more profitable question: can this thing finish a four-hour job on Tuesday night without corrupting our database or spending $400 on retries?
+            In 2026, that finally broke. Generating code and running multi-step workflows became dramatically cheaper than verifying whether the result is right.
           </p>
           <p>
-            You can see that shift clearly in the benchmark numbers. On METR's task-completion horizon study, frontier models roughly doubled the human-calibrated length of tasks they could solve with 50 percent success every seven months between 2019 and 2025. Follow-up evaluations across 2024 to 2026 showed that doubling time tightening toward roughly 3.5 to 4 months. At the same time, old static coding benchmarks ran out of headroom: SWE-bench Verified climbed into the 96 to 97 percent range among top setups, while harder contamination-resistant suites like SWE-bench Pro held near 60 percent, and OSWorld 2.0 multi-app desktop workflows dropped leading rollouts into the 72 to 82 percent range.
+            That single flip explains most of what happened to AI engineering this year. Early on, people spent all their energy staring at the engine and testing clever prompts. By mid-2026, engineers ran into a much plainer question: can an agent finish a four-hour job on Tuesday night without corrupting our database or spending $400 retrying the same bug? Once you ask that question, raw intelligence stops looking like the main problem. You spend your week building fences, checks, and state machines around the model. That is what it felt like for AI to grow a skeleton.
           </p>
           <p>
-            Notice what that gap is telling us. A raw smart model can look invincible on a clean demo and still fall apart when handed a messy real repository, an unexpected popup, or a 40-step workflow where a tiny 2 percent error per step compounds exponentially. Remember the brutal math: 0.98 raised to the 50th power is 0.36. Without structure around the model, smart mistakes just happen faster.
+            You can see the exact same split in the benchmarks. On <a href="https://metr.org/blog/2026-01-29-time-horizon-1-1/" target="_blank" rel="noopener noreferrer">METR's task-completion horizon study</a>, the length of software tasks frontier models could finish with 50 percent success roughly doubled every seven months between 2019 and 2025. In follow-up tracking across 2023 to 2026, that doubling time tightened to roughly 3.5 to 4 months. At the same time, older static benchmarks ran out of room. SWE-bench Verified climbed into the 95 to 97 percent range among top setups. Harder, contamination-resistant SWE-bench Pro held around 61.5 percent on <a href="https://labs.scale.com/leaderboard/swe_bench_pro_public" target="_blank" rel="noopener noreferrer">Scale AI's standardized public harness</a>, even while vendor-tuned, multi-trial runs reported numbers above 80 percent. Desktop benchmarks split the same way: on OSWorld-Verified (369 tasks, human baseline 72.36 percent), leading agents reached around 85 to 86 percent, whereas on OSWorld 2.0 (longer multi-app workflows with a median 1.6-hour human time), strict binary completion fell near 44 percent even when partial-credit scores pushed into the upper 80s.
           </p>
           <p>
-            Small teams got the memo first. Stripping away scutwork (boilerplate, repetitive test harnesses, brittle glue code) stopped being a dream and became Tuesday afternoon. What separated the teams shipping real products from the teams drowning in half-finished prototypes was simple: clear thinking, crisp writing, and boring engineering discipline wrapped around every model call.
+            Look at what the gap between clean tasks and messy real ones is telling us. A model can ace a tidy one-shot test and still stall halfway through a 50-step job in a real codebase. Small errors compound fast: 0.98 raised to the 50th power is 0.36. When you wrap a fast model in zero structure, it mostly produces confident mistakes faster.
+          </p>
+          <p>
+            Small teams figured this out first because they felt the pain directly. Once boilerplate and glue code became nearly free, the scarce thing left in the room was clear thinking: knowing what should exist, writing down what done looks like, and building mechanical checks that catch the model before a customer does.
           </p>
         </section>
 
         <section id="refrigeration">
           <h2>Follow the money: refrigeration vs Coca-Cola</h2>
           <p>
-            Zoom out and look at where the cash actually goes. Think about refrigeration. When industrial cooling got reliable and cheap, you could certainly invest in the compressor makers, though capital intensity was brutal and prices kept dropping. The absurdly durable, high-margin empires were built by companies like Coca-Cola that used cheap refrigeration as an input to own distribution, habit, and brand.
+            If generation is cheap, where does the money go? Think about refrigeration. When industrial cooling got reliable and cheap, you could certainly invest in compressor makers, though capital costs were brutal and prices kept dropping. The absurdly durable businesses were companies like Coca-Cola, which treated cheap cooling as an input and built their moat around distribution, habit, and brand.
           </p>
           <p>
-            Frontier language models are becoming refrigeration. Every six months, weights get stronger, open-weight models catch up closer to closed leaders, and price-per-million-tokens drops another notch. That is wonderful news if you are building on top of them, and a sobering reality check if your product is just a thin prompt skin sitting on somebody else's API.
+            Frontier models are starting to look a lot like refrigeration. Every few months, weights get stronger, open-weight models narrow the gap with closed ones, and the price per million tokens drops again. If you build on top of models, that is great news. If your product is a thin prompt layer sitting on someone else's API, it is a warning. Plenty of "AI-native" apps right now are still selling ice blocks instead of Coca-Cola: they resell raw model output without owning a distribution channel or a proprietary feedback loop that gets smarter from verified usage.
           </p>
           <p>
-            Yet enterprise AI budgets still blew up in 2026 for a completely avoidable reason: <strong>token maxing</strong>. Teams hooked autonomous loops and maxed-out reasoning models directly onto routine tasks. A workflow that looked cheap in a single-turn demo quietly burned through an annual API budget in six weeks because every agent loop re-read massive files, spawned unbudgeted sub-workers, or asked a neurosurgeon-priced frontier model to parse a simple JSON ticket.
+            Even with cheaper tokens, enterprise AI bills blew up in 2026 for a completely avoidable reason: <strong>token maxing</strong>. Teams plugged autonomous loops and top-tier reasoning models straight into ordinary workflows. A setup that looked cheap in a single-turn demo burned through an annual API budget in six weeks because every loop re-read giant files, spawned uncapped sub-workers, or asked a frontier reasoning model to parse a routine JSON ticket.
           </p>
 
           <div class="stat-grid" aria-label="2026 unit economics reality check">
             <div>
               <small>METR TIME HORIZON</small>
               <strong>~3.5 to 4 mo</strong>
-              <span>Recent doubling pace on software tasks (down from ~7 mo baseline)</span>
+              <span>Post-2023 doubling pace on 50%-success software tasks (down from ~7 mo baseline)</span>
             </div>
             <div>
               <small>PASS^K REALITY</small>
               <strong>0.75^4 = 31.6%</strong>
-              <span>Why a 75% single-run demo fails most multi-run user journeys</span>
+              <span>Why a 75% single-run demo fails most four-step user journeys</span>
             </div>
             <div>
               <small>BENCHMARK GAP</small>
-              <strong>96% vs ~60%</strong>
-              <span>SWE-bench Verified saturation vs SWE-bench Pro real repos</span>
+              <strong>~96% vs ~61.5%</strong>
+              <span>SWE-bench Verified vs Pro on Scale's standardized public harness</span>
             </div>
             <div>
               <small>PRICE SPREAD</small>
@@ -161,33 +162,33 @@ const advisoryHref = '/insights/ai-engineering-2026-2027/executive-advisory/';
           </div>
 
           <p>
-            The scoreboard that actually decides gross margin in 2027 is simple: <strong>cost per verified successful task</strong>. Never cost per token. A cheap model that retries six times and fails half the time costs more than a frontier model that nails it on try one. Conversely, paying frontier prices for 70 percent of your repetitive extraction and routing calls is lighting gross margin on fire. The winners pair prefix caching, small calibrated models, and difficulty-based routing with real verification so they pay top dollar only for the hard 15 to 20 percent of decisions that actually require judgment.
+            The number that actually governs gross margin heading into 2027 is <strong>cost per verified successful task</strong>, never cost per token. A cheap model that retries six times and fails half the time costs more than a frontier model that finishes on try one. At the same time, paying frontier rates for every routine extraction and routing call burns margin for no reason. In typical production workloads, pairing prompt caching (often 75 to 90 percent off cached input reads on major APIs), small calibrated models, and difficulty-based routing lets teams save frontier spend for the minority of calls that genuinely need hard judgment.
           </p>
         </section>
 
         <section id="enterprise-reality">
           <h2>Why enterprise reality hits differently</h2>
           <p>
-            Now step inside a real bank, hospital, airline, or Fortune 500 security team. A founder can ship a weekend prototype and celebrate 90 percent accuracy. A CISO or operations chief wakes up in a cold sweat thinking about the other 10 percent, because autonomous agents do not fail gently: they fail at machine speed across every API they can touch.
+            Inside a bank, hospital, airline, or large security team, the math changes immediately. A founder shipping a weekend demo can celebrate 90 percent accuracy. A CISO spends the next meeting worrying about the other 10 percent, because autonomous agents fail at machine speed across every system they have credentials to touch.
           </p>
           <p>
-            Look at the security reality Nikesh Arora and enterprise defenders have been hammering on all year. First, fragmentation is lethal. Bolting 14 disconnected point-tool agents onto legacy systems creates blind cracks nobody owns, where credentials sprawl and logs never connect. Consolidating onto unified platforms with strict boundaries ("platformization") matters twice as much when software can act on its own.
+            Palo Alto Networks CEO Nikesh Arora kept hitting three points on this all year, and they hold up well outside cybersecurity too. First, fragmentation hurts much more when software can act on its own. Bolting 14 disconnected point-tool agents onto legacy systems leaves seams nobody owns, with scattered credentials and disconnected logs. Consolidating onto a single governed platform ("platformization") stops being a buzzword when agents can trigger real state changes.
           </p>
           <p>
-            Second, defense now runs against "Dark AI". Attackers automate reconnaissance, phishing, and multi-step exploitation at machine speed too. You cannot defend machine-speed threats with a spreadsheet review every Thursday; you need "Customer Zero" discipline, running your own automated verification, continuous red-teaming, and scoped sandboxes before trusting an agent with customer data.
+            Second, attackers have the same tools. With "Dark AI," reconnaissance, phishing, and multi-step exploitation run at machine speed too. A weekly spreadsheet review cannot keep up with that. Defenders need "Customer Zero" discipline: run automated checks, continuous red-teaming, and isolated sandboxes on your own systems first before putting customer data inside the loop.
           </p>
           <p>
-            Third, every autonomous agent is a non-human identity. It needs its own least-privilege scope, hardware-isolated microVM sandbox, egress allowlist, idempotency key, and immutable audit trail. Treat an agent the way a sharp CFO treats a new corporate card: give it a real job, cap its daily limit, require a receipt for every transaction, and lock out the vault until it proves itself over months.
+            Third, every autonomous agent is a non-human identity. Give it least-privilege scope, a hardware-isolated microVM sandbox, an egress allowlist, an idempotency key, and an immutable audit log. Treating an agent like a new corporate credit card is the simplest mental model I know: give it a real job, cap the daily limit, require a receipt for every transaction, and keep the vault locked until it earns trust over time.
           </p>
         </section>
 
         <section id="four-acts">
           <h2>The 20 concepts every builder should know before 2027</h2>
           <p>
-            Late this month, builder <a href="https://x.com/Av1dlive/status/2136905265006141468" target="_blank" rel="noopener noreferrer">@Av1dlive</a> posted a crisp 20-card map of the AI engineering concepts worth learning before 2027. What struck us immediately is that those 20 ideas are not random buzzwords. Put them in the right order and they form one complete machine: the skeleton of production AI.
+            Pulling together the papers, benchmarks, and postmortems that mattered most in 2026 leaves about twenty engineering ideas worth knowing cold before 2027. At first glance they look like twenty separate topics. Put them in order, though, and they are all responses to the same inversion we started with: generation got cheap, so you need runtime fences, control flow, proof, and cost control.
           </p>
           <p>
-            Below is the human-language walkthrough across four acts. Every concept links straight to a self-contained guide with an architecture diagram, real code or contract templates, three production failure modes, a pre-ship checklist, and primary papers.
+            Here is how the pieces fit together across four acts. Each link opens a standalone guide with a diagram, sample contracts, three production failure modes, a pre-ship checklist, and primary papers.
           </p>
 
           <div class="act-block act-violet" id="act-runtime">
@@ -196,10 +197,10 @@ const advisoryHref = '/insights/ai-engineering-2026-2027/executive-advisory/';
               <h3>Giving agents hands, schedules, and fences</h3>
             </div>
             <p>
-              Before an agent can be useful, it needs to run somewhere safe and handle work that lasts longer than one browser tab. When a job splits cleanly into independent pieces (auditing 12 files, searching 6 sources), <a href={`${hubHref}agent-swarms/`}>01 Agent Swarms</a> fan work out across parallel workers coordinated by a strict shared task board, then arbitrate conflicts before merging. When work stretches across hours or waits on webhooks and human approvals, <a href={`${hubHref}persistent-agents/`}>02 Persistent Agents</a> move state out of fragile RAM into durable checkpoints with idempotency keys so a crash never double-charges a customer.
+              First, an agent needs somewhere safe to run and a way to survive work that lasts longer than a single browser tab. When a job splits into independent pieces (auditing 12 files, researching 6 sources), <GuideLink slug="agent-swarms" /> fan work out across parallel workers on a shared task board, then resolve conflicts before merging. When a job stretches over hours or waits on webhooks and human approvals, <GuideLink slug="persistent-agents" /> move state out of fragile memory into durable checkpoints with idempotency keys so a crash never double-charges a customer.
             </p>
             <p>
-              When no API exists behind a legacy ERP or portal, <a href={`${hubHref}computer-use-agents/`}>05 Computer Use Agents (CUA)</a> read pixels and accessibility trees to operate the screen directly, always checking whether the screen actually changed before clicking again. Across laptops, cloud runners, and separate companies, <a href={`${hubHref}cross-session-a2a-coordination/`}>06 Cross-Session &amp; A2A Coordination</a> pairs durable handoff boards with the Linux Foundation's Agent2Agent (A2A v1.0) protocol so opaque agents delegate cleanly while MCP handles local tools. And underneath anything that runs generated code sits <a href={`${hubHref}agent-sandboxes/`}>07 Agent Sandboxes</a>: ephemeral Firecracker microVMs with egress allowlists, brokered credentials, and millisecond snapshot rollbacks.
+              Behind legacy ERPs and portals with no API, <GuideLink slug="computer-use-agents" /> read pixels and accessibility trees to drive the screen directly, checking whether the screen actually changed before clicking again. Across laptops, cloud runners, and separate companies, <GuideLink slug="cross-session-a2a-coordination" /> pairs durable handoff boards with the Linux Foundation's Agent2Agent (A2A v1.0) protocol so opaque agents delegate cleanly while MCP handles local tools. Underneath anything that runs generated code sits <GuideLink slug="agent-sandboxes" />: ephemeral Firecracker microVMs with egress allowlists, brokered credentials, and fast snapshot rollbacks.
             </p>
           </div>
 
@@ -209,10 +210,10 @@ const advisoryHref = '/insights/ai-engineering-2026-2027/executive-advisory/';
               <h3>Turning loose prompts into factories</h3>
             </div>
             <p>
-              Once agents have hands and fences, the next mistake is steering them with napkin sketches. <a href={`${hubHref}spec-driven-brief-engineering/`}>14 Spec-Driven / Brief Engineering</a> replaces vague one-liners with executable contracts: goal, inputs, explicit must-nots, and hidden holdout checks the agent cannot read or game. Wrap that around <a href={`${hubHref}harness-engineering/`}>13 Harness Engineering</a> (clean tool ergonomics, concise typed errors, explicit state machines, and hard retry caps) and the exact same unchanged base model jumps 15 to 35 points in reliability.
+              Once agents have hands and fences, the next common mistake is steering them with vague prompts. <GuideLink slug="spec-driven-brief-engineering" /> replaces napkin sketches with executable contracts: goal, inputs, explicit must-nots, and hidden holdout checks the agent cannot read or game. Pair that with <GuideLink slug="harness-engineering" /> (clean tool ergonomics, concise typed errors, explicit state machines, and hard retry caps) and the exact same frozen model improves sharply. In LangChain's Terminal-Bench 2.0 experiments, changing only the harness around identical <code>gpt-5.2-codex</code> weights lifted scores by 13.7 points (52.8% to 66.5%), moving from outside the top 30 into the top 5; on CORE-Bench, swapping scaffolds around identical Claude Opus 4.5 weights jumped scores from 42% to 78% (+36 points).
             </p>
             <p>
-              To keep control understandable, <a href={`${hubHref}graph-and-loop-engineering/`}>15 Graph &amp; Loop Engineering</a> puts deterministic code on every routing and permission edge while bounding every retry cycle so stuck runs escalate instead of spinning. Over multi-hour jobs where 2 percent errors compound silently, <a href={`${hubHref}long-horizon-reliability/`}>18 Long-Horizon Reliability</a> inserts ground-truth milestone checks that read actual files, tests, and DB rows instead of trusting an agent's cheerful self-report. Put all four together and you get <a href={`${hubHref}software-factories/`}>12 Software Factories (Dark Factories)</a>: continuous spec-to-PR pipelines where humans design briefs, holdouts, and architecture while verified code rolls off the floor.
+              To keep control understandable, <GuideLink slug="graph-and-loop-engineering" /> puts deterministic code on every routing and permission edge and caps retry cycles so stuck runs escalate instead of spinning. Over multi-hour jobs where small per-step errors compound, <GuideLink slug="long-horizon-reliability" /> adds ground-truth milestone checks against real files, tests, and database rows instead of trusting an agent's self-report. Put all four together and you get <GuideLink slug="software-factories" />: spec-to-PR pipelines where humans own the brief, the holdouts, and the architecture while verified code rolls through.
             </p>
           </div>
 
@@ -222,10 +223,10 @@ const advisoryHref = '/insights/ai-engineering-2026-2027/executive-advisory/';
               <h3>Proof over vibes</h3>
             </div>
             <p>
-              Fast code generation without trustworthy checking just manufactures bugs faster. At the highest-stakes layer (IAM policies, distributed locks, crypto, ledger math), <a href={`${hubHref}formal-verification-lean4-tla-z3/`}>03 Formal Verification (Lean 4, TLA+, Z3)</a> lets models propose implementations and proofs while a tiny deterministic kernel rejects every logical flaw. Everywhere else, <a href={`${hubHref}graders-and-meta-verification/`}>04 Graders &amp; Meta-Verification</a> forces you to exhaust machine-runnable checks before calling an LLM judge, and then test the judge itself for position bias, verbosity inflation, and blind spots.
+              Fast code generation without reliable checking mostly manufactures bugs faster. Where a flaw is unacceptable (IAM policies, distributed locks, cryptography, ledger math), <GuideLink slug="formal-verification-lean4-tla-z3" /> lets models propose code and proofs while a tiny deterministic kernel rejects anything unsound. Everywhere else, <GuideLink slug="graders-and-meta-verification" /> runs every machine-checkable assertion first before calling an LLM judge, then tests the judge itself for position bias, verbosity inflation, and blind spots.
             </p>
             <p>
-              At the workflow level, <a href={`${hubHref}agent-evals-trajectory-grading/`}>09 Agent Evals &amp; Trajectory Grading</a> inspects the entire path (not just the final string) and swaps flattering <code>pass@k</code> demo numbers for repeatable <code>pass^k</code> consistency over a frozen golden set. Those exact deterministic verifiers also power training: <a href={`${hubHref}rlvr-grpo-process-reward-models/`}>10 RLVR, GRPO &amp; Process Reward Models</a> ditch subjective preference proxies and memory-hungry PPO critics to teach models genuine reasoning against compilers, tests, and proof checkers. Finally, after launch, <a href={`${hubHref}continual-learning/`}>11 Continual Learning</a> keeps agents sharp without catastrophic forgetting by pushing fast updates into skills and memory first and retesting every older skill on every release.
+              At the workflow level, <GuideLink slug="agent-evals-trajectory-grading" /> inspects the whole path instead of just the final message, swapping flattering <code>pass@k</code> demo numbers for repeatable <code>pass^k</code> consistency on a frozen golden set. Those same deterministic verifiers feed training: <GuideLink slug="rlvr-grpo-process-reward-models" /> replace squishy preference proxies and heavy PPO critics with compilers, tests, and proof checkers. After launch, <GuideLink slug="continual-learning" /> keeps agents improving without forgetting old behavior by putting fast updates into skills and memory first and retesting every prior skill on every release.
             </p>
           </div>
 
@@ -235,10 +236,10 @@ const advisoryHref = '/insights/ai-engineering-2026-2027/executive-advisory/';
               <h3>Running the machine like a CFO who ships</h3>
             </div>
             <p>
-              Smart systems die quickly if their token bills eat your gross margin. <a href={`${hubHref}context-engineering-compaction/`}>19 Context Engineering &amp; Compaction</a> treats the context window like scarce RAM: pin and cache the stable prefix (often 75 to 90 percent off input cost), spill bulky tool logs to disk pointers, and carry hard constraints verbatim across every summary. <a href={`${hubHref}agent-skills-skill-md/`}>16 Agent Skills (SKILL.md)</a> eliminates bloated system prompts by keeping only short trigger indexes resident and opening full procedural playbooks (plus helper scripts) on demand.
+              Even reliable agents can lose money if their token bills eat your margin. <GuideLink slug="context-engineering-compaction" /> treats the context window like scarce RAM: pin and cache the stable prefix (often cutting cached input reads by 75 to 90 percent), spill bulky tool logs to disk pointers, and carry hard constraints verbatim through every summary. <GuideLink slug="agent-skills-skill-md" /> trims bloated system prompts by keeping only short trigger indexes in context and loading full procedural playbooks (and helper scripts) when needed.
             </p>
             <p>
-              Instead of hoarding raw chat history, <a href={`${hubHref}self-improving-memory-distillation/`}>17 Self-Improving Memory &amp; Distillation</a> mines execution traces offline for repeated failures and distills short rules verified against the frozen golden set. On compute allocation, <a href={`${hubHref}test-time-compute-scaling/`}>08 Test-Time Compute Scaling</a> saves heavy thinking tokens and verifier-backed parallel search strictly for hard problems. And <a href={`${hubHref}model-and-token-routing/`}>20 Model &amp; Token Routing</a> ties the budget together, pushing high-volume easy calls to fast small models, escalating hard or high-risk calls to frontier models, and reporting cost per successful task in OpenTelemetry.
+              Instead of saving raw chat transcripts forever, <GuideLink slug="self-improving-memory-distillation" /> mines execution traces offline for recurring mistakes and distills short rules verified against the frozen golden set. For compute budgets, <GuideLink slug="test-time-compute-scaling" /> reserves heavy thinking tokens and verifier-backed search strictly for hard problems. And <GuideLink slug="model-and-token-routing" /> ties everything together, sending routine calls to fast small models, escalating hard or high-risk calls to frontier tiers, and logging cost per successful task in OpenTelemetry.
             </p>
           </div>
         </section>
@@ -294,49 +295,49 @@ const advisoryHref = '/insights/ai-engineering-2026-2027/executive-advisory/';
         <section id="beyond-20">
           <h2>Beyond the 20: what comes next in 2027 and beyond</h2>
           <p>
-            Those 20 concepts explain how strong engineering teams operate right now. Looking out across 2027 and into 2028, five deeper shifts are already gathering speed outside most checklist threads.
+            Those 20 concepts cover how strong teams run agents today. Heading into 2027 and 2028, five more shifts are already showing up outside most checklist threads.
           </p>
 
-          <h3>1. Small specialized models and fast decoding win the margin war</h3>
+          <h3>1. Small specialized models and fast decoding take over routine calls</h3>
           <p>
-            Agent workflows make dozens of rapid tool, classification, and formatting calls per user task. Running a giant frontier model for all of them does not pencil out. Expect specialized 1B to 32B models, calibrated encoders, aggressive quantization, and parallel draft decoding to absorb 75 to 85 percent of daily inference volume, leaving frontier models as escalation engines. Dive deeper in our engineering notes on <a href="/insights/laya-rlcd-system-one/">Laya and RLCD fast decisions</a>, <a href="/insights/dflash-muse-spark-1-2/">DFlash block-diffusion drafting</a>, and <a href="/blog/quantization-without-tears/">INT8 post-training quantization</a>.
+            Agent workflows make dozens of quick tool, routing, and formatting calls for every user request. Paying frontier prices for all of them rarely makes sense. Specialized 1B to 32B models, calibrated encoders, quantization, and parallel draft decoding should absorb most of that routine volume in typical workflows, leaving frontier models for harder escalations. We cover the mechanics in our notes on <a href="/insights/laya-rlcd-system-one/">Laya and RLCD fast decisions</a>, <a href="/insights/dflash-muse-spark-1-2/">DFlash block-diffusion drafting</a>, and <a href="/blog/quantization-without-tears/">INT8 post-training quantization</a>.
           </p>
 
           <h3>2. Comprehension debt becomes the #1 engineering crisis</h3>
           <p>
-            Everyone celebrates shipping 10x more pull requests in Q1. By Q4, the organizations that neglected specifications, clean module boundaries, and human-owned architecture diagrams will wake up owning million-line systems nobody understands when something breaks at 3 a.m. In 2027, the best senior engineers will be paid for taste, system simplification, and knowing what code to <em>delete</em>, not how fast they merge agent output.
+            When teams celebrate shipping 10x more pull requests in Q1, they often forget why old systems stayed understandable: people had to read and type them slowly. Agents decouple producing code from understanding it. Skip clear specs, firm module boundaries, and human-owned architecture notes, and you can manufacture a million-line legacy codebase nobody understands inside a single quarter. The engineers who matter most in 2027 will be paid for taste, simplification, and knowing what code to <em>delete</em>.
           </p>
 
           <h3>3. Native speech reasoning and world models leave the text box</h3>
           <p>
-            Text-only chat is saturated. Voice agents are shifting from stitched STT-LLM-TTS pipelines toward native speech reasoning models that handle interruption, tone, and noisy multilingual audio directly, while physics-aware world models let robotics and simulation systems predict spatial-temporal outcomes before acting in the physical world. See our measured field data in <a href="/insights/multilingual-voice-agent-evals/">evaluating multilingual voice agents</a> and our <a href="/insights/english-kannada-stt-benchmark/">497-evaluation English and Kannada STT benchmark</a>.
+            Text chat is largely solved for day-to-day drafts. Voice agents are moving from stitched STT-LLM-TTS pipelines toward native speech reasoning models that handle interruptions, tone, and noisy multilingual audio directly, while physics-aware world models let robotics and simulation teams predict outcomes before acting in the physical world. See our field measurements in <a href="/insights/multilingual-voice-agent-evals/">evaluating multilingual voice agents</a> and our <a href="/insights/english-kannada-stt-benchmark/">497-evaluation English and Kannada STT benchmark</a>.
           </p>
 
           <h3>4. The agentic economy and AXO (Agent Experience Optimization)</h3>
           <p>
-            A fast-growing share of web requests, API reads, and purchasing workflows now originates from software agents acting on behalf of people. Just as websites spent 20 years optimizing for SEO, product teams in 2027 will optimize for AXO: clean semantic schemas, documented MCP servers, signed A2A v1.0 Agent Cards, deterministic error messages, and transparent machine-readable pricing. Software that frustrates agents will lose distribution quietly.
+            More web requests, API reads, and purchasing steps now start from software agents acting for people. For twenty years, websites tuned themselves for search engines (SEO). In 2027, product teams will tune for AXO: clean semantic schemas, documented MCP servers, signed A2A v1.0 Agent Cards, deterministic errors, and transparent machine-readable pricing. Products that trip up agents will lose distribution.
           </p>
 
           <h3>5. Sovereign compute, zero-trust agent security, and weight observability</h3>
           <p>
-            Regulated industries (healthcare, finance, defense, telecom) will not send sensitive core telemetry across open SaaS prompts forever. Private inference clusters, hardware-isolated execution, non-human identity governance, and white-box diagnostics inside model weights and activations will move from lab curiosities into enterprise runbooks. Read our systems analyses on <a href="/insights/nvidia-gpu-architecture-private-ai/">NVIDIA GPUs for private AI infrastructure</a>, <a href="/insights/weight-space-programming/">Weight-Space Programming</a>, and <a href="/insights/latent-signals-activation-probing/">activation probing</a>.
+            Regulated teams in healthcare, finance, defense, and telecom will keep pulling sensitive workloads onto infrastructure they control. Private inference clusters, hardware-isolated sandboxes, non-human identity governance, and white-box diagnostics inside model weights and activations are moving out of research labs and into runbooks. We wrote about the hardware and interpretability sides in <a href="/insights/nvidia-gpu-architecture-private-ai/">NVIDIA GPUs for private AI infrastructure</a>, <a href="/insights/weight-space-programming/">Weight-Space Programming</a>, and <a href="/insights/latent-signals-activation-probing/">activation probing</a>.
           </p>
         </section>
 
         <section id="where-to-focus">
           <h2>Where to focus in 2027</h2>
-          <p>Advice splits cleanly depending on whether you build the systems yourself or fund and lead the teams building them.</p>
+          <p>What you should do next depends on whether you build these systems yourself or lead the teams funding them.</p>
 
           <div class="focus-split">
             <div class="focus-col focus-a">
               <div class="focus-badge">TRACK A · PRACTICING ENGINEERS &amp; BUILDERS</div>
               <h3>5 concrete bets for your craft</h3>
               <ol>
-                <li><strong>Master harnesses before prompt hacks.</strong> Build clean tool schemas, typed errors, and bounded state machines (<a href={`${hubHref}harness-engineering/`}>#13</a>, <a href={`${hubHref}graph-and-loop-engineering/`}>#15</a>).</li>
-                <li><strong>Get dangerously good at writing specs and evals.</strong> Learn property-based testing, hidden holdouts, trajectory grading, and <code>pass^k</code> (<a href={`${hubHref}spec-driven-brief-engineering/`}>#14</a>, <a href={`${hubHref}agent-evals-trajectory-grading/`}>#09</a>, <a href={`${hubHref}graders-and-meta-verification/`}>#04</a>).</li>
-                <li><strong>Pick up one formal tool.</strong> Spending a weekend with Z3 or TLA+ immediately separates you from 95 percent of developers writing unverified glue (<a href={`${hubHref}formal-verification-lean4-tla-z3/`}>#03</a>).</li>
-                <li><strong>Own unit economics and context hygiene.</strong> Prefix cache discipline, <code>SKILL.md</code> progressive disclosure, and SLM routing are senior-level superpowers (<a href={`${hubHref}context-engineering-compaction/`}>#19</a>, <a href={`${hubHref}agent-skills-skill-md/`}>#16</a>, <a href={`${hubHref}model-and-token-routing/`}>#20</a>).</li>
-                <li><strong>Build one verified end-to-end agent in a sandbox.</strong> Wire durable state, idempotency, microVM isolation, and trace mining on a real problem (<a href={`${hubHref}persistent-agents/`}>#02</a>, <a href={`${hubHref}agent-sandboxes/`}>#07</a>, <a href={`${hubHref}self-improving-memory-distillation/`}>#17</a>).</li>
+                <li><strong>Build harnesses before tweaking prompts.</strong> Get comfortable with clean tool schemas, typed errors, and bounded state machines (<GuideLink slug="harness-engineering" />, <GuideLink slug="graph-and-loop-engineering" />).</li>
+                <li><strong>Write tighter specs and evals.</strong> Practice property-based testing, hidden holdouts, trajectory grading, and <code>pass^k</code> (<GuideLink slug="spec-driven-brief-engineering" />, <GuideLink slug="agent-evals-trajectory-grading" />, <GuideLink slug="graders-and-meta-verification" />).</li>
+                <li><strong>Learn one formal tool.</strong> A weekend with Z3 or TLA+ catches classes of bugs unit tests rarely reach (<GuideLink slug="formal-verification-lean4-tla-z3" label="Formal Verification" />).</li>
+                <li><strong>Track unit economics and context hygiene.</strong> Prefix caching, <code>SKILL.md</code> progressive disclosure, and small-model routing are core senior skills now (<GuideLink slug="context-engineering-compaction" />, <GuideLink slug="agent-skills-skill-md" />, <GuideLink slug="model-and-token-routing" />).</li>
+                <li><strong>Ship one verified agent inside a sandbox.</strong> Wire durable state, idempotency, microVM isolation, and trace mining on a real task (<GuideLink slug="persistent-agents" />, <GuideLink slug="agent-sandboxes" />, <GuideLink slug="self-improving-memory-distillation" />).</li>
               </ol>
             </div>
 
@@ -344,11 +345,11 @@ const advisoryHref = '/insights/ai-engineering-2026-2027/executive-advisory/';
               <div class="focus-badge">TRACK B · FOUNDERS, CTOS &amp; ENGINEERING LEADERS</div>
               <h3>5 capital &amp; org bets for 2027</h3>
               <ol>
-                <li><strong>Fund workflows with verifiers, not open-ended demos.</strong> Start where success is objective (billing reconciliation, triage, CI fixes, policy checks).</li>
-                <li><strong>Mandate cost per solved task on every AI review.</strong> Kill unrouted "token maxing" early and track cache hit rates alongside <code>pass^k</code>.</li>
-                <li><strong>Consolidate onto one secure agent platform.</strong> Standardize MCP for tools, A2A for boundaries, microVM sandboxes, and non-human identities before shadow agents sprawl.</li>
-                <li><strong>Run a 3-lane roadmap.</strong> Keep R&amp;D experiments, harness integration, and eval/security operations on separate clocks and budgets.</li>
-                <li><strong>Guard against comprehension debt.</strong> Start with Light Factories, keep specs and ADRs human-reviewed, and treat senior engineering taste as your scarcest asset.</li>
+                <li><strong>Fund workflows you can verify.</strong> Start where success is objective: billing reconciliation, triage, CI fixes, policy checks.</li>
+                <li><strong>Put cost per solved task on every AI review.</strong> Catch unrouted token maxing early and watch cache hit rates alongside <code>pass^k</code>.</li>
+                <li><strong>Standardize one secure agent platform.</strong> Pick MCP for tools, A2A for boundaries, microVM sandboxes, and non-human identities before shadow agents spread.</li>
+                <li><strong>Run a 3-lane roadmap.</strong> Keep R&amp;D experiments, harness integration, and eval/security ops on separate clocks and budgets.</li>
+                <li><strong>Watch comprehension debt early.</strong> Start with Light Factories, keep specs and ADRs human-reviewed, and protect senior engineering taste.</li>
               </ol>
               <a href={advisoryHref} class="adv-card-cta">Open the full 2027 Executive &amp; Architecture Advisory Playbook →</a>
             </div>
@@ -358,10 +359,11 @@ const advisoryHref = '/insights/ai-engineering-2026-2027/executive-advisory/';
         <section id="sources">
           <h2>Primary sources &amp; attribution</h2>
           <p class="attr-note">
-            This field report's 20-concept structure builds directly on <a href="https://x.com/Av1dlive/status/2136905265006141468" target="_blank" rel="noopener noreferrer">@Av1dlive's December 2026 thread</a> ("i am begging you to learn these 20 ai engineering concepts before 2027"), paired with independent research from primary papers and engineering reports listed below.
+            This report synthesizes the primary papers, public leaderboards, open protocol specifications, and engineering write-ups below.
           </p>
           <ul class="source-list">
-            <li><a href="https://arxiv.org/abs/2503.14499" target="_blank" rel="noopener noreferrer">Measuring AI Ability to Complete Long Tasks (METR, 2025)</a> and <a href="https://metr.org/blog/2025-03-19-measuring-ai-ability-to-complete-long-tasks/" target="_blank" rel="noopener noreferrer">METR horizon tracker</a></li>
+            <li><a href="https://arxiv.org/abs/2503.14499" target="_blank" rel="noopener noreferrer">Measuring AI Ability to Complete Long Tasks (METR, 2025)</a>, <a href="https://metr.org/blog/2025-03-19-measuring-ai-ability-to-complete-long-tasks/" target="_blank" rel="noopener noreferrer">METR horizon tracker</a>, and <a href="https://metr.org/blog/2026-01-29-time-horizon-1-1/" target="_blank" rel="noopener noreferrer">METR Time Horizon 1.1 (Jan 2026)</a></li>
+            <li><a href="https://labs.scale.com/leaderboard/swe_bench_pro_public" target="_blank" rel="noopener noreferrer">SWE-bench Pro Public Leaderboard (Scale SEAL Labs)</a></li>
             <li><a href="https://www.anthropic.com/engineering/effective-harnesses-for-long-running-agents" target="_blank" rel="noopener noreferrer">Effective harnesses for long-running agents (Anthropic Engineering)</a></li>
             <li><a href="https://www.anthropic.com/engineering/effective-context-engineering-for-ai-agents" target="_blank" rel="noopener noreferrer">Effective context engineering for AI agents (Anthropic Engineering)</a></li>
             <li><a href="https://www.anthropic.com/engineering/how-we-built-our-multi-agent-research-system" target="_blank" rel="noopener noreferrer">How we built our multi-agent research system (Anthropic Engineering)</a></li>
@@ -386,7 +388,7 @@ const advisoryHref = '/insights/ai-engineering-2026-2027/executive-advisory/';
 
     <section class="closing">
       <span>Latentsig AI · Bengaluru &amp; Global</span>
-      <h2>Turn the 2027 shift into shipped systems, not another slide deck.</h2>
+      <h2>Want help building the boring parts that keep agents reliable?</h2>
       <p>We work alongside engineering teams and CTOs on agent harnesses, eval suites, small-model routing, and private AI architecture.</p>
       <div class="closing-actions">
         <a href={advisoryHref} class="btn-primary">Read Executive Advisory Playbook →</a>

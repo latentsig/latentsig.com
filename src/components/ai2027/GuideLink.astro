@@ -1,0 +1,50 @@
+---
+import { getConceptBySlug } from '../../data/ai2027/index';
+
+interface Props {
+  slug?: string;
+  href?: string;
+  label?: string;
+  num?: string | number;
+  suffix?: string;
+  class?: string;
+}
+
+const {
+  slug,
+  href,
+  label,
+  num,
+  suffix,
+  class: className,
+} = Astro.props;
+
+const concept = slug ? getConceptBySlug(slug) : undefined;
+const resolvedHref = href ?? (concept ? `/insights/ai-engineering-2026-2027/${concept.slug}/` : '#');
+const resolvedLabel = label ?? concept?.title ?? slug ?? '';
+const rawNum = num ?? concept?.number;
+const rawNumStr = rawNum !== undefined && rawNum !== null ? String(rawNum).trim() : '';
+const resolvedNum = rawNumStr
+  ? (/^\d+$/.test(rawNumStr) ? String(Number(rawNumStr)) : rawNumStr)
+  : undefined;
+---
+<a href={resolvedHref} class:list={['guide-ref-link', className]}>{resolvedLabel}{resolvedNum && <sup class="guide-ref-num">{resolvedNum}</sup>}{suffix && <span class="guide-ref-suffix">{suffix}</span>}</a>
+
+<style is:global>
+  .guide-ref-num {
+    display: inline-block;
+    font-family: "DM Mono", monospace;
+    font-size: 0.68em;
+    font-weight: 500;
+    line-height: 0;
+    vertical-align: super;
+    margin-left: 0.16em;
+    opacity: 0.88;
+    letter-spacing: 0;
+    text-decoration: none;
+  }
+
+  .guide-ref-suffix {
+    margin-left: 0.25em;
+  }
+</style>

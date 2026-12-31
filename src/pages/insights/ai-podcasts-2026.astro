@@ -1,5 +1,7 @@
 ---
 import Layout from '../../layouts/Layout.astro';
+import GuideLink from '../../components/ai2027/GuideLink.astro';
+import { splitNumberedLabel } from '../../data/ai2027/format-guide-label';
 import {
   PODCAST_CATEGORIES,
   PODCAST_ENTRIES,
@@ -314,9 +316,10 @@ const advisoryHref = '/insights/ai-engineering-2026-2027/executive-advisory/';
                       ))}
                     </div>
                     <div class="ep-guides">
-                      {ep.relatedGuides.map((g) => (
-                        <a href={g.href} class="ep-guide-chip">{g.label}</a>
-                      ))}
+                      {ep.relatedGuides.map((g) => {
+                        const parsed = splitNumberedLabel(g.label);
+                        return <GuideLink href={g.href} label={parsed.text} num={parsed.num} class="ep-guide-chip" />;
+                      })}
                     </div>
                   </div>
                 </article>
