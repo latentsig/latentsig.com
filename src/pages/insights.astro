@@ -3,6 +3,7 @@ import Layout from '../layouts/Layout.astro';
 import QuantizationBanner from '../components/QuantizationBanner.astro';
 import GpuHeroAnimation from '../components/gpu/GpuHeroAnimation.astro';
 import WspBanner from '../components/WspBanner.astro';
+import LtxControlBanner from '../components/LtxControlBanner.astro';
 import Ai2027Banner from '../components/Ai2027Banner.astro';
 import Vc2027Banner from '../components/Vc2027Banner.astro';
 import Podcasts2026Banner from '../components/Podcasts2026Banner.astro';
@@ -11,6 +12,17 @@ import voiceEvalDraft from '../research/multilingual-voice-agent-evals.md?raw';
 const voiceEvalReadTime = Math.max(1, Math.ceil(voiceEvalDraft.replace(/<[^>]+>/g, ' ').split(/\s+/u).filter(Boolean).length / 220));
 
 const posts = [
+  {
+    tag: 'Research Notes № 01',
+    tagColor: 'primary',
+    readTime: '12 min + Paper',
+    title: 'Training-Free Latent Control in Distilled Audio-Video Flow-Matching Transformers',
+    excerpt: 'Why we mapped all five internal DiT control surfaces of LTX-2.5 (22B) on a single 64 GB Apple M4 Max, what worked (29x sky purity, +2.29 dB face PSNR, +10.65 dB audio-video sync), what failed honestly, and the full illustrated Research Notes.',
+    author: 'Bharat Shetty Barkur · Latentsig AI',
+    href: '/insights/ltx-latent-control/',
+    image: undefined,
+    visual: 'ltx-control',
+  },
   {
     tag: 'Field Report',
     tagColor: 'primary',
@@ -221,7 +233,9 @@ const posts = [
               class="col-span-12 md:col-span-4 bg-surface-container-low border border-outline-variant/30 rounded-2xl overflow-hidden hover:border-primary transition-all flex flex-col group"
             >
               <div class={`h-48 relative overflow-hidden bg-gradient-to-br ${p.tagColor === 'primary' ? 'from-primary/20 to-surface-container' : p.tagColor === 'secondary' ? 'from-secondary/20 to-surface-container' : 'from-tertiary/20 to-surface-container'}`}>
-                {p.visual === 'ai-2027' ? (
+                {p.visual === 'ltx-control' ? (
+                  <LtxControlBanner compact />
+                ) : p.visual === 'ai-2027' ? (
                   <Ai2027Banner compact />
                 ) : p.visual === 'vc-2027' ? (
                   <Vc2027Banner compact />

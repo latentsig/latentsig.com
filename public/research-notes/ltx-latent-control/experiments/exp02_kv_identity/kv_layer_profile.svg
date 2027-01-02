@@ -1,0 +1,115 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 460" width="1200" height="460">
+<style>
+  .t { font-family: "EBG", "EB Garamond", Georgia, serif; fill: #192f28; }
+  .m { font-family: "SF Mono", ui-monospace, Menlo, monospace; fill: #4a6355; font-size: 12px; }
+  .l { font-family: "EBG", "EB Garamond", Georgia, serif; fill: #234936; font-size: 15px; }
+</style>
+<rect width="1200" height="460" fill="#f4ecd6"/>
+<text x="78" y="30" class="t" font-size="22">LTX-2.5 Layer-2B Self-Attention K/V Identity Shift Profile (Step 1, block.attn1)</text>
+<text x="78" y="54" class="t" font-size="15.5" font-style="italic" fill="#526a5b">Relative L2 shift on moving subject tokens ||h_id - h_orig|| / ||h_orig|| across hooked DiT blocks</text>
+<rect x="78" y="78" width="1088" height="316" fill="#eae0c5" stroke="#c9c4a9" stroke-width="1"/>
+<line x1="78" y1="394.0" x2="1166" y2="394.0" stroke="#cfc6aa" stroke-width="1"/>
+<text x="66" y="398.0" text-anchor="end" class="m">0.00</text>
+<line x1="78" y1="315.0" x2="1166" y2="315.0" stroke="#cfc6aa" stroke-width="1"/>
+<text x="66" y="319.0" text-anchor="end" class="m">0.16</text>
+<line x1="78" y1="236.0" x2="1166" y2="236.0" stroke="#cfc6aa" stroke-width="1"/>
+<text x="66" y="240.0" text-anchor="end" class="m">0.32</text>
+<line x1="78" y1="157.0" x2="1166" y2="157.0" stroke="#cfc6aa" stroke-width="1"/>
+<text x="66" y="161.0" text-anchor="end" class="m">0.47</text>
+<line x1="78" y1="78.0" x2="1166" y2="78.0" stroke="#cfc6aa" stroke-width="1"/>
+<text x="66" y="82.0" text-anchor="end" class="m">0.63</text>
+<line x1="78.0" y1="394" x2="78.0" y2="400" stroke="#234936" stroke-width="1"/>
+<text x="78.0" y="416" text-anchor="middle" class="m">0</text>
+<line x1="170.6" y1="394" x2="170.6" y2="400" stroke="#234936" stroke-width="1"/>
+<text x="170.6" y="416" text-anchor="middle" class="m">4</text>
+<line x1="263.2" y1="394" x2="263.2" y2="400" stroke="#234936" stroke-width="1"/>
+<text x="263.2" y="416" text-anchor="middle" class="m">8</text>
+<line x1="355.8" y1="394" x2="355.8" y2="400" stroke="#234936" stroke-width="1"/>
+<text x="355.8" y="416" text-anchor="middle" class="m">12</text>
+<line x1="448.4" y1="394" x2="448.4" y2="400" stroke="#234936" stroke-width="1"/>
+<text x="448.4" y="416" text-anchor="middle" class="m">16</text>
+<line x1="541.0" y1="394" x2="541.0" y2="400" stroke="#234936" stroke-width="1"/>
+<text x="541.0" y="416" text-anchor="middle" class="m">20</text>
+<line x1="633.6" y1="394" x2="633.6" y2="400" stroke="#234936" stroke-width="1"/>
+<text x="633.6" y="416" text-anchor="middle" class="m">24</text>
+<line x1="726.2" y1="394" x2="726.2" y2="400" stroke="#234936" stroke-width="1"/>
+<text x="726.2" y="416" text-anchor="middle" class="m">28</text>
+<line x1="818.8" y1="394" x2="818.8" y2="400" stroke="#234936" stroke-width="1"/>
+<text x="818.8" y="416" text-anchor="middle" class="m">32</text>
+<line x1="911.4" y1="394" x2="911.4" y2="400" stroke="#234936" stroke-width="1"/>
+<text x="911.4" y="416" text-anchor="middle" class="m">36</text>
+<line x1="1004.0" y1="394" x2="1004.0" y2="400" stroke="#234936" stroke-width="1"/>
+<text x="1004.0" y="416" text-anchor="middle" class="m">40</text>
+<line x1="1096.6" y1="394" x2="1096.6" y2="400" stroke="#234936" stroke-width="1"/>
+<text x="1096.6" y="416" text-anchor="middle" class="m">44</text>
+<text x="622.0" y="446" text-anchor="middle" class="l">LTX-2.5 DiT Transformer Block Index (0 → 47)</text>
+<polyline fill="none" stroke="#2457c5" stroke-width="2.8" stroke-linejoin="round" points="355.8,267.4 378.9,266.9 402.1,236.7 425.2,256.8 448.4,262.4 471.5,268.1 494.7,251.8 517.8,241.6 541.0,252.5 564.1,272.3 587.3,264.5 610.4,273.7 633.6,265.4 656.7,263.9 679.9,269.5 703.0,288.7 726.2,283.1 749.3,279.4 772.5,270.0 795.6,282.3 818.8,278.6 841.9,280.9 865.1,282.9 888.2,267.2 911.4,266.8 934.5,276.2 957.7,272.1 980.8,273.5"/>
+<circle cx="355.8" cy="267.4" r="3.2" fill="#2457c5"/>
+<circle cx="378.9" cy="266.9" r="3.2" fill="#2457c5"/>
+<circle cx="402.1" cy="236.7" r="3.2" fill="#2457c5"/>
+<circle cx="425.2" cy="256.8" r="3.2" fill="#2457c5"/>
+<circle cx="448.4" cy="262.4" r="3.2" fill="#2457c5"/>
+<circle cx="471.5" cy="268.1" r="3.2" fill="#2457c5"/>
+<circle cx="494.7" cy="251.8" r="3.2" fill="#2457c5"/>
+<circle cx="517.8" cy="241.6" r="3.2" fill="#2457c5"/>
+<circle cx="541.0" cy="252.5" r="3.2" fill="#2457c5"/>
+<circle cx="564.1" cy="272.3" r="3.2" fill="#2457c5"/>
+<circle cx="587.3" cy="264.5" r="3.2" fill="#2457c5"/>
+<circle cx="610.4" cy="273.7" r="3.2" fill="#2457c5"/>
+<circle cx="633.6" cy="265.4" r="3.2" fill="#2457c5"/>
+<circle cx="656.7" cy="263.9" r="3.2" fill="#2457c5"/>
+<circle cx="679.9" cy="269.5" r="3.2" fill="#2457c5"/>
+<circle cx="703.0" cy="288.7" r="3.2" fill="#2457c5"/>
+<circle cx="726.2" cy="283.1" r="3.2" fill="#2457c5"/>
+<circle cx="749.3" cy="279.4" r="3.2" fill="#2457c5"/>
+<circle cx="772.5" cy="270.0" r="3.2" fill="#2457c5"/>
+<circle cx="795.6" cy="282.3" r="3.2" fill="#2457c5"/>
+<circle cx="818.8" cy="278.6" r="3.2" fill="#2457c5"/>
+<circle cx="841.9" cy="280.9" r="3.2" fill="#2457c5"/>
+<circle cx="865.1" cy="282.9" r="3.2" fill="#2457c5"/>
+<circle cx="888.2" cy="267.2" r="3.2" fill="#2457c5"/>
+<circle cx="911.4" cy="266.8" r="3.2" fill="#2457c5"/>
+<circle cx="934.5" cy="276.2" r="3.2" fill="#2457c5"/>
+<circle cx="957.7" cy="272.1" r="3.2" fill="#2457c5"/>
+<circle cx="980.8" cy="273.5" r="3.2" fill="#2457c5"/>
+<polyline fill="none" stroke="#b86414" stroke-width="2.8" stroke-linejoin="round" points="263.2,127.8 286.3,126.4 309.5,126.2 332.6,142.9 355.8,147.6 378.9,160.6 402.1,126.6 425.2,162.0 448.4,180.7 471.5,182.3 494.7,166.2 517.8,151.2 541.0,158.3 564.1,196.6 587.3,177.0 610.4,198.1 633.6,177.3 656.7,182.6 679.9,189.2 703.0,223.9 726.2,214.9 749.3,212.3 772.5,194.3 795.6,205.9 818.8,203.6 841.9,199.8 865.1,198.4 888.2,172.0 911.4,181.0 934.5,205.4 957.7,187.9 980.8,198.4 1004.0,204.0 1027.1,207.7"/>
+<circle cx="263.2" cy="127.8" r="3.2" fill="#b86414"/>
+<circle cx="286.3" cy="126.4" r="3.2" fill="#b86414"/>
+<circle cx="309.5" cy="126.2" r="3.2" fill="#b86414"/>
+<circle cx="332.6" cy="142.9" r="3.2" fill="#b86414"/>
+<circle cx="355.8" cy="147.6" r="3.2" fill="#b86414"/>
+<circle cx="378.9" cy="160.6" r="3.2" fill="#b86414"/>
+<circle cx="402.1" cy="126.6" r="3.2" fill="#b86414"/>
+<circle cx="425.2" cy="162.0" r="3.2" fill="#b86414"/>
+<circle cx="448.4" cy="180.7" r="3.2" fill="#b86414"/>
+<circle cx="471.5" cy="182.3" r="3.2" fill="#b86414"/>
+<circle cx="494.7" cy="166.2" r="3.2" fill="#b86414"/>
+<circle cx="517.8" cy="151.2" r="3.2" fill="#b86414"/>
+<circle cx="541.0" cy="158.3" r="3.2" fill="#b86414"/>
+<circle cx="564.1" cy="196.6" r="3.2" fill="#b86414"/>
+<circle cx="587.3" cy="177.0" r="3.2" fill="#b86414"/>
+<circle cx="610.4" cy="198.1" r="3.2" fill="#b86414"/>
+<circle cx="633.6" cy="177.3" r="3.2" fill="#b86414"/>
+<circle cx="656.7" cy="182.6" r="3.2" fill="#b86414"/>
+<circle cx="679.9" cy="189.2" r="3.2" fill="#b86414"/>
+<circle cx="703.0" cy="223.9" r="3.2" fill="#b86414"/>
+<circle cx="726.2" cy="214.9" r="3.2" fill="#b86414"/>
+<circle cx="749.3" cy="212.3" r="3.2" fill="#b86414"/>
+<circle cx="772.5" cy="194.3" r="3.2" fill="#b86414"/>
+<circle cx="795.6" cy="205.9" r="3.2" fill="#b86414"/>
+<circle cx="818.8" cy="203.6" r="3.2" fill="#b86414"/>
+<circle cx="841.9" cy="199.8" r="3.2" fill="#b86414"/>
+<circle cx="865.1" cy="198.4" r="3.2" fill="#b86414"/>
+<circle cx="888.2" cy="172.0" r="3.2" fill="#b86414"/>
+<circle cx="911.4" cy="181.0" r="3.2" fill="#b86414"/>
+<circle cx="934.5" cy="205.4" r="3.2" fill="#b86414"/>
+<circle cx="957.7" cy="187.9" r="3.2" fill="#b86414"/>
+<circle cx="980.8" cy="198.4" r="3.2" fill="#b86414"/>
+<circle cx="1004.0" cy="204.0" r="3.2" fill="#b86414"/>
+<circle cx="1027.1" cy="207.7" r="3.2" fill="#b86414"/>
+<rect x="834" y="88" width="318" height="60" rx="3" fill="#f4ecd6" stroke="#c9c4a9"/>
+<line x1="846" y1="108" x2="872" y2="108" stroke="#2457c5" stroke-width="3"/>
+<text x="882" y="113" class="l">Run B · a=0.45 (Blocks 12–39)</text>
+<line x1="846" y1="132" x2="872" y2="132" stroke="#b86414" stroke-width="3"/>
+<text x="882" y="137" class="l">Run C · a=0.70 (Blocks 8–41)</text>
+</svg>

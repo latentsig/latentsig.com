@@ -1,0 +1,36 @@
+---
+interface Props {
+  compact?: boolean;
+}
+const { compact = false } = Astro.props;
+---
+
+<div class={`ltx-banner ${compact ? 'is-compact' : ''}`} role="img" aria-label="Training-free latent control across LTX-2.5 DiT blocks showing 29x sky purity and +10.65 dB audio-video sync">
+  <div class="ltx-grid"></div>
+  <div class="ltx-inner">
+    <div class="ltx-head">
+      <span>LTX-2.5 · LAYER-2 CONTROL</span>
+      <b>17.3 GiB MPS</b>
+    </div>
+    <div class="ltx-eq">z<sub>t</sub> · attn2 · v<sub>θ</sub> · RoPE · a2v/v2a</div>
+    <div class="ltx-bars">
+      <div><span style="width:78%"></span><i>attn2 sky purity 29x</i></div>
+      <div class="ltx-after"><span style="width:92%"></span><i>v2a sync +10.65 dB</i></div>
+    </div>
+  </div>
+</div>
+
+<style>
+  .ltx-banner{position:relative;width:100%;height:100%;min-height:192px;display:flex;align-items:center;justify-content:center;overflow:hidden;background:radial-gradient(circle at 22% 18%,rgba(141,223,199,.18),transparent 44%),radial-gradient(circle at 82% 82%,rgba(124,128,255,.2),transparent 46%),linear-gradient(145deg,#0c1c1a,#08101f);font-family:"DM Mono",monospace}
+  .ltx-grid{position:absolute;inset:0;background-image:linear-gradient(rgba(160,200,185,.06) 1px,transparent 1px),linear-gradient(90deg,rgba(160,200,185,.06) 1px,transparent 1px);background-size:24px 24px}
+  .ltx-inner{position:relative;width:calc(100% - 32px);max-width:340px;padding:14px 16px;border:1px solid rgba(141,223,199,.34);border-radius:10px;background:rgba(10,22,26,.9);box-shadow:0 14px 36px rgba(0,0,0,.35)}
+  .ltx-head{display:flex;justify-content:space-between;align-items:center;font-size:10px;letter-spacing:.08em;color:#8ddfc7;margin-bottom:10px}
+  .ltx-head b{font-weight:500;color:#c9e7ff;padding:2px 6px;border-radius:4px;background:rgba(134,210,255,.12);border:1px solid rgba(134,210,255,.32)}
+  .ltx-eq{padding:9px 10px;border-radius:6px;border:1px solid rgba(169,171,255,.4);background:rgba(124,128,255,.11);color:#e8edff;font-size:12px;font-weight:500;text-align:center;margin-bottom:10px;letter-spacing:-.01em}
+  .ltx-bars{display:grid;gap:6px}
+  .ltx-bars>div{position:relative;height:22px;border-radius:5px;border:1px solid #2b3f44;background:#0c1824;overflow:hidden;display:flex;align-items:center;justify-content:flex-end;padding:0 8px}
+  .ltx-bars>div span{position:absolute;inset:0 auto 0 0;background:rgba(134,210,255,.18);border-right:1px solid rgba(134,210,255,.5)}
+  .ltx-bars .ltx-after span{background:rgba(141,223,199,.24);border-right:1px solid rgba(141,223,199,.62)}
+  .ltx-bars i{position:relative;font-style:normal;font-size:10px;color:#c7d8e8}
+  .ltx-bars .ltx-after i{color:#8ddfc7}
+</style>

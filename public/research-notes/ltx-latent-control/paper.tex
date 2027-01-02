@@ -1,0 +1,422 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[margin=0.82in]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs}
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage{enumitem}
+\usepackage{microtype}
+\usepackage{caption}
+\usepackage{hyperref}
+
+% Latentsig Research Notes editorial color accents
+\definecolor{ForestInk}{HTML}{192F28}
+\definecolor{Botanical}{HTML}{234936}
+\definecolor{Sage}{HTML}{5A6F58}
+\definecolor{WarmWell}{HTML}{F5EFE0}
+\definecolor{WarmRule}{HTML}{C9C4A9}
+
+\hypersetup{
+  colorlinks=true,
+  linkcolor=Botanical,
+  urlcolor=Botanical,
+  citecolor=Botanical,
+  pdftitle={Training-Free Latent Control in Distilled Audio-Video Flow-Matching Transformers},
+  pdfauthor={Bharat Shetty Barkur, Latentsig AI}
+}
+
+\captionsetup{
+  font=small,
+  labelfont={bf,color=ForestInk},
+  textfont={color=ForestInk}
+}
+
+% Highlighted equation box using standard lrbox (preserves equation numbers & labels)
+\newsavebox{\eqboxsave}
+\newenvironment{eqbox}{%
+  \par\vspace{5pt}\noindent
+  \begin{lrbox}{\eqboxsave}%
+  \begin{minipage}{\dimexpr\linewidth-20pt-1pt\relax}%
+  \vspace{-6pt}%
+}{%
+  \vspace{-4pt}%
+  \end{minipage}%
+  \end{lrbox}%
+  \begingroup\setlength{\fboxsep}{9pt}%
+  \fcolorbox{WarmRule}{WarmWell}{\usebox{\eqboxsave}}%
+  \endgroup
+  \par\vspace{7pt}%
+}
+
+\title{\vspace{-1.4em}%
+  {\small\scshape\color{Sage} Latentsig Research Notes \textperiodcentered{} Technical Report \textnumero{} 01 \textperiodcentered{} January 2027}\\[0.55em]
+  \textbf{\Large\color{ForestInk} Training-Free Latent Control in Distilled Audio-Video Flow-Matching Transformers}%
+}
+\author{\normalsize Bharat Shetty Barkur \\ \small Latentsig AI \quad\textperiodcentered{}\quad \href{mailto:bharat@latentsig.com}{\texttt{bharat@latentsig.com}} \quad\textperiodcentered{}\quad \href{https://github.com/latentsig/ltx-latent-control}{\texttt{github.com/latentsig/ltx-latent-control}}}
+\date{}
+
+\begin{document}
+\maketitle
+\thispagestyle{plain}
+
+\begin{abstract}
+\noindent
+Text prompts provide weak control over spatial trajectories, camera motion, event timing, and localized edits in video foundation models. Training-free inference methods such as \emph{Latent Space Programming} and \emph{Time-to-Move} steer frozen video models without weight updates, yet prior implementations target non-distilled backbones requiring 80\,GB datacenter GPUs and 3--6 minutes per clip. We port, recalibrate, and systematically map training-free latent control on \textbf{Lightricks LTX-2.5 (22B Distilled Q4\_K\_M)} running locally on a single \textbf{Apple M4 Max (64\,GB unified memory)} via Metal (MPS). First, we resolve four LTX-2.5 failure modes at the outer VAE latent boundary (distilled sigma collapse, vacated-origin ghosting, $32\times 32$ masked boundary bleed, and sub-token facial degradation) while accelerating Metal denoising $12\times$ ($65.9 \to 4.9\text{--}5.8\text{\,s/step}$) at $17.28\text{--}17.65\text{\,GiB}$ peak MPS. Second, we conduct controlled experiments across all five internal intervention surfaces of the 48-block Joint Audio-Video DiT: (1) connector-isolated regional cross-attention (\texttt{block.attn2}) increases sky storm color purity $29\times$ ($\mathrm{B}-\mathrm{R}: +0.38 \to +11.04$) with $0.0$ cross-region leakage, with semantic routing localized to blocks 5--33; (2) self-attention $K/V$ locks (\texttt{block.attn1}) consistently degrade face fidelity ($-0.36$ to $-1.90\text{\,dB}$ PSNR) due to causal 1-frame vs.\ 8-frame channel mismatch and $<1$-token facial compression; (3) gradient-free velocity-field steering ($v_\theta$) recovers $+2.29\text{\,dB}$ Face PSNR at $+0.00\text{\,GiB}$ extra memory while Step-1 $\hat{z}_0$ probes predict run quality at $5.1\text{\,s}$; (4) 3D RoPE temporal compression yields $4.5\times$ slower motion at $98\%$ sharpness with zero overhead, whereas spatial panning exposes 8-frame causal chunk seams; and (5) bidirectional audio-video cross-attention hooks (\texttt{a2v}/\texttt{v2a}) uncover a $70\times$ video-dominant coupling asymmetry peaking at Block 28 ($35.02$), producing a $+10.65\text{\,dB}$ frame-locked thunderclap step ($42\text{\,ms}$ latency) and $9.4\times$ sky-localized sound-driven lightning.
+\end{abstract}
+
+\section{Introduction and Scope}
+
+Open-weight video foundation models capture fluid motion, surface reflections, cloth dynamics, and atmospheric lighting, yet expose text prompting as their primary interface. \emph{Latent Space Programming} (LSP)~\cite{jaiswal2026lsp} keeps model weights frozen and instead manipulates internal latent states during sampling. To separate distinct mechanisms cleanly, we organize training-free video control into three layers:
+
+\begin{itemize}[leftmargin=1.4em,itemsep=3pt]
+  \item \textbf{Layer 1 (Outer Latent Trajectory Control):} Encode a programmatic pixel draft $V_{\text{draft}}$ into VAE latents $z_{\text{draft}}$ and overwrite outer states $z_t$ between denoising steps according to per-token release schedules, unifying SDEdit~\cite{meng2022sdedit}, Blended Latent Diffusion~\cite{avrahami2023bld}, and Time-to-Move~\cite{ttm2025}.
+  \item \textbf{Layer 2 (Inner-Network Latent Programming):} Attach runtime hooks inside DiT blocks to inspect or modify cross-attention (\texttt{attn2}), self-attention $K/V$ (\texttt{attn1}), predicted velocity fields $v_\theta(z_t, t)$, 3D RoPE coordinates, or bidirectional audio-video cross-attention (\texttt{a2v}/\texttt{v2a}).
+  \item \textbf{Layer 3 (Closed-Loop Agentic Synthesis):} An external vision-language model writes, executes, evaluates, and revises latent control programs across iterative passes.
+\end{itemize}
+
+\noindent
+Our open-source codebase (\texttt{ltx-latent-control}) implements an Apple Silicon Layer-1 runtime together with controlled empirical evaluations of all five Layer-2 surfaces on LTX-2.5 ($10.8\text{--}50.7\text{\,s}$ per 1-second clip at $17.28\text{--}17.65\text{\,GiB}$ MPS, verified by 36 pure-CPU invariant tests).
+
+\section{Method I: Causal Release-Map Flow-Matching Control (Layer 1)}
+
+\subsection{Causal 3D VAE Geometry and Conservative Pooling}
+LTX-2.5 encodes an RGB clip $V \in \mathbb{R}^{F \times H \times W \times 3}$ ($F = 8k + 1$) through a causal 3D VAE with spatial compression $s_x = s_y = 32$ and temporal compression $s_t = 8$, yielding $N_{\text{vid}} = T_{\text{lat}} H_{\text{lat}} W_{\text{lat}}$ packed tokens where
+\begin{eqbox}
+\begin{equation}
+  T_{\text{lat}} = \frac{F - 1}{8} + 1, \qquad
+  H_{\text{lat}} = \frac{H}{32}, \qquad
+  W_{\text{lat}} = \frac{W}{32}.
+  \label{eq:vae_grid}
+\end{equation}
+\end{eqbox}
+At $512 \times 288 \times 25\text{f}$ ($1.04\text{\,s}$ at $24\text{\,fps}$), the video compresses to $T_{\text{lat}} \times H_{\text{lat}} \times W_{\text{lat}} = 4 \times 9 \times 16 = \mathbf{576}$ packed tokens of dimension $128$, with pixel frame $0$ isolated in latent frame $0$ and frames $[8(m-1)+1 \ldots 8m]$ grouped into latent frame $m \ge 1$.
+
+Given a per-pixel release map $R_{\text{px}} \in [0, 1]^{F \times H \times W}$, we map pixels to per-token release thresholds $r^{(i)} \in [0, 1]$ using conservative causal $\min$-pooling:
+\begin{eqbox}
+\begin{equation}
+  r^{(m, u, v)} =
+  \begin{cases}
+    \min\limits_{(y,x) \in \Omega_{u,v}} R_{\text{px}}[0, y, x], & m = 0, \\[8pt]
+    \min\limits_{f \in [8(m-1)+1,\, 8m]} \min\limits_{(y,x) \in \Omega_{u,v}} R_{\text{px}}[f, y, x], & m \ge 1,
+  \end{cases}
+  \label{eq:min_pool}
+\end{equation}
+\end{eqbox}
+where $\Omega_{u,v} = [32u, 32(u+1)) \times [32v, 32(v+1))$. Conservative $\min$-pooling prevents a single boundary edit pixel from unlocking an adjacent locked foreground token, eliminating the partial head erasure observed under $\max$-pooling.
+
+\subsection{Distilled Flow-Matching Hold Rule and Exact Prefix Trimming}
+LTX-2.5 Distilled Stage-1 integrates a rectified Flow-Matching ODE over an 8-step non-uniform sigma ladder:
+\begin{eqbox}
+\begin{equation}
+  \Sigma_{\text{LTX-2.5}} = (1.0,\; 0.99375,\; 0.9875,\; 0.98125,\; 0.975,\; 0.909375,\; 0.725,\; 0.421875) \longrightarrow 0.0.
+  \label{eq:sigmas}
+\end{equation}
+\end{eqbox}
+Let $z_{\text{draft}} = \mathrm{Pack}(\mathrm{Norm}(\mathcal{E}(V_{\text{draft}})))$ be the normalized packed draft latent and $\epsilon \sim \mathcal{N}(0, I)$ a fixed noise seed. After each Euler denoising step ending at noise level $\sigma_{\text{next}}$, our hold callback projects each token $i \in \{1,\dots,N_{\text{vid}}\}$:
+\begin{eqbox}
+\begin{equation}
+  z_t^{(i)} \;\leftarrow\;
+  \begin{cases}
+    (1 - \sigma_{\text{next}})\,z_{\text{draft}}^{(i)} + \sigma_{\text{next}}\,\epsilon^{(i)}, & \text{if } \sigma_{\text{next}} > r^{(i)} + \delta, \\[4pt]
+    z_{\text{draft}}^{(i)}, & \text{if } \sigma_{\text{next}} = 0 \;\land\; r^{(i)} \le 0, \\[4pt]
+    z_t^{(i)}, & \text{otherwise (model denoises freely),}
+  \end{cases}
+  \label{eq:hold_rule}
+\end{equation}
+\end{eqbox}
+with tolerance $\delta = 10^{-6}$. Because every leading step where $\sigma_{k+1} > \max_i r^{(i)} + \delta$ overwrites $100\%$ of tokens identically regardless of transformer output, we skip redundant prefix steps mathematically:
+\begin{eqbox}
+\begin{equation}
+  k_{\text{start}} = \min\!\left\{\,k : \sigma_{k+1} \le \max_i r^{(i)} + \delta\,\right\}, \qquad
+  z_{\text{init}} = (1 - \sigma_{k_{\text{start}}})\,z_{\text{draft}} + \sigma_{k_{\text{start}}}\,\epsilon.
+  \label{eq:prefix_trim}
+\end{equation}
+\end{eqbox}
+On LTX-2.5's steep schedule, Eq.~\eqref{eq:prefix_trim} reduces 8 denoising steps to \textbf{3 active steps} for Cut-and-Drag ($15.7\text{--}16.4\text{\,s}$) and \textbf{2 active steps} for Storm-to-Flight chaining ($10.8\text{\,s}$) without approximation.
+
+\subsection{Concentric Multi-Clock Identity Lock and Vacated-Origin Hold}
+Binary dual-clock schedules (object vs.\ background) break down on small human subjects under $32\times 32$ compression. Releasing at $r = 0.65$ exposes a 1--2 token face to $72.5\%$ noise ($\sigma = 0.725$), distorting facial features, whereas holding the entire silhouette at $r = 0.35$ leaves hard composite edges. We generalize dual-clock control to a \textbf{four-tier spatiotemporal release field}:
+\begin{eqbox}
+\begin{equation}
+  R_{\text{px}}[f, y, x] =
+  \begin{cases}
+    0.00, & f = 0 \text{ (locked real anchor outside frame-0 edit mask)}, \\
+    0.35, & (y,x) \in \mathcal{M}_{\text{core}}(f) \quad\text{(face/suit held through } \sigma=0.422\text{)}, \\
+    0.72, & (y,x) \in \mathrm{Dilate}(\mathcal{M}_{\text{core}}(f)) \setminus \mathcal{M}_{\text{core}}(f) \quad\text{(lighting halo)}, \\
+    0.70, & (y,x) \in \mathcal{W}_{M_{\text{cam}}(f)}(\mathcal{M}_{\text{core}}(0)) \quad\text{(vacated origin)}, \\
+    0.84 \text{ or } 0.985, & \text{background scene or masked VFX edit region.}
+  \end{cases}
+  \label{eq:multiclock}
+\end{equation}
+\end{eqbox}
+Warping the vacated origin footprint by the $3\times 3$ camera affine matrix $M_{\text{cam}}(f)$ (zoom, pan, roll) prevents ghost duplicates at the starting position. For reverse \emph{Masked $\to$ Drag} chaining on an already-edited animated video plate $B_f$, each row $y$ blends between the clean static plate $P$ and per-frame Telea inpainting $\mathrm{Inpaint}(B_f)$ according to row-wise outside-hole divergence $\bar{\Delta}_y = \mathrm{mean}_{x \notin H} |B_f[y,x] - P[y,x]|$, keeping the unmodified beach plate below while healing animated storm clouds above.
+
+\section{Method II: Layer-2A Inner-DiT Regional Cross-Attention}
+
+\subsection{Why Single-Prompt Token Masking Leaks in LTX-2.5}
+Inspecting \texttt{LTX2TextConnectors} in LTX-2.5 shows an \textbf{8-layer bidirectional 1D transformer with 128 learnable registers} appended across the 1,024-token sequence before the 48-block DiT. Encoding a single combined prompt therefore mixes storm and sunset concepts across all text tokens and registers prior to cross-attention.
+
+\subsection{Connector-Isolated Multi-Prompt Routing in \texttt{block.attn2}}
+In \texttt{ltx\_control/regional\_attn.py}, we encode $K$ isolated prompts ($k=0$ base scene, $k=1,\dots,K-1$ regional overlays) independently through Gemma-4 INT8 and \texttt{pipe.connectors}, producing unmixed tensors $E_k \in \mathbb{R}^{1 \times L \times 4096}$. A forward pre-hook on \texttt{pipe.transformer} concatenates $E_{\text{cat}} = [E_0;\dots;E_{K-1}]$ along the token axis (leaving audio conditioning unchanged), so every transformer block $\ell \in \{0,\dots,47\}$ applies its trained per-layer AdaLN modulation $E_k^{\text{mod}} = E_k \odot (1 + s_\ell) + b_\ell$ identically across regions. Inside our drop-in \texttt{RegionalCrossAttnProcessor} on \texttt{block.attn2}, each video token $i \in \{1,\dots,N_{\text{vid}}\}$ with normalized causal region weights $w_k(i) \in [0,1]$ ($\sum_{k=0}^{K-1} w_k(i) = 1$) computes:
+\begin{eqbox}
+\begin{equation}
+  \mathrm{Attn2}_{\text{regional}}^{(\ell)}(Q_i) =
+  \mathrm{Out}_\ell\!\left(
+    2\sigma(g_\ell(h_i)) \odot
+    \sum_{k=0}^{K-1} w_k(i)\,\mathrm{SDPA}\!\left(Q_i,\, K_\ell(E_k^{\text{mod}}),\, V_\ell(E_k^{\text{mod}})\right)
+  \right),
+  \label{eq:regional_attn2}
+\end{equation}
+\end{eqbox}
+preserving LTX-2.5's per-head gated attention $2\sigma(g_\ell(h_i))$ and native $L=1024$ softmax calibration. Pure-CPU tests in \texttt{test\_regional\_attn.py} confirm $<10^{-5}$ agreement with \texttt{LTX2PerturbedAttnProcessor} when $E_0 = \dots = E_{K-1}$ and exact $0.0$ cross-region leakage on disjoint tokens. To map inner-network specialization on Step 1 ($\sigma = 0.9875$), we record each block's relative L2 cross-attention shift:
+\begin{eqbox}
+\begin{equation}
+  \Delta_\ell = \frac{\left\|\mathrm{Attn2}_{\text{regional}}^{(\ell)} - \mathrm{Attn2}_{\text{base}}^{(\ell)}\right\|_2}{\left\|\mathrm{Attn2}_{\text{base}}^{(\ell)}\right\|_2 + \varepsilon},
+  \qquad \ell \in \{0, 1, \dots, 47\}.
+  \label{eq:layer_delta}
+\end{equation}
+\end{eqbox}
+
+\section{Empirical Results on Apple M4 Max (64\,GB)}
+
+All benchmarks ran locally on \texttt{ltx-2.5-22b-distilled-Q4\_K\_M.gguf} + Gemma-4 INT8 ($25\text{f} @ 24\text{\,fps} = 1.04\text{\,s}$), with zero cloud compute and zero additional model downloads. Sequential staging with Unsloth's MPS GGUF dense cache (25\% free-RAM guard) and \texttt{float32} RoPE patching accelerated denoising $12\times$ from $65.9\text{\,s/step}$ to $4.9\text{--}5.8\text{\,s/step}$ at $17.28\text{--}17.65\text{\,GiB}$ peak MPS ($0.03\text{\,GiB}$ idle).
+
+\begin{table}[h!]
+\centering
+\small
+\caption{End-to-end Apple M4 Max (64\,GB) benchmark summary across Layer-1 and Layer-2A workflows.}
+\label{tab:benchmarks}
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+\textbf{Experiment} & \textbf{Canvas} & \textbf{Steps} & \textbf{Denoise} & \textbf{Peak MPS} \\
+\midrule
+Synthetic Boat Steering (Right vs.\ Left) & $512\times 320$ & $3/8$ & $39.1\text{--}51.2\text{\,s}$ & $17.28\text{\,GiB}$ \\
+Real-Photo Coastal Coupe (Highway vs.\ Turnout) & $512\times 288$ & $3/8$ & $15.7\text{--}16.4\text{\,s}$ & $17.28\text{\,GiB}$ \\
+Indian Hero Takeoff + Upward Camera Tilt & $512\times 288$ & $3/8$ & $16.0\text{\,s}$ & $17.65\text{\,GiB}$ \\
+Masked Region Edit (Sky $\to$ Lightning Storm) & $512\times 288$ & $6/8$ & $31.4\text{\,s}$ & $17.65\text{\,GiB}$ \\
+Single-Pass Face-Locked Takeoff + Storm & $512\times 288$ & $6/8$ & $31.2\text{\,s}$ & $17.65\text{\,GiB}$ \\
+Bidirectional Chain (Storm Video $\to$ Hero Launch) & $512\times 288$ & $2/8$ & \textbf{10.8\,s} & $17.65\text{\,GiB}$ \\
+Exp.\ 01: Layer-2A Inner \texttt{attn2} Regional (48 blks) & $512\times 288$ & $6/8$ & $50.7\text{\,s}$ & $17.28\text{\,GiB}$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Experiment 01: Layer-2A Regional Cross-Attention (\texttt{block.attn2})}
+Using identical seed ($42$), rough draft, camera tilt, and concentric release map ($r_{\text{core}}=0.35$, $r_{\text{halo}}=0.72$, $r_{\text{bg}}=0.84$, $r_{\text{sky}}=0.985$), we compare \textbf{Run A} (Layer-1 outer control with one combined prompt) against \textbf{Run B} (+ Layer-2A \texttt{attn2} routing across \texttt{beach\_base} $38.8\%$, \texttt{sky\_storm} $43.5\%$, and \texttt{hero\_warm} $17.7\%$). Metrics across frames 1--24 appear in Table~\ref{tab:exp01} and Figures~\ref{fig:exp01_ab} and~\ref{fig:layer_profile}.
+
+\begin{table}[h!]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{5pt}
+\caption{Experiment 01 controlled A/B metrics (Seed 42, $512\times 288\times 25\text{f}$, \texttt{exp01\_regional\_cross\_attn/results.json}).}
+\label{tab:exp01}
+\begin{tabular}{@{}lccc@{}}
+\toprule
+\textbf{Metric (Frames 1--24)} & \textbf{Run A (Outer Only)} & \textbf{Run B (+ Inner \texttt{attn2})} & $\boldsymbol{\Delta}\;(\text{B}-\text{A})$ \\
+\midrule
+Sky Storm Purity ($\mathrm{B}-\mathrm{R}$ mean) & $+0.38$ & $\mathbf{+11.04}$ & $\mathbf{+10.66\;(29\times)}$ \\
+Sky Frame-1 Storm Lock ($f_{01}\;\mathrm{B}-\mathrm{R}$) & $-3.44$ & $\mathbf{+15.55}$ & $\mathbf{+18.99}$ \\
+Sky Contrast ($\sigma_{\text{luma}}$) / Shift vs.\ Sunset ($L_1$) & $30.42\; /\; 55.59$ & $\mathbf{31.51\; /\; 60.85}$ & $+1.10\; /\; +5.26$ \\
+Beach Preservation ($L_1$, lower is better) & $23.00$ & $\mathbf{22.72}$ & $-0.28$ \\
+Hero PSNR / Face Warmth Shift ($\mathrm{R}-\mathrm{B}$) & $19.44\text{\,dB}\; /\; -4.80$ & $19.40\text{\,dB}\; /\; \mathbf{-4.53}$ & $-0.05\text{\,dB}\; /\; +0.27$ \\
+Denoise Time (6 steps) / Peak MPS & $35.0\text{\,s}\; /\; 17.28\text{\,GiB}$ & $50.7\text{\,s}\; /\; 17.28\text{\,GiB}$ & $+15.7\text{\,s}\; /\; +0.00\text{\,GiB}$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[h!]
+  \centering
+  \includegraphics[width=\linewidth]{../experiments/exp01_regional_cross_attn/ab_contact_sheet.png}
+  \caption{\textbf{Experiment 01 A/B Comparison (2560\,px native tiles).} Run A (middle) exhibits sunset bleed at $f_0$ and places stray lightning onto the ocean and beach ($f_{18}\text{--}f_{24}$). Run B (bottom) restricts deep indigo storm clouds to the sky from $f_0$, preserves turquoise surf and warm sand, and maintains sunlit hero identity.}
+  \label{fig:exp01_ab}
+\end{figure}
+
+\begin{figure}[h!]
+  \centering
+  \includegraphics[width=\linewidth]{../experiments/exp01_regional_cross_attn/layer_attn_profile.png}
+  \caption{\textbf{48-Layer Inner-DiT Cross-Attention Sensitivity Profile ($\Delta_\ell$, Step 1, $\sigma=0.9875$).} Semantic prompt routing concentrates in \textbf{blocks 5--33} (peaks at Block 5 \texttt{sky\_storm} $=2.35$, Block 11 \texttt{hero\_warm} $=2.94$, Block 20 $=2.23$, Block 28 $=2.08$) and decays near zero in \textbf{blocks 38--47} ($0.01\text{--}0.29$). Restricting hooks to blocks 4--33 reduces routing overhead by $\sim 40\%$ with negligible semantic loss.}
+  \label{fig:layer_profile}
+\end{figure}
+
+\begin{figure}[h!]
+  \centering
+  \includegraphics[width=\linewidth]{../assets/storm_to_flight_contact_sheet_1s.png}
+  \caption{\textbf{Bidirectional \emph{Masked $\to$ Drag} Chaining ($10.8\text{\,s}$, 2 active steps).} An edited 25-frame lightning video serves as the animated background plate for Drag \& Move with row-aware plate/inpaint hole filling, launching the hero upward inside the storm while preserving facial identity.}
+  \label{fig:storm_to_flight}
+\end{figure}
+
+\begin{figure}[h!]
+  \centering
+  \includegraphics[width=\linewidth]{../assets/car_contact_sheet_1s.png}
+  \caption{\textbf{Real-Photo Cut-and-Drag ($15.7\text{\,s}$ / $16.4\text{\,s}$).} Same photograph ($f_0$ locked), prompt, and seed ($42$): Path A accelerates down the curving highway while Path B pulls onto the wet right turnout with zero origin ghosting.}
+  \label{fig:car}
+\end{figure}
+
+\subsection{Experiment 02: Layer-2B Self-Attention $K/V$ Lock (\texttt{block.attn1}): Negative Result}
+To test whether self-attention $K/V$ injection can preserve small moving faces without concentric core locking ($r_{\text{core}}=0.35$), we ran a 5-way stress test at $r_{\text{obj}}=0.65$ (3 active steps, Seed 42, \texttt{kv\_identity.py}) covering both orthogonal-RoPE zero-displacement global frame-0 $K/V$ blending (Runs B/C) and 1-to-1 trajectory-correspondence logit boosting with matched $V$ (Runs D/E). Every \texttt{block.attn1} intervention degraded face fidelity relative to unhooked Run A (Table~\ref{tab:exp02}):
+
+\begin{table}[h!]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{5pt}
+\caption{Experiment 02 controlled \texttt{block.attn1} stress test ($r_{\text{obj}}=0.65$, Seed 42, \texttt{exp02\_kv\_identity/results.json}).}
+\label{tab:exp02}
+\begin{tabular}{@{}lccccc@{}}
+\toprule
+\textbf{Run (3 Active Steps, $17.28\text{\,GiB}$ MPS)} & \textbf{Denoise} & \textbf{Face PSNR} & \textbf{Face NCC} & \textbf{Hero PSNR} & \textbf{Bg $L_1$} \\
+\midrule
+\textbf{Run A: Outer Control Only} (no \texttt{attn1} hook) & \textbf{16.0\,s} & \textbf{16.58\,dB} & \textbf{0.7774} & \textbf{16.61\,dB} & 22.01 \\
+Run B: Global Pre-RoPE $K/V$ ($\alpha=0.45$, blks 12--39) & 19.1\,s & 16.22\,dB & 0.7470 & 15.98\,dB & 22.27 \\
+Run C: Global Pre-RoPE $K/V$ ($\alpha=0.70$, blks 8--41) & 23.1\,s & 14.68\,dB & 0.6318 & 15.25\,dB & 21.85 \\
+Run D: Trajectory-Corresp Logit Boost ($+3.5$, blks 12--39) & 20.2\,s & 14.96\,dB & 0.6770 & 15.32\,dB & 22.09 \\
+Run E: Corresp Boost ($+2.5$) + Matched $V$ ($\alpha=0.15$) & 21.6\,s & 15.61\,dB & 0.7094 & 15.70\,dB & 22.48 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\noindent
+Three architectural constraints explain this negative result: (1) \textbf{causal 1-frame vs.\ 8-frame channel mismatch} ($t=0$ encodes a static image while $t \ge 1$ encodes 8-frame motion chunks, so injecting $t=0$ values induces motion lag); (2) the \textbf{sub-token $32\times 32$ spatial bottleneck} (a $26\text{\,px}$ head occupies $<1$ token, inaccessible to inter-token attention); and (3) \textbf{8-step distilled \texttt{attn1} fragility}. On distilled LTX-2.5, \texttt{block.attn2} cross-attention is the effective attention hook.
+
+\subsection{Experiment 03: Layer-2C Velocity-Field Steering ($v_\theta$) and Mid-Step $\hat{z}_0$ Probe}
+In contrast to \texttt{block.attn1} perturbation, intervening directly on LTX-2.5's predicted Flow-Matching velocity field $v_\theta(z_t, \sigma)$ (\texttt{velocity\_steer.py}) works at zero extra VRAM and $0.0$ perturbation on background and frame-0 tokens. At each active step $\sigma$, we compute the instantaneous clean estimate $\hat{z}_0$ and apply a continuous bridge-velocity pull $\gamma_i \in [0,1]$ on moving subject tokens ($t \ge 1$):
+\begin{eqbox}
+\begin{equation}
+  v_{\text{steered}}^{(i)} = (1 - \gamma_i)\,v_\theta^{(i)}(z_t,\sigma) + \gamma_i\,\frac{z_t^{(i)} - z_{\text{draft}}^{(i)}}{\sigma},
+  \qquad
+  \hat{z}_0(\sigma) = z_t - \sigma\,v_\theta(z_t, \sigma).
+  \label{eq:vel_steer}
+\end{equation}
+\end{eqbox}
+On the same $r_{\text{obj}}=0.65$ stress test (Seed 42, 3 active steps, $17.28\text{\,GiB}$ MPS), velocity steering raises Face PSNR by up to \textbf{+2.29\,dB} and Face NCC by \textbf{+0.088} while slightly reducing background error (Table~\ref{tab:exp03}, Figure~\ref{fig:exp03_z0}):
+
+\begin{table}[h!]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{5pt}
+\caption{Experiment 03 Layer-2C velocity steering ($r_{\text{obj}}=0.65$, Seed 42, \texttt{exp03\_velocity\_steer/results.json}).}
+\label{tab:exp03}
+\begin{tabular}{@{}lccccc@{}}
+\toprule
+\textbf{Run (3 Active Steps, $17.28\text{\,GiB}$ MPS)} & \textbf{Denoise} & \textbf{Face PSNR} & \textbf{Face NCC} & \textbf{Hero PSNR} & \textbf{Bg $L_1$} \\
+\midrule
+Run A: Unsteered Outer Only ($\gamma=0.00$) & $16.35\text{\,s}$ & $16.58\text{\,dB}$ & $0.7774$ & $16.61\text{\,dB}$ & $22.01$ \\
+\textbf{Run B: Soft Velocity Steer ($\gamma=0.35$)} & \textbf{16.35\,s (+0.0\,s)} & \textbf{18.00\,dB (+1.42)} & \textbf{0.8376} & \textbf{17.90\,dB} & \textbf{21.82} \\
+\textbf{Run C: Firm Velocity Steer ($\gamma=0.55$)} & $18.20\text{\,s}$ & \textbf{18.87\,dB (+2.29)} & \textbf{0.8656} & \textbf{18.73\,dB} & \textbf{21.71} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[h!]
+  \centering
+  \includegraphics[width=\linewidth]{../experiments/exp03_velocity_steer/z0_progression_sheet.png}
+  \caption{\textbf{Experiment 03 Mid-Step $\hat{z}_0 = z_t - \sigma v_\theta$ Crystallization Probe.} Step 1 ($\sigma=0.909$, $5.1\text{\,s}$ into denoising) already resolves trajectory layout and ranks Run B ahead of Run A (Face NCC $0.255$ vs.\ $0.170$; subject drift $0.815$ vs.\ $0.963$), allowing 5-second early-exit critics for Layer-3 agents.}
+  \label{fig:exp03_z0}
+\end{figure}
+
+\subsection{Experiment 04: Layer-2D 3D RoPE Phase Manipulation}
+LTX-2.5 computes 3D Split RoPE from continuous patch coordinates $(t_{\text{sec}}, y_{\text{px}}, x_{\text{px}})$ inside its rotary embedding module. Hooking coordinates before phase evaluation (\texttt{rope\_control.py}, $+0.00\text{\,s}$, $+0.00\text{\,GiB}$) in \textbf{pure I2V mode with zero pixel-warped draft} (frame 0 locked at $r=0$, frames $1\ldots 24$ free at $r=0.96$ from $\sigma=0.975$, Seed 42):
+\begin{eqbox}
+\begin{equation}
+  t'_m = t_0 + \alpha_t (t_m - t_0), \qquad
+  x'_m = x_m + \Delta x \cdot \frac{m}{T_{\text{lat}} - 1}, \qquad m \ge 1.
+  \label{eq:rope_mod}
+\end{equation}
+\end{eqbox}
+
+\begin{table}[h!]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\caption{Experiment 04 pure 3D RoPE phase manipulation (Zero pixel warp, Seed 42, \texttt{exp04\_rope\_control/results.json}).}
+\label{tab:exp04}
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+\textbf{Run (Pure I2V, 4 Active Steps)} & \textbf{Flow Speed} & \textbf{Signed $\text{Flow}_x$} & \textbf{$f_0\!\to\!f_{24}\;L_1$} & \textbf{Sharpness} \\
+\midrule
+A. Baseline 3D RoPE ($\alpha_t=1.0, \Delta x=0$) & $1.936\text{\,px/f}$ & $+0.080\text{\,px/f}$ & $47.31$ & $208.3$ \\
+\textbf{B. RoPE Slow-Mo ($\alpha_t=0.25$)} & \textbf{0.429\,px/f ($4.5\times$)} & $-0.072\text{\,px/f}$ & $45.38$ & \textbf{203.3 (98\%)} \\
+C. RoPE Fast-Forward ($\alpha_t=3.0$) & \textbf{2.127\,px/f} & $-0.199\text{\,px/f}$ & $51.16$ & $160.3$ \\
+D. RoPE Latent Pan ($\Delta x=+128\text{\,px}$) & $1.395\text{\,px/f}$ & \textbf{$-0.354\text{\,px/f}$ (R)} & $53.10$ & $125.3$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[h!]
+  \centering
+  \includegraphics[width=\linewidth]{../experiments/exp04_rope_control/rope_contact_sheet.png}
+  \caption{\textbf{Experiment 04 Pure 3D RoPE Comparison (Zero Pixel Warp).} Compressing continuous RoPE time (Row B, $0.25\times$) yields $4.5\times$ slower motion at $98\%$ sharpness with zero overhead. Spatial panning (Row D, $+128\text{\,px}$) steers direction ($\text{flow}_x=-0.354\text{\,px/f}$) but introduces 8-frame causal chunk discontinuities at $f_9$ and $f_{17}$ along with spatial blur.}
+  \label{fig:exp04_rope}
+\end{figure}
+
+\subsection{Experiment 05: Layer-2E Bidirectional Audio-Video Coupling (\texttt{a2v} / \texttt{v2a})}
+LTX-2.5 jointly denoises 576 video tokens and 26 audio tokens ($25\text{\,tok/s} = 40\text{\,ms/tok}$, decoded to $48\text{\,kHz}$ stereo via its audio VAE and vocoder) through per-block \texttt{a2v} and \texttt{v2a} cross-attention. Hooking all 48 blocks (\texttt{av\_coupling.py}):
+\begin{eqbox}
+\begin{equation}
+  h_{\text{vid}} \leftarrow h_{\text{vid}} + g_{\text{a2v}} \odot \left(\lambda_{\text{a2v}}(i)\,\mathrm{Attn}_{\text{a2v}}\right),
+  \qquad
+  h_{\text{aud}} \leftarrow h_{\text{aud}} + g_{\text{v2a}} \odot \left(\lambda_{\text{v2a}}(t)\,\mathrm{Attn}_{\text{v2a}}\right).
+  \label{eq:av_coupling}
+\end{equation}
+\end{eqbox}
+We test both directions causally: (1) \textbf{Vision $\to$ Sound} with a programmed lightning flash at $f_{12}\text{--}f_{15}$ ($t=0.50\text{--}0.63\text{\,s}$) and free 8-step audio ($\lambda_{\text{v2a}} \in \{0.0, 1.0, 2.5\}$), and (2) \textbf{Sound $\to$ Vision} with locked thunderclap audio ($r_{\text{aud}}=0.0$) over a neutral dark sky ($\lambda_{\text{a2v}}=0.0$ vs.\ $2.5$ masked on sky).
+
+\begin{table}[h!]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{3.5pt}
+\caption{Experiment 05 bidirectional audio-video coupling ($48\text{\,kHz}$ stereo, Seed 42, \texttt{exp05\_av\_coupling/results.json}).}
+\label{tab:exp05}
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+\textbf{Run (48\,kHz Stereo, $17.28\text{\,GiB}$ MPS)} & \textbf{Pre-Flash} & \textbf{Flash RMS} & \textbf{Onset Jump} & \textbf{Key Causal Finding} \\
+\midrule
+A. Blind Audio ($\lambda_{\text{v2a}}=0.0$) & $-7.48\text{\,dB}$ & $-9.20\text{\,dB}$ & $-1.71\text{\,dB}$ & Peak at $f_{01}$ ($0.06\text{\,s}$, unsynced) \\
+B. Native LTX-2.5 ($\lambda_{\text{v2a}}=1.0$) & $-10.16\text{\,dB}$ & $-9.64\text{\,dB}$ & $\mathbf{+0.53\text{\,dB}}$ & Peak at $f_{15}$ ($0.65\text{\,s}$, synced) \\
+\textbf{C. Amplified $\lambda_{\text{v2a}}=2.5$} & $\mathbf{-17.75\text{\,dB}}$ & $\mathbf{-10.01\text{\,dB}}$ & $\mathbf{+7.74\text{\,dB}}$ & $\mathbf{+10.65\text{\,dB}}$ step at $f_{13}$ ($42\text{\,ms}$) \\
+D vs.\ E: Locked Audio ($\lambda_{\text{a2v}}=0$ vs.\ $2.5$) & \multicolumn{2}{c}{Sky $L_1=\mathbf{5.036}$ (bg $0.537$)} & $f_{12}\;\Delta\text{Luma}+4.41$ & $f_{12}$ sky bolt ($9.4\times$ local) \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\begin{figure}[h!]
+  \centering
+  \includegraphics[width=\linewidth]{../experiments/exp05_av_coupling/av_sync_envelope.png}
+  \caption{\textbf{Experiment 05 Vision-to-Audio Synchronization ($48\text{\,kHz}$ RMS).} Severing \texttt{v2a} produces flat unsynced noise ($-1.71\text{\,dB}$). Amplifying $\lambda_{\text{v2a}}=2.5$ lowers pre-flash ambience to $-18.4\text{\,dB}$ and triggers a $+10.65\text{\,dB}$ thunderclap step at $f_{13}$ ($42\text{\,ms}$ after the $f_{12}$ flash).}
+  \label{fig:exp05_sync}
+\end{figure}
+
+\begin{figure}[h!]
+  \centering
+  \includegraphics[width=\linewidth]{../experiments/exp05_av_coupling/av_48layer_profile.png}
+  \caption{\textbf{48-Layer Bidirectional Audio-Video Cross-Attention Map of LTX-2.5 (22B).} Cross-modal coupling is \textbf{70$\times$ Video-Dominant}: \texttt{v2a} peaks at $\mathbf{35.02}$ (Block 28) and $19.44$ (Block 35), while \texttt{a2v} peaks at $\mathbf{0.500}$ (Block 18) with a late-decoder resurgence at Blocks 43--45 ($0.30\text{--}0.34$).}
+  \label{fig:exp05_layers}
+\end{figure}
+
+\section{Synthesis and Open Directions}
+
+\begin{enumerate}[leftmargin=1.5em,itemsep=2pt]
+  \item \textbf{Empirical Layer-2 Design Rulebook:} Across the five internal DiT surfaces, \textbf{Layer-2A} (regional \texttt{attn2} in Blocks 5--33), \textbf{Layer-2C} ($v_\theta$ velocity steering and 5-second $\hat{z}_0$ probes), \textbf{Layer-2D} (temporal RoPE scaling), and \textbf{Layer-2E} (\texttt{a2v}/\texttt{v2a} coupling) yield measurable control at $+0.00\text{\,GiB}$ extra memory. \textbf{Layer-2B} (\texttt{attn1} $K/V$ locks) degrades distilled trajectories under $32\times 32$ compression and should be replaced by velocity steering.
+  \item \textbf{Stage-2 $2\times$ Latent Upsampler:} Overcoming the $<1$-token facial bottleneck documented in Experiment~02 requires pairing Layer-2C velocity steering with LTX-2.5's cached \texttt{latent\_upsampler} ($512\times 288 \to 1024\times 576$), quadrupling facial token area.
+  \item \textbf{Layer-3 Closed-Loop Agents:} Combining 5.1-second Step-1 $\hat{z}_0$ probes with deterministic Layer-2A/2C/2D/2E controls enables local vision-language critics that prune bad seeds early and co-direct video and $48\text{\,kHz}$ audio with zero cloud GPU cost.
+\end{enumerate}
+
+\begin{thebibliography}{7}
+\small
+\setlength{\itemsep}{0pt}
+\setlength{\parskip}{0pt}
+\bibitem{jaiswal2026lsp} S.~Jaiswal, A.~Bagchi, M.~Hebert, and D.~Pathak. \emph{Latent Space Programming}. Carnegie Mellon University, 2026. \url{https://latent-space-programming.github.io/}
+\bibitem{zhang2026cookbook} H.~Zhang. \emph{Agentic Video Control Cookbook}. GitHub, 2026. \url{https://github.com/haoz19/agentic-video-control-cookbook}
+\bibitem{meng2022sdedit} C.~Meng et al. \emph{SDEdit: Guided Image Synthesis and Editing with Stochastic Differential Equations}. ICLR, 2022.
+\bibitem{avrahami2023bld} O.~Avrahami, O.~Fried, and D.~Lischinski. \emph{Blended Latent Diffusion}. ACM TOG (SIGGRAPH), 2023.
+\bibitem{ttm2025} \emph{Time-to-Move: Training-Free Motion Controlled Video Generation via Dual-Clock Denoising}. \url{https://time-to-move.github.io/}
+\bibitem{ltx25} Lightricks. \emph{LTX-2.5 Joint Audio-Video Foundation Model}, 2026.
+\bibitem{unsloth2026} Unsloth AI. \emph{LTX-2.5 Dynamic GGUF Quantization \& Apple Silicon MPS Dense Cache}, 2026.
+\end{thebibliography}
+
+\vspace{0.8em}
+\noindent\rule{\linewidth}{0.4pt}\\[-0.2em]
+{\footnotesize\color{Sage} Attribution: Bharat Shetty Barkur (\href{mailto:bharat@latentsig.com}{bharat@latentsig.com}), Latentsig AI. Code and reproducible data at \url{https://github.com/latentsig/ltx-latent-control}.}
+
+\end{document}

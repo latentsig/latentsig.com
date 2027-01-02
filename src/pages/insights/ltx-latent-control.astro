@@ -1,0 +1,122 @@
+---
+import Article from '../../research/ltx-latent-control.md';
+import Layout from '../../layouts/Layout.astro';
+
+const pageTitle = 'Training-Free Latent Control in Distilled Audio-Video Flow-Matching Transformers';
+const description = 'Why we mapped all five internal control surfaces of Lightricks LTX-2.5 (22B) on a single 64 GB Apple M4 Max, what worked, what failed, and how to reproduce every result.';
+---
+
+<Layout title={`${pageTitle} · Latentsig AI`} description={description} article>
+  <div class="ltx-article">
+  <div class="reading-progress" aria-hidden="true"><span id="progress-bar"></span></div>
+  <div class="research-page">
+    <header class="hero">
+      <div class="hero-grid"></div>
+      <div class="hero-glow"></div>
+      <div class="hero-inner">
+        <div class="hero-copy">
+          <a href="/insights/" class="back-link"><span aria-hidden="true">←</span> Insights</a>
+          <div class="eyebrow-row"><span class="eyebrow">Latentsig Research Notes № 01</span><span>12 min overview + Full Paper</span></div>
+          <h1>Training-Free Latent Control in <em>Distilled Audio-Video Transformers</em></h1>
+          <p>{description}</p>
+          <div class="hero-ctas">
+            <a class="cta-primary" href="/research-notes/ltx-latent-control/">Open Full Research Notes № 01 →</a>
+            <a class="cta-secondary" href="/research-notes/ltx-latent-control/paper.pdf">9-Page PDF</a>
+            <a class="cta-secondary" href="https://github.com/latentsig/ltx-latent-control" target="_blank" rel="noreferrer">GitHub ↗</a>
+          </div>
+          <div class="author-row"><span class="author-mark">B</span><span><strong>Bharat Shetty Barkur · Latentsig AI</strong><small>January 2027 · bharat@latentsig.com · 36/36 invariant tests</small></span></div>
+        </div>
+        <div class="hero-system" role="img" aria-label="Five internal DiT control surfaces tested on LTX-2.5 22B running on Apple M4 Max at 17.28 GiB MPS">
+          <div class="hero-label">LTX-2.5 · 48-BLOCK AUDIO-VIDEO DiT</div>
+          <div class="hero-node"><small>LAYER 1 · OUTER VAE BOUNDARY</small><strong>Causal 32x32x8 Release Maps</strong><span>10.8–31.8 s denoise · 12x MPS speedup</span></div>
+          <div class="hero-arrow" aria-hidden="true">↓</div>
+          <div class="hero-node encoder-node"><small>LAYER 2 · FIVE INNER-NETWORK HOOKS</small><strong><code>attn2</code> · <code>attn1</code> · <code>v_θ</code> · <code>RoPE</code> · <code>a2v/v2a</code></strong><span>0 training · 0 gradients · 17.28 GiB MPS</span></div>
+          <div class="hero-arrow" aria-hidden="true">↓</div>
+          <div class="hero-node patch-node"><small>BIDIRECTIONAL 48 kHz AUDIO-VIDEO</small><strong>70x Video-Dominant Coupling</strong><span>Block 28 v2a = 35.02 · Block 18 a2v = 0.50</span></div>
+          <span class="example-tag">HEADLINE MEASURED GAINS (SEED 42)</span>
+          <div class="prob-row">
+            <span style="--p:82%">attn2 sky purity <b>29x (0.0 leak)</b></span>
+            <span style="--p:74%">v_theta face PSNR <b>+2.29 dB</b></span>
+            <span style="--p:94%">v2a thunderclap f13 <b>+10.65 dB</b></span>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <section class="signal-strip" aria-label="Study summary">
+      <div><span>01</span><strong>Why we ran this locally.</strong><small>Explicit video control should take 15 seconds on a 64 GB M4 Max, not 5 minutes on an 80 GB cloud H100.</small></div>
+      <div><span>02</span><strong>Both wins and negative results.</strong><small>We report where <code>attn1</code> K/V locks fail (-1.90 dB) alongside where <code>attn2</code>, <code>v_theta</code>, RoPE, and <code>a2v/v2a</code> succeed.</small></div>
+      <div><span>03</span><strong>Full paper and open reproduction.</strong><small>Every figure, 48 kHz MP4, SVG profile, and <code>results.json</code> is open-source and backed by 36 CPU tests.</small></div>
+    </section>
+
+    <div class="page-grid">
+      <aside class="toc" aria-label="On this page">
+        <span>On this page</span>
+        <a href="#why-this-work-mattered-right-now">Why this mattered</a>
+        <a href="#what-broke-first-on-a-distilled-8-step-model-layer-1">What broke in Layer 1</a>
+        <a href="#the-complete-five-experiment-layer-2-map">Five-experiment map</a>
+        <a href="#three-takeaways-for-builders-and-researchers">Design rules</a>
+        <a href="#open-code-proofs-and-deterministic-reproduction">Code &amp; reproduction</a>
+        <a href="/research-notes/ltx-latent-control/" class="toc-cta">Full Research Notes ↗</a>
+      </aside>
+      <article class="article-body"><Article /></article>
+    </div>
+
+    <section class="closing">
+      <span>Latentsig Research Notes № 01</span>
+      <h2>Inspect every equation, 48-layer profile, and 48 kHz audio-video clip.</h2>
+      <p>Open the full Latentsig Research Notes edition with native 2560px contact sheets, click-to-zoom lightbox, inline MP4 players, and the compiled 9-page LaTeX PDF.</p>
+      <div class="closing-actions">
+        <a class="closing-primary" href="/research-notes/ltx-latent-control/">Read Full Research Notes № 01 <span>→</span></a>
+        <a class="closing-secondary" href="https://github.com/latentsig/ltx-latent-control" target="_blank" rel="noreferrer">View on GitHub ↗</a>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    const updateProgress = () => {
+      const article = document.querySelector('.article-body');
+      const bar = document.querySelector<HTMLElement>('#progress-bar');
+      if (!article || !bar) return;
+      const rect = article.getBoundingClientRect();
+      const total = article.scrollHeight - window.innerHeight;
+      const read = Math.min(Math.max(-rect.top, 0), total);
+      bar.style.width = `${total > 0 ? (read / total) * 100 : 0}%`;
+    };
+    updateProgress();
+    addEventListener('scroll', updateProgress, { passive: true });
+  </script>
+  </div>
+</Layout>
+
+<style is:global>
+  .ltx-article{--bg:#08101f;--surface:#0d1729;--surface-2:#121d32;--line:#273149;--ink:#e8edff;--muted:#a6aec5;--violet:#a9abff;--violet-2:#7c80ff;--cyan:#86d2ff;--green:#8ddfc7;--amber:#ffb783;--serif:"Hanken Grotesk",sans-serif;--body:"Geist",sans-serif;--mono:"DM Mono",monospace;background:var(--bg);color:var(--ink);font:17px/1.72 var(--body);text-rendering:optimizeLegibility}
+  @scope (.ltx-article){
+  a{color:inherit}::selection{background:#8ddfc7;color:#08101f}
+  .reading-progress{position:fixed;top:0;left:0;width:100%;height:2px;z-index:1000}.reading-progress span{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--green),var(--cyan),var(--violet-2))}
+  .hero{min-height:700px;position:relative;overflow:hidden;display:flex;align-items:center;border-bottom:1px solid var(--line);background:#08101f}.hero-grid{position:absolute;inset:0;background-image:linear-gradient(rgba(160,200,185,.045) 1px,transparent 1px),linear-gradient(90deg,rgba(160,200,185,.045) 1px,transparent 1px);background-size:40px 40px;mask-image:linear-gradient(90deg,#000,rgba(0,0,0,.5),transparent)}.hero-glow{position:absolute;width:680px;height:680px;right:-80px;top:-100px;background:radial-gradient(circle,rgba(141,223,199,.18),rgba(124,128,255,.1) 42%,transparent 70%);filter:blur(10px)}.hero-inner{width:min(1280px,100%);margin:auto;padding:74px clamp(22px,5vw,72px) 84px;position:relative;display:grid;grid-template-columns:minmax(0,1.2fr) minmax(340px,.82fr);gap:68px;align-items:center}.back-link{display:inline-flex;gap:8px;margin-bottom:26px;color:#bac3d8;text-decoration:none;font:500 13px/1 var(--body)}.back-link:hover{color:var(--green)}.eyebrow-row{display:flex;gap:18px;margin-bottom:22px;font:500 12px/1 var(--mono);text-transform:uppercase;letter-spacing:.14em;color:var(--muted)}.eyebrow{color:var(--green);border-left:2px solid var(--green);padding-left:10px}.hero h1{font:600 clamp(40px,4.8vw,64px)/1.06 var(--serif);letter-spacing:-.04em;margin:0;max-width:800px;text-wrap:balance}.hero h1 em{display:block;font-style:normal;color:var(--green)}.hero-copy>p{max-width:680px;margin:24px 0 28px;color:#c6cde0;font-size:clamp(17px,1.9vw,20px);line-height:1.58}
+  .hero-ctas{display:flex;flex-wrap:wrap;gap:12px;margin:0 0 30px}
+  .cta-primary{display:inline-flex;align-items:center;gap:8px;padding:13px 20px;border-radius:8px;background:var(--green);color:#081613;font:600 14px/1 var(--body);text-decoration:none;transition:filter .15s}.cta-primary:hover{filter:brightness(1.08)}
+  .cta-secondary{display:inline-flex;align-items:center;gap:6px;padding:13px 16px;border-radius:8px;border:1px solid #33455f;background:rgba(17,29,49,.8);color:#d7e1f7;font:500 14px/1 var(--body);text-decoration:none;transition:border-color .15s,color .15s}.cta-secondary:hover{border-color:var(--green);color:var(--green)}
+  .author-row{display:flex;gap:13px;align-items:center}.author-mark{width:40px;height:40px;display:grid;place-items:center;border-radius:50%;background:rgba(141,223,199,.16);border:1px solid rgba(141,223,199,.42);font:600 18px/1 var(--serif);color:var(--green)}.author-row>span:last-child{display:flex;flex-direction:column}.author-row strong{font-size:14px}.author-row small{font:400 12px/1.5 var(--mono);color:var(--muted);margin-top:2px}
+  .hero-system{position:relative;padding:22px;border:1px solid rgba(141,223,199,.32);border-radius:14px;background:linear-gradient(145deg,rgba(12,28,32,.95),rgba(10,18,34,.88));box-shadow:0 32px 90px rgba(0,0,0,.28),inset 0 1px rgba(255,255,255,.04)}.hero-label{font:500 12px/1 var(--mono);letter-spacing:.14em;color:var(--green);margin-bottom:15px}.hero-node{border:1px solid #33415d;border-radius:8px;background:#111d31;padding:13px 15px}.hero-node small{display:block;font:500 11px/1 var(--mono);letter-spacing:.1em;color:#7e8aa5}.hero-node strong{display:block;font:600 15px/1.3 var(--serif);margin:7px 0 3px}.hero-node strong code{font:500 13px/1 var(--mono);color:var(--cyan)}.hero-node span{font:400 12px/1.3 var(--mono);color:#8794af}.hero-arrow{text-align:center;color:#63708d;height:20px;line-height:20px}.encoder-node{border-color:rgba(128,131,255,.55);background:linear-gradient(135deg,rgba(128,131,255,.14),#111d31)}.encoder-node small,.encoder-node strong{color:#c4c6ff}.patch-node{border-color:rgba(141,223,199,.5);background:linear-gradient(135deg,rgba(141,223,199,.12),#111d31)}.patch-node small{color:var(--green)}.patch-node strong{color:#dffaf1}.example-tag{display:block;margin:15px 0 9px;color:#7d89a4;font:500 11px/1 var(--mono);letter-spacing:.06em}.prob-row{display:grid;gap:7px}.prob-row span{position:relative;overflow:hidden;padding:9px 11px;border:1px solid #2e3a55;border-radius:6px;color:#aeb7cd;font:500 12px/1 var(--mono);background:#101a2d}.prob-row span:before{content:"";position:absolute;inset:0 auto 0 0;width:var(--p);background:rgba(141,223,199,.14);border-right:1px solid rgba(141,223,199,.45)}.prob-row b{position:relative;float:right;color:var(--green);font-weight:500}
+  .signal-strip{width:min(1280px,100%);margin:auto;display:grid;grid-template-columns:repeat(3,1fr);padding:0 clamp(22px,5vw,72px);border-bottom:1px solid var(--line)}.signal-strip>div{padding:34px 30px 36px 0;display:grid;grid-template-columns:34px 1fr;grid-template-rows:auto auto;column-gap:10px}.signal-strip>div+div{border-left:1px solid var(--line);padding-left:30px}.signal-strip span{grid-row:1/3;font:500 12px/1.3 var(--mono);color:var(--green)}.signal-strip strong{font:600 15px/1.35 var(--serif)}.signal-strip small{font-size:14px;line-height:1.5;color:var(--muted);margin-top:5px}.signal-strip code{font:400 .88em/1 var(--mono);color:#c9e7ff}
+  .page-grid{width:min(1280px,100%);margin:auto;display:grid;grid-template-columns:220px minmax(0,800px) 1fr;gap:64px;padding:86px clamp(22px,5vw,72px) 110px}.toc{grid-column:1;align-self:start;position:sticky;top:90px;display:flex;flex-direction:column}.toc>span{font:500 12px/1 var(--mono);letter-spacing:.15em;text-transform:uppercase;color:var(--green);margin-bottom:14px}.toc>a{font-size:14px;line-height:1.4;color:#919bb5;text-decoration:none;padding:8px 0;border-bottom:1px solid rgba(39,49,73,.55)}.toc>a:hover{color:var(--ink)}.toc>a.toc-cta{margin-top:16px;padding:10px 12px;border:1px solid rgba(141,223,199,.4);border-radius:8px;color:var(--green);background:rgba(141,223,199,.08);text-align:center;font-weight:600}.toc>a.toc-cta:hover{background:rgba(141,223,199,.16)}
+  .article-body{grid-column:2;min-width:0}.article-body>h1:first-of-type{display:none}.article-body>p:first-of-type{font-size:21px;line-height:1.58;color:#d5dbef;margin:0 0 30px}.article-body h2{font:600 35px/1.15 var(--serif);letter-spacing:-.025em;margin:76px 0 22px;scroll-margin-top:90px}.article-body h3{font:600 22px/1.25 var(--serif);margin:38px 0 12px;color:#f0f2ff}.article-body p{color:#b9c1d5;margin:0 0 22px}.article-body strong{color:#f1f3ff;font-weight:600}.article-body a{color:var(--cyan);text-decoration-color:rgba(134,210,255,.32);text-underline-offset:3px}.article-body a:hover{text-decoration-color:var(--cyan)}.article-body ul,.article-body ol{padding-left:24px;margin:0 0 26px;color:#b9c1d5}.article-body ul{list-style:disc}.article-body ol{list-style:decimal}.article-body li{padding-left:7px;margin:9px 0}.article-body li::marker{color:var(--green)}.article-body code{font:400 .86em/1 var(--mono);color:#c9e7ff;background:#121d32;border:1px solid #2a3750;border-radius:4px;padding:2px 5px}
+  .notes-callout{margin:34px 0 42px;padding:26px 28px;border:1px solid rgba(141,223,199,.42);border-radius:12px;background:linear-gradient(135deg,rgba(25,47,40,.92),rgba(13,23,41,.92));display:flex;flex-direction:column;gap:18px;box-shadow:0 20px 50px rgba(0,0,0,.28)}
+  .notes-callout small{display:block;font:500 11px/1 var(--mono);letter-spacing:.14em;color:var(--green);margin-bottom:8px}
+  .notes-callout strong{display:block;font:600 22px/1.25 var(--serif);color:#f3efe3;margin-bottom:8px}
+  .notes-callout p{margin:0!important;font-size:15px!important;line-height:1.58!important;color:#c5d4cc!important}
+  .notes-actions{display:flex;flex-wrap:wrap;gap:10px}
+  .notes-primary{display:inline-flex;align-items:center;padding:11px 18px;border-radius:8px;background:var(--green);color:#081613!important;font:600 14px/1 var(--body);text-decoration:none!important}
+  .notes-secondary{display:inline-flex;align-items:center;padding:11px 15px;border-radius:8px;border:1px solid rgba(141,223,199,.38);background:rgba(12,24,28,.7);color:#dffaf1!important;font:500 14px/1 var(--body);text-decoration:none!important}
+  .evidence-table{width:100%;table-layout:fixed;margin:34px 0;border:1px solid #2d3a55;border-spacing:0;border-radius:10px;overflow:hidden;background:#0f1a2d;text-align:left}.evidence-table caption{padding:0 0 11px;color:#929cb5;text-align:left;font-size:14px}.evidence-table th,.evidence-table td{padding:13px 15px;font-size:14px;line-height:1.48;border-bottom:1px solid #2b3852;overflow-wrap:anywhere;vertical-align:top}.evidence-table th{color:#98a3bc;background:#111d31;font:500 12px/1.3 var(--mono);letter-spacing:.06em}.evidence-table th:nth-child(1){width:24%}.evidence-table th:nth-child(2){width:26%}.evidence-table tbody tr:last-child td{border-bottom:0}.evidence-table strong{color:var(--green)}
+  .recommendation-box{position:relative;overflow:hidden;margin:34px 0 48px;padding:27px 29px 24px;border:1px solid rgba(141,223,199,.42);border-radius:12px;background:linear-gradient(135deg,rgba(141,223,199,.12),rgba(134,210,255,.06) 62%,rgba(13,23,41,.85))}.recommendation-box:before{content:"";position:absolute;inset:0 auto 0 0;width:3px;background:linear-gradient(180deg,var(--green),var(--cyan))}.article-body .recommendation-box h3{margin:0 0 16px;color:#dffaf1;font:600 22px/1.25 var(--serif)}.article-body .recommendation-box ul{margin:0;padding-left:21px;color:#c3cbe0}.article-body .recommendation-box li{margin:10px 0;padding-left:5px;line-height:1.55}
+  .closing{border-top:1px solid var(--line);padding:90px clamp(22px,5vw,72px);text-align:center;background:radial-gradient(circle at 50% 0,rgba(141,223,199,.14),transparent 54%)}.closing>span{font:500 11px/1 var(--mono);letter-spacing:.16em;text-transform:uppercase;color:var(--green)}.closing h2{font:600 clamp(32px,4.5vw,52px)/1.12 var(--serif);letter-spacing:-.035em;max-width:850px;margin:20px auto}.closing p{max-width:640px;margin:0 auto 32px;color:var(--muted)}
+  .closing-actions{display:flex;flex-wrap:wrap;justify-content:center;gap:12px}
+  .closing-primary{display:inline-block;text-decoration:none;background:var(--green);color:#081613;font-weight:600;font-size:15px;padding:14px 22px;border-radius:8px}.closing-primary span{margin-left:6px}
+  .closing-secondary{display:inline-block;text-decoration:none;border:1px solid #354762;background:#111d31;color:#d9e5f9;font-weight:500;font-size:15px;padding:14px 20px;border-radius:8px}
+  @media(max-width:1000px){.hero-inner{grid-template-columns:1fr;gap:48px}.hero-system{max-width:560px}.page-grid{grid-template-columns:1fr;padding-top:56px}.toc{display:none}.article-body{grid-column:1}.signal-strip{grid-template-columns:1fr}.signal-strip>div+div{border-left:0;border-top:1px solid var(--line);padding-left:0}}
+  @media(max-width:640px){.ltx-article{font-size:16px}.hero{min-height:auto}.hero-inner{padding-top:54px;padding-bottom:60px}.hero h1{font-size:36px}.hero-copy>p{font-size:17px}.hero-system{padding:16px}.signal-strip>div{padding:24px 0}.page-grid{padding-bottom:76px}.article-body h2{font-size:28px;margin-top:60px}.evidence-table th,.evidence-table td{padding:10px 8px}}
+  }
+</style>
