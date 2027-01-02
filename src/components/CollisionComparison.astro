@@ -1,0 +1,46 @@
+---
+interface Props {
+  compact?: boolean;
+}
+
+const { compact = false } = Astro.props;
+---
+
+<div class:list={['collision-comparison', { compact }]}>
+  <div class="comparison-heading"><span>Fast hit · Seed 42</span><span>LTX 2.5</span></div>
+  <div class="comparison-frames">
+    <div>
+      <div class="frame-label"><span>Observed</span><strong>Frame 8</strong></div>
+      <div class="frame-crop observed">
+        <img src="/research-notes/latent-code-video/figures/boundary.png" width="1804" height="974" alt="The last observed frame shows one red ball beside one blue ball." loading={compact ? 'lazy' : 'eager'} />
+      </div>
+    </div>
+    <div>
+      <div class="frame-label"><span>Predicted</span><strong>Frame 24</strong></div>
+      <div class="frame-crop predicted">
+        <img src="/research-notes/latent-code-video/figures/boundary.png" width="1804" height="974" alt="The final prediction contains several extra red and blue balls across the table." loading={compact ? 'lazy' : 'eager'} />
+      </div>
+    </div>
+  </div>
+  <p class="comparison-note">{compact ? 'The first extra balls appeared at frame 9.' : 'The same run, before and after the prediction begins.'}</p>
+</div>
+
+<style>
+  .collision-comparison{padding:22px;border:1px solid #334457;border-radius:16px;background:#101c2b;color:#e8edff;box-shadow:0 24px 70px #0003}
+  .comparison-heading{display:flex;justify-content:space-between;gap:12px;margin-bottom:24px;font:500 11px/1.4 "Geist",sans-serif;letter-spacing:.09em;text-transform:uppercase;color:#8ddfc7}
+  .comparison-heading span:last-child{color:#a6aec5}
+  .comparison-frames{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+  .frame-label{display:flex;flex-direction:column;gap:3px;margin-bottom:10px;font:400 12px/1.4 "Geist",sans-serif;color:#a6aec5}
+  .frame-label strong{font-weight:500;color:#e8edff;font-size:14px}
+  .frame-crop{position:relative;aspect-ratio:16/9;overflow:hidden;border-radius:5px;background:#78847c}
+  .frame-crop img{position:absolute;width:352.34375%;height:auto;max-width:none;top:-23.611111%;left:-45.703125%}
+  .predicted img{left:-249.609375%}
+  .comparison-note{margin:17px 0 0;font:400 12px/1.5 "Geist",sans-serif;color:#b5bfd1}
+  .compact{height:100%;box-sizing:border-box;padding:12px 18px;border:0;border-radius:0;box-shadow:none}
+  .compact .comparison-frames{max-width:330px;margin-inline:auto}
+  .compact .comparison-heading{margin-bottom:11px;font-size:10px}
+  .compact .frame-label{flex-direction:row;justify-content:space-between;gap:5px;margin-bottom:6px;font-size:10px}
+  .compact .frame-label strong{font-size:10px}
+  .compact .comparison-note{margin-top:10px;font-size:11px}
+  @media(max-width:600px){.collision-comparison:not(.compact){padding:18px}.comparison-heading{margin-bottom:18px}.frame-label{font-size:11px}.frame-label strong{font-size:13px}}
+</style>

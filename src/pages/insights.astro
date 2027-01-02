@@ -4,6 +4,7 @@ import QuantizationBanner from '../components/QuantizationBanner.astro';
 import GpuHeroAnimation from '../components/gpu/GpuHeroAnimation.astro';
 import WspBanner from '../components/WspBanner.astro';
 import LtxControlBanner from '../components/LtxControlBanner.astro';
+import CollisionComparison from '../components/CollisionComparison.astro';
 import Ai2027Banner from '../components/Ai2027Banner.astro';
 import Vc2027Banner from '../components/Vc2027Banner.astro';
 import Podcasts2026Banner from '../components/Podcasts2026Banner.astro';
@@ -12,6 +13,17 @@ import voiceEvalDraft from '../research/multilingual-voice-agent-evals.md?raw';
 const voiceEvalReadTime = Math.max(1, Math.ceil(voiceEvalDraft.replace(/<[^>]+>/g, ' ').split(/\s+/u).filter(Boolean).length / 220));
 
 const posts = [
+  {
+    tag: 'Research Notes № 02',
+    tagColor: 'primary',
+    readTime: '4-page paper',
+    title: 'Predicting a collision from nine frames with LTX 2.5',
+    excerpt: 'All eight continuations added balls before we could reliably measure the original blue ball\'s displacement. A separate video autoencoder control preserved both balls and both collision times.',
+    author: 'Bharat Shetty Barkur · January 2, 2027',
+    href: '/insights/latent-code-video/',
+    image: undefined,
+    visual: 'latent-code-video',
+  },
   {
     tag: 'Research Notes № 01',
     tagColor: 'primary',
@@ -233,7 +245,9 @@ const posts = [
               class="col-span-12 md:col-span-4 bg-surface-container-low border border-outline-variant/30 rounded-2xl overflow-hidden hover:border-primary transition-all flex flex-col group"
             >
               <div class={`h-48 relative overflow-hidden bg-gradient-to-br ${p.tagColor === 'primary' ? 'from-primary/20 to-surface-container' : p.tagColor === 'secondary' ? 'from-secondary/20 to-surface-container' : 'from-tertiary/20 to-surface-container'}`}>
-                {p.visual === 'ltx-control' ? (
+                {p.visual === 'latent-code-video' ? (
+                  <CollisionComparison compact />
+                ) : p.visual === 'ltx-control' ? (
                   <LtxControlBanner compact />
                 ) : p.visual === 'ai-2027' ? (
                   <Ai2027Banner compact />

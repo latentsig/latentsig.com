@@ -1,0 +1,94 @@
+---
+import Article from '../../research/latent-code-video.md';
+import Layout from '../../layouts/Layout.astro';
+import CollisionComparison from '../../components/CollisionComparison.astro';
+
+const pageTitle = 'Predicting a collision from nine frames with LTX 2.5';
+const description = 'All eight continuations added balls before we could reliably measure the original blue ball\'s displacement. A local LTX 2.5 experiment with two speeds, two paths and two seeds.';
+const sections = [
+  ['what-the-boat-exposed', 'What the boat exposed'],
+  ['two-speeds-one-last-frame', 'Two speeds, one last frame'],
+  ['why-the-score-looked-right', 'Why the score looked right'],
+  ['what-the-controls-tell-us', 'What the controls tell us'],
+  ['replay-the-experiment', 'Replay the experiment'],
+];
+---
+
+<Layout title={`${pageTitle} · Latentsig AI`} description={description} image="/research-notes/latent-code-video/figures/boundary.png" article>
+  <div class="collision-article">
+    <header class="research-hero">
+      <div class="hero-inner">
+        <div class="hero-copy">
+          <a href="/insights/" class="back-link"><span aria-hidden="true">←</span> Insights</a>
+          <p class="eyebrow">Latentsig Research Notes № 02</p>
+          <h1>Predicting a collision from nine frames <em>with LTX 2.5</em></h1>
+          <p class="hero-lead">All eight continuations added balls before we could reliably measure the original blue ball's displacement.</p>
+          <p class="hero-context">We showed the model a red ball approaching a stationary blue ball and withheld the next 16 frames. When we supplied every frame to the video autoencoder, it kept both balls in all four clips.</p>
+          <div class="hero-actions">
+            <a class="primary-action" href="/research-notes/latent-code-video/">Open Research Notes № 02 <span aria-hidden="true">→</span></a>
+            <a class="secondary-action" href="/research-notes/latent-code-video/paper.pdf">4-page PDF</a>
+            <a class="secondary-action" href="https://github.com/latentsig/latent-code-video" target="_blank" rel="noreferrer">GitHub <span aria-hidden="true">↗</span></a>
+          </div>
+          <div class="byline">
+            <a href="mailto:bharat@latentsig.com">Bharat Shetty Barkur</a>
+            <span>Latentsig AI</span>
+            <time datetime="2027-01-02">January 2, 2027</time>
+          </div>
+        </div>
+        <figure class="hero-evidence">
+          <CollisionComparison />
+          <figcaption>One fast-hit continuation, cropped from the recorded comparison. <a href="/research-notes/latent-code-video/figures/boundary.png">Inspect both seeds and the reconstruction control <span aria-hidden="true">↗</span></a></figcaption>
+        </figure>
+      </div>
+    </header>
+
+    <section class="study-strip" aria-label="Experiment summary">
+      <div><span>Input</span><strong>9 observed frames</strong><p>The final observed view is identical across speeds.</p></div>
+      <div><span>Prediction</span><strong>8 continuations</strong><p>Two speeds, hit and miss paths, two random seeds.</p></div>
+      <div><span>Limit</span><strong>No reliable blue-ball track</strong><p>The result applies to this local sampler and layout family.</p></div>
+    </section>
+
+    <div class="reading-grid">
+      <aside class="toc" aria-label="On this page">
+        <span>On this page</span>
+        {sections.map(([id, label]) => <a href={`#${id}`}>{label}</a>)}
+        <a href="/research-notes/latent-code-video/" class="toc-full">Full Research Notes <span aria-hidden="true">↗</span></a>
+      </aside>
+      <article class="article-body"><Article /></article>
+    </div>
+
+    <section class="research-closing">
+      <p class="eyebrow">Latentsig Research Notes № 02</p>
+      <h2>Inspect the frames behind the finding.</h2>
+      <p>The full notes include the comparisons, reconstruction controls and a four-page paper. The repository contains the fixed protocol and reproduction guide.</p>
+      <div class="closing-actions">
+        <a class="primary-action" href="/research-notes/latent-code-video/">Read the full notes <span aria-hidden="true">→</span></a>
+        <a class="secondary-action" href="/research-notes/latent-code-video/paper.pdf">Download the 4-page PDF</a>
+        <a class="secondary-action" href="https://github.com/latentsig/latent-code-video" target="_blank" rel="noreferrer">View the code <span aria-hidden="true">↗</span></a>
+      </div>
+    </section>
+  </div>
+</Layout>
+
+<style is:global>
+  .collision-article{--note-bg:#08101f;--note-line:#273149;--note-ink:#e8edff;--note-muted:#a6aec5;--note-green:#8ddfc7;--note-cyan:#86d2ff;background:var(--note-bg);color:var(--note-ink);font:17px/1.75 "Geist",sans-serif;text-rendering:optimizeLegibility}
+  @scope (.collision-article){
+    a{color:inherit}a:focus-visible{outline:2px solid var(--note-green);outline-offset:5px;border-radius:3px}::selection{background:var(--note-green);color:var(--note-bg)}
+    .research-hero{border-bottom:1px solid var(--note-line);background:radial-gradient(ellipse at 90% 25%,#16352d80,transparent 58%),var(--note-bg)}
+    .hero-inner{width:min(1320px,100%);margin:auto;padding:70px clamp(22px,5vw,72px) 80px;display:grid;grid-template-columns:minmax(0,1.12fr) minmax(0,1fr);gap:56px;align-items:center}
+    .back-link{display:inline-flex;align-items:center;gap:8px;margin-bottom:30px;font-size:13px;text-decoration:none;color:#bbc5d7}.back-link:hover{color:var(--note-green)}
+    .eyebrow{margin:0 0 20px;color:var(--note-green);font-size:11px;font-weight:500;line-height:1.5;letter-spacing:.14em;text-transform:uppercase}
+    h1{margin:0;font:600 clamp(38px,4.1vw,57px)/1.08 "Hanken Grotesk",sans-serif;letter-spacing:-.04em;text-wrap:balance}h1 em{color:var(--note-green);font-style:normal}
+    .hero-lead{font-size:clamp(18px,1.6vw,21px);line-height:1.55;color:#e0e6f3;margin:26px 0 15px}.hero-context{font-size:15px;line-height:1.65;color:var(--note-muted);margin:0 0 28px}
+    .hero-actions,.closing-actions{display:flex;flex-wrap:wrap;gap:10px}.primary-action,.secondary-action{display:inline-flex;align-items:center;justify-content:center;gap:9px;padding:13px 16px;border:1px solid #354760;border-radius:8px;font-size:13px;font-weight:500;line-height:1.4;text-decoration:none;transition:background .15s,border-color .15s}.primary-action{background:var(--note-green);border-color:var(--note-green);color:#081613}.primary-action:hover{background:#a1ecd6}.secondary-action{background:#111d31;color:#dce6f6}.secondary-action:hover{border-color:var(--note-green)}
+    .byline{display:flex;flex-wrap:wrap;gap:4px 12px;margin-top:25px;font-size:12px;line-height:1.6;color:var(--note-muted)}.byline a{font-weight:500;color:var(--note-ink);text-underline-offset:3px}.byline time{flex-basis:100%}
+    .hero-evidence{margin:0;min-width:0}.hero-evidence figcaption{font-size:12px;line-height:1.65;color:var(--note-muted);margin:15px 6px 0}.hero-evidence figcaption a{color:var(--note-cyan);text-underline-offset:3px}
+    .study-strip{width:min(1320px,100%);margin:auto;padding:0 clamp(22px,5vw,72px);display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-bottom:1px solid var(--note-line)}.study-strip>div{padding:28px 25px 30px 0}.study-strip>div+div{border-left:1px solid var(--note-line);padding-left:25px}.study-strip span{display:block;font-size:10px;text-transform:uppercase;letter-spacing:.14em;color:var(--note-green);margin-bottom:7px}.study-strip strong{font-size:16px;font-weight:500;line-height:1.4;display:block}.study-strip p{font-size:13px;line-height:1.55;color:var(--note-muted);margin:7px 0 0}
+    .reading-grid{width:min(1280px,100%);margin:auto;padding:72px clamp(22px,5vw,72px) 90px;display:grid;grid-template-columns:210px minmax(0,760px);gap:64px;justify-content:center}.toc{position:sticky;top:95px;align-self:start;display:flex;flex-direction:column}.toc>span{font-size:11px;line-height:1.4;text-transform:uppercase;letter-spacing:.14em;color:var(--note-green);margin-bottom:15px}.toc a{padding:10px 0;border-bottom:1px solid var(--note-line);font-size:13px;line-height:1.5;text-decoration:none;color:var(--note-muted)}.toc a:hover{color:var(--note-ink)}.toc .toc-full{margin-top:18px;color:var(--note-green);border:0}
+    .article-body{min-width:0;overflow-wrap:break-word}.article-body h2{font:600 clamp(27px,3vw,35px)/1.18 "Hanken Grotesk",sans-serif;letter-spacing:-.025em;margin:65px 0 22px;scroll-margin-top:100px}.article-body h2:first-of-type{margin-top:0}.article-body h3{font:600 22px/1.3 "Hanken Grotesk",sans-serif;margin:38px 0 16px}.article-body p{color:#bdc6d9;margin:0 0 23px}.article-body strong{font-weight:600;color:#edf3ff}.article-body a{color:var(--note-cyan);text-decoration-color:#86d2ff60;text-underline-offset:3px}.article-body a:hover{text-decoration-color:var(--note-cyan)}.article-body ul,.article-body ol{padding-left:24px;margin:0 0 26px;color:#bdc6d9}.article-body ul{list-style:disc}.article-body ol{list-style:decimal}.article-body li{padding-left:5px;margin:8px 0}.article-body li::marker{color:var(--note-green)}.article-body blockquote{border-left:2px solid var(--note-green);padding-left:22px;margin:30px 0}.article-body code{font-size:.85em;background:#121d32;color:#c9e7ff;padding:2px 5px;border-radius:4px}.article-body pre{max-width:100%;overflow:auto;padding:18px;border:1px solid var(--note-line);border-radius:8px;margin:28px 0}.article-body pre code{padding:0;background:transparent;line-height:1.65}
+    .article-body table{display:block;width:100%;overflow-x:auto;border-collapse:collapse;margin:32px 0;border:1px solid var(--note-line);border-radius:8px;font-size:13px;line-height:1.6}.article-body th,.article-body td{padding:12px 14px;text-align:left;vertical-align:top;border-bottom:1px solid var(--note-line);color:#bdc6d9}.article-body th{font-weight:500;background:#111d31;color:var(--note-green);white-space:nowrap}.article-body td{min-width:72px}.article-body tr:last-child td{border-bottom:0}.article-body figure{margin:36px 0}.article-body img{display:block;width:100%;height:auto;border-radius:7px}.article-body figcaption{margin-top:13px;font-size:13px;line-height:1.65;color:var(--note-muted)}
+    .research-closing{padding:72px clamp(22px,5vw,72px) 80px;border-top:1px solid var(--note-line);text-align:center;background:radial-gradient(ellipse at 50% 0,#14332d80,transparent 70%)}.research-closing h2{font:600 clamp(30px,4vw,46px)/1.15 "Hanken Grotesk",sans-serif;letter-spacing:-.03em;margin:0 auto 20px;max-width:700px}.research-closing>p:not(.eyebrow){max-width:650px;margin:0 auto 28px;color:var(--note-muted);font-size:15px}.closing-actions{justify-content:center}
+    @media(max-width:1000px){.hero-inner{grid-template-columns:1fr;gap:38px}.hero-copy{max-width:760px}.hero-evidence{max-width:660px;width:100%}.reading-grid{grid-template-columns:1fr;gap:40px;max-width:880px;padding-top:48px}.toc{position:static;display:flex;flex-direction:row;flex-wrap:wrap;column-gap:18px;row-gap:0}.toc>span{flex-basis:100%;margin-bottom:5px}.toc a{padding:8px 0;font-size:12px}.toc .toc-full{margin:0}.study-strip strong{font-size:15px}}
+    @media(max-width:640px){.collision-article{font-size:16px}.hero-inner{padding-top:42px;padding-bottom:46px;gap:32px}.back-link{margin-bottom:25px}h1{font-size:38px}.hero-lead{font-size:18px;margin-top:22px}.hero-context{font-size:14px}.hero-actions{gap:8px}.hero-actions .primary-action{flex-basis:100%}.primary-action,.secondary-action{padding:12px 14px;font-size:12px}.study-strip{grid-template-columns:1fr}.study-strip>div{padding:20px 0;display:grid;grid-template-columns:80px 1fr;column-gap:12px}.study-strip>div+div{border-left:0;border-top:1px solid var(--note-line);padding-left:0}.study-strip span{grid-row:1/3;margin:2px 0 0}.study-strip p{margin-top:5px}.reading-grid{padding-top:34px;padding-bottom:60px;gap:28px}.article-body h2{margin-top:48px;scroll-margin-top:85px}.article-body table{font-size:12px}.article-body th,.article-body td{padding:10px}.research-closing{padding-top:55px;padding-bottom:60px}}
+  }
+</style>

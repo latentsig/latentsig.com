@@ -1,0 +1,168 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="description" content="A local LTX 2.5 collision study, with interactive frame comparisons, measurements, and reproduction details."><link rel="canonical" href="https://latentsig.com/research-notes/latent-code-video/"><meta name="theme-color" content="#192f28"><meta name="author" content="Bharat Shetty Barkur"><title>Latentsig Research Notes · Predicting a collision from nine frames with LTX 2.5</title><link rel="preload" as="font" href="fonts/regular.woff2" type="font/woff2" crossorigin><link rel="preload" as="font" href="fonts/italic.woff2" type="font/woff2" crossorigin><link rel="stylesheet" href="style.css"></head>
+<body><header class="hero" id="top"><div class="topline"><a class="brand" href="#top" aria-label="Latentsig AI"><img src="latentsig-logo-white.png" alt="Latentsig AI"></a><span class="topline-sub">Latentsig Research Notes · № 02</span><nav class="topline-links" aria-label="Quick links"><a href="#ch-1">Read paper ↓</a><a href="viewer/">Frame viewer</a><a href="paper.pdf">PDF</a><a href="paper.tex">LaTeX</a><a href="paper.md">Markdown</a></nav></div>
+<div class="hero-inner"><p class="eyebrow">Latentsig AI · 2 January 2027</p><h1>Predicting a collision from nine frames with LTX 2.5</h1><p class="byline">By <a href="mailto:bharat@latentsig.com">Bharat Shetty Barkur</a></p><p class="hero-subtitle">In the head-on approach, the balls are eight pixels apart at frame 8. By frame 9, seven of eight forecasts across hits and misses show signs of extra balls.</p><div class="meta-strip"><div class="meta-cell"><span>Model</span><strong>LTX 2.5 · 22B Q4</strong></div><div class="meta-cell"><span>Observed prefix</span><strong>9 of 25 frames</strong></div><div class="meta-cell"><span>Local batch</span><strong>4 conditions · 2 seeds</strong></div><div class="meta-cell"><span>Reliable forecasts</span><strong>0 of 8</strong></div></div></div></header>
+<nav class="chapter-rail" aria-label="Chapters"><a href="#ch-1" title="From drawing a stop to predicting a hit">I</a><a href="#ch-2" title="Two speeds with the same final view">II</a><a href="#ch-3" title="The first frame LTX had to predict">III</a><a href="#ch-4" title="A misleading result at seed 42">IV</a><a href="#ch-5" title="What we withheld and what we reconstructed">V</a><a href="#ch-6" title="The layout changed most with the random seed">VI</a><a href="#ch-7" title="What to test next and how to reproduce this run">VII</a></nav><nav class="mobile-chapters" aria-label="Chapter navigation"><a href="#ch-1" title="From drawing a stop to predicting a hit">I</a><a href="#ch-2" title="Two speeds with the same final view">II</a><a href="#ch-3" title="The first frame LTX had to predict">III</a><a href="#ch-4" title="A misleading result at seed 42">IV</a><a href="#ch-5" title="What we withheld and what we reconstructed">V</a><a href="#ch-6" title="The layout changed most with the random seed">VI</a><a href="#ch-7" title="What to test next and how to reproduce this run">VII</a></nav><main class="paper"><div class="abstract-box"><span class="label">Abstract</span><p>We showed LTX a red ball approaching a stationary blue ball and withheld the next 16 frames. We wanted to see whether a faster approach would send the blue ball farther. All eight continuations added extra balls, so we lost track of the original blue ball before we could measure the transfer. When we supplied the complete motion to the video autoencoder separately, it preserved both balls and both collision times.</p>
+</div><section class="chapter" id="ch-1"><span class="chapter-num">I</span><h2>From drawing a stop to predicting a hit</h2><p><a href="https://x.com/xiynfi1520580/status/2139216601249374623">This post on X</a> about Code as Causality prompted our experiment. If a program draws a car braking, a model can follow those pixels. What happens when the program stops before the collision?</p>
+<p>In our <a href="https://github.com/latentsig/latent-code-video/blob/main/RESULTS.md">braking experiment</a>, a program drew where a car should stop and the renderer kept it close to that position. One highway run ended 9.50 pixels from the target. On the water, a similar score hid a second boat. For this collision test, we drew only the approach and counted a displacement only when we could follow the same blue ball.</p>
+<p>The <a href="https://code-as-causality.github.io/">Code as Causality project</a> uses a program to control motion. Here the program ends before contact. We used the frozen, distilled LTX 2.5 22B model with Q4_K_M weights on Apple Silicon to test our local sampler.</p>
+</section><section class="chapter" id="ch-2"><span class="chapter-num">II</span><h2>Two speeds with the same final view</h2><p>We drew two balls of radius 24 pixels on a 512 by 288 pixel tabletop. Red moved right. Blue stayed at rest. Frames 0 through 8 show the approach at 24 frames per second. In the slow clip, red starts 32 pixels closer to blue than it does in the fast clip. The last observed images match byte for byte, so a still image cannot tell the speeds apart.</p>
+<p>For a hit, the balls finish the approach with eight pixels between their edges. For a miss, we raise the red ball's path by 72 pixels, leaving 24 pixels of clearance as it passes. The miss tests whether blue moves simply because something nearby is moving.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Approach</th>
+<th style="text-align: right;">Red speed</th>
+<th style="text-align: right;">Ideal contact</th>
+<th style="text-align: right;">Blue shift by frame 24</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Slow hit</td>
+<td style="text-align: right;">4 px per frame</td>
+<td style="text-align: right;">Frame 10</td>
+<td style="text-align: right;">56 px</td>
+</tr>
+<tr>
+<td>Fast hit</td>
+<td style="text-align: right;">8 px per frame</td>
+<td style="text-align: right;">Frame 9</td>
+<td style="text-align: right;">120 px</td>
+</tr>
+<tr>
+<td>Slow miss</td>
+<td style="text-align: right;">4 px per frame</td>
+<td style="text-align: right;">None</td>
+<td style="text-align: right;">0 px</td>
+</tr>
+<tr>
+<td>Fast miss</td>
+<td style="text-align: right;">8 px per frame</td>
+<td style="text-align: right;">None</td>
+<td style="text-align: right;">0 px</td>
+</tr>
+</tbody>
+</table></div>
+<p>The reference assumes equal masses, a head-on elastic impact and no friction. Red stops at contact and blue takes its speed. In the fast case blue has 15 intervals left to travel at eight pixels per interval. In the slow case it has 14 intervals at four pixels each. That gives a difference of 64 pixels. The faster ball also arrives one frame earlier, so the comparison includes a timing difference.</p>
+<p>We ran all four approaches with the same two random seeds, 42 and 43. Each seed fixes the starting noise across its four cases. We used one prompt throughout.</p>
+<blockquote>
+<p>Overhead view of glossy red and blue spheres on a matte grey-green tabletop, soft studio lighting.</p>
+</blockquote>
+</section><section class="chapter" id="ch-3"><span class="chapter-num">III</span><h2>The first frame LTX had to predict</h2><p>Watch the fast hit at frames 8 and 9. At frame 8 the balls are still apart. At frame 9 the reference balls touch. In the predictions, extra spheres begin to appear around them. By frame 24, each seed has produced a different arrangement of balls.</p>
+<figure class="plate"><img src="figures/boundary.png" alt="Fast approach at frames 8, 9 and 24 for two random seeds and the reconstruction control" loading="lazy" tabindex="0" role="button" aria-label="Open full-resolution figure" /><figcaption>Figure 1. The top two rows show raw model output. The bottom row shows what the video autoencoder recovered when we gave it the entire ideal trajectory. Only the top rows had to predict the future.</figcaption></figure>
+<p>The tracker identified one region of each color in all 72 observed frames across the eight clips. Red's measured approach speed was 3.97 to 4.00 pixels per frame on slow runs and 7.94 to 8.00 on fast runs.</p>
+<p>Seven of eight continuations already had multiple regions of the same color at frame 9. Across frames 9 through 24 the tracker flagged <strong>127 of 128 generated frames</strong>. A fragmented ball can create two regions. The <a href="viewer/">frame viewer</a> also shows distinct extra spheres in every run.</p>
+<figure class="plate working-figure" aria-labelledby="working-caption">
+  <div class="frame-grid">
+    <div><span class="frame-label">Forecast · seed 42</span><div class="sprite" data-sprite="fast_hit_s42" role="img" aria-label="Fast hit forecast, seed 42"></div></div>
+    <div><span class="frame-label">Forecast · seed 43</span><div class="sprite" data-sprite="fast_hit_s43" role="img" aria-label="Fast hit forecast, seed 43"></div></div>
+    <div><span class="frame-label">Ideal trajectory</span><div class="sprite" data-sprite="fast_hit_ideal" role="img" aria-label="Ideal fast hit trajectory"></div></div>
+    <div><span class="frame-label">Video autoencoder control</span><div class="sprite" data-sprite="fast_hit_vae" role="img" aria-label="Video autoencoder reconstruction of ideal fast hit"></div></div>
+  </div>
+  <div class="frame-controls"><button id="play" type="button" aria-pressed="false">Play slowly</button><button type="button" data-frame="8">Frame 8</button><button type="button" data-frame="9">Frame 9</button><button type="button" data-frame="24">Frame 24</button><output id="frame-readout" for="frame-scrubber">Frame 9 · first forecast</output></div>
+  <label class="scrubber-label" for="frame-scrubber">Shared frame scrubber · observed 0 to 8 · forecast 9 to 24</label><input id="frame-scrubber" type="range" min="0" max="24" value="9" step="1">
+  <figcaption id="working-caption">Fast hit, synchronized across four saved clips. Frame 8 is the last observed frame. Frame 9 begins the forecast. The ideal and video autoencoder clips show the complete reference motion. Slow playback shows 6.25 frames per second, compared with the native 24. <a href="viewer/">Inspect all conditions in the frame viewer</a>.</figcaption>
+  <div class="video-drawer" id="forecast-video"><video src="figures/forecast.mp4" poster="figures/forecast.jpg" controls muted playsinline preload="none"></video></div>
+  <div class="plate-actions"><button type="button" data-toggle="forecast-video" aria-controls="forecast-video" aria-expanded="false">View forecast MP4</button><a href="figures/forecast.mp4" download>Download MP4</a></div>
+</figure>
+</section><section class="chapter" id="ch-4"><span class="chapter-num">IV</span><h2>A misleading result at seed 42</h2><p>We measured the blue ball's horizontal displacement from frame 8 to frame 24. For each seed, we took the fast hit minus the slow hit and then subtracted the same difference for the misses. That second subtraction discounts motion the model also produces when the balls pass each other.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Seed</th>
+<th style="text-align: right;">Slow hit</th>
+<th style="text-align: right;">Fast hit</th>
+<th style="text-align: right;">Slow miss</th>
+<th style="text-align: right;">Fast miss</th>
+<th style="text-align: right;">Adjusted difference</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>42</td>
+<td style="text-align: right;">-66.28</td>
+<td style="text-align: right;">6.60</td>
+<td style="text-align: right;">3.37</td>
+<td style="text-align: right;">3.96</td>
+<td style="text-align: right;">72.28</td>
+</tr>
+<tr>
+<td>43</td>
+<td style="text-align: right;">-8.44</td>
+<td style="text-align: right;">-11.41</td>
+<td style="text-align: right;">-14.14</td>
+<td style="text-align: right;">-10.92</td>
+<td style="text-align: right;">-6.19</td>
+</tr>
+<tr>
+<td>Ideal</td>
+<td style="text-align: right;">56</td>
+<td style="text-align: right;">120</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">64</td>
+</tr>
+</tbody>
+</table></div>
+<p>All values are pixels. We calculated differences before rounding. The tracker chose the largest blue region in each frame, even when it found several. <strong>None of the eight measurements reliably follows the original blue ball.</strong></p>
+<p>Seed 42 appears to clear our 24-pixel threshold. Look at the slow hit. The largest blue region ended up 66.28 pixels to the left. Subtracting that negative value made a fast hit of just 6.60 pixels look like a strong response to speed.</p>
+<p>The <a href="https://github.com/latentsig/latent-code-video/blob/main/COLLISION_PLAN.md">protocol</a> required all four clips to pass at both seeds. We checked the object count, incoming speed, contact and slowdown, and whether blue stayed within 12 pixels of its start on a miss. Neither seed passed. The <a href="https://github.com/latentsig/latent-code-video/blob/main/evidence/impact/scores/per_case.csv">measurement table</a> preserves the failed readings for inspection.</p>
+</section><section class="chapter" id="ch-5"><span class="chapter-num">V</span><h2>What we withheld and what we reconstructed</h2><h3 id="the-unseen-frames">The unseen frames</h3>
+<p>The video encoder compresses each clip into four groups. Frame 0 stands alone. The other groups cover frames 1 through 8, 9 through 16 and 17 through 24. We filled the unseen frames with flat gray. After each of eight denoising steps, we restored the 288 latent tokens for the observed groups at the current noise level. The remaining 288 tokens evolved freely from noise. No future path, moving mask or collision instruction went into the prediction.</p>
+<p>We repeated the fast hit at seed 42 with white filler. Changing the filler altered 36,816 of 36,864 values in the unused part of the encoding. Every value in the observed part stayed the same. The two outputs matched byte for byte across all 25 frames. This <a href="https://github.com/latentsig/latent-code-video/blob/main/evidence/impact/manifest.json">check</a> covers one case and one seed.</p>
+<h3 id="the-complete-trajectory">The complete trajectory</h3>
+<p>In a separate run we drew every frame of the ideal motion. We passed those clips through the video autoencoder, which compresses and reconstructs the images, and skipped the denoiser. The tracker found both balls throughout all four clips. It detected contact at frames 10 and 9. Blue moved 56.03 pixels in the slow hit and 120.11 in the fast hit. On both misses it stayed within 0.12 pixels of its starting center.</p>
+<p>The <a href="https://github.com/latentsig/latent-code-video/blob/main/evidence/impact/vae_scores/per_case.csv">reconstructions</a> show that this codec can represent the intended motion. They leave open whether the extra spheres arose from the prompt, the model or the way we supplied the approach.</p>
+</section><section class="chapter" id="ch-6"><span class="chapter-num">VI</span><h2>The layout changed most with the random seed</h2><figure class="plate"><img src="figures/layouts.png" alt="Final frames for the two speeds and two paths, with one row per seed" loading="lazy" tabindex="0" role="button" aria-label="Open full-resolution figure" /><figcaption>Figure 2. Read across a row to change the approach while keeping the starting noise fixed. Read down a column to change only the seed. Seed 42 spreads the balls across the table. Seed 43 groups them near the center.</figcaption></figure>
+<p>After seeing this pattern, we measured how much of the colored area two videos shared in frames 16 through 24. We counted locations colored red or blue in both videos and divided by the number colored in either. We matched the frame index and ignored the background.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>What changed</th>
+<th style="text-align: right;">Pairs</th>
+<th style="text-align: right;">Mean overlap</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Speed alone</td>
+<td style="text-align: right;">4</td>
+<td style="text-align: right;">66.1%</td>
+</tr>
+<tr>
+<td>Hit versus miss alone</td>
+<td style="text-align: right;">4</td>
+<td style="text-align: right;">64.5%</td>
+</tr>
+<tr>
+<td>Speed and lane together</td>
+<td style="text-align: right;">4</td>
+<td style="text-align: right;">60.4%</td>
+</tr>
+<tr>
+<td>Seed alone</td>
+<td style="text-align: right;">4</td>
+<td style="text-align: right;">8.5%</td>
+</tr>
+<tr>
+<td>Seed and approach</td>
+<td style="text-align: right;">12</td>
+<td style="text-align: right;">9.4%</td>
+</tr>
+</tbody>
+</table></div>
+<p>These <a href="https://github.com/latentsig/latent-code-video/blob/main/evidence/impact/overlap.csv">28 comparisons</a> reuse eight clips. We chose this measure after looking at the results. It describes where the clusters appeared in this batch. It cannot establish how much the model relied on the approach in general.</p>
+</section><section class="chapter" id="ch-7"><span class="chapter-num">VII</span><h2>What to test next and how to reproduce this run</h2><p>The sampler starts the whole clip at pure noise. The first denoising update sees the text prompt and noise. Only after that update does the sampler restore the observed approach. Seven updates remain. One possibility is that the first update has already placed the extra balls.</p>
+<p>We would first try an easier scene in which the balls never meet. Compare the original prompt with one that specifies exactly one red ball and one blue ball. For each prompt, compare the current schedule with one that supplies the approach before the first update. Keep the future free and use fresh seeds. If both balls survive, repeat the collision test and vary the gap independently of speed.</p>
+<h3 id="replay-the-evidence">Replay the evidence</h3>
+<p>The <a href="https://github.com/latentsig/latent-code-video/blob/main/COLLISION_REPRODUCE.md">reproduction guide</a> lists the software versions, frozen engine, model revisions and commands for a new Metal run. The <a href="https://github.com/latentsig/latent-code-video">project repository</a> contains the code and saved evidence. The CPU check below uses the saved arrays. Run it from the repository root with NumPy and OpenCV installed.</p>
+<div class="sourceCode" id="cb1"><pre class="sourceCode sh"><code class="sourceCode bash"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="ex">python</span> <span class="at">-m</span> lcv.impact_bundle <span class="at">--verify</span> evidence/impact</span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="ex">python</span> <span class="at">-m</span> lcv.impact_score evidence/impact/predictions.npz <span class="at">--out</span> runs/rescore</span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="fu">diff</span> <span class="at">-ru</span> evidence/impact/scores runs/rescore</span></code></pre></div>
+<p>The archived predictions include eight scored clips and one filler check. The four reconstruction controls are separate. Rescoring the extracted archive reproduced the saved measurements exactly. See the <a href="https://github.com/latentsig/latent-code-video/blob/main/evidence/impact/scores/per_frame.csv">per-frame detections</a> to audit a particular frame.</p>
+<h3 id="related-work">Related work</h3>
+<p><a href="https://arxiv.org/html/2411.02385">Kang and colleagues</a> studied how video models predict physical motion from initial frames. <a href="https://arxiv.org/html/2611.39271">Fu and colleagues</a> studied how temporal compression can affect collision timing and rebound speed. Their experiments used different models. Our finding is limited to this LTX 2.5 sampler, one tabletop layout family and two seeds.</p>
+</section></main>
+<footer class="closing"><img src="latentsig-logo-ink.png" alt="Latentsig AI" class="closing-logo"><p class="closing-tagline">Latentsig Research Notes · № 02</p><p class="closing-meta">2 January 2027 · Set in EB Garamond · <a href="fonts/OFL.txt">SIL OFL 1.1</a> · <a href="paper.pdf">PDF</a> · <a href="paper.tex">LaTeX</a> · <a href="paper.md">Markdown</a> · <a href="#top">Back to top ↑</a></p><p><a href="/insights/latent-code-video/">Return to the Latent Code Video insight</a></p></footer>
+<div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="Full-resolution figure" hidden><button type="button" class="lightbox-close" id="lightbox-close">Close ×</button><img id="lightbox-img" alt=""></div><script src="field-notes.js"></script></body></html>

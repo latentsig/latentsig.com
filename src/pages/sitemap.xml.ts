@@ -16,7 +16,7 @@ const staticPaths = Object.keys(import.meta.glob('./**/*.{astro,md}'))
 export const GET: APIRoute = async () => {
   const posts = await getCollection('blog');
   const conceptPaths = CONCEPT_SLUGS.map((slug) => '/insights/ai-engineering-2026-2027/' + slug + '/');
-  const researchNotePaths = ['/research-notes/ltx-latent-control/'];
+  const researchNotePaths = ['/research-notes/latent-code-video/', '/research-notes/ltx-latent-control/'];
   const paths = [...new Set([...staticPaths, ...conceptPaths, ...researchNotePaths, ...posts.map((post) => '/blog/' + post.slug + '/')])];
   const entries = paths.map((path) => '  <url><loc>' + SITE_ORIGIN + path + '</loc></url>');
   const xml = [
